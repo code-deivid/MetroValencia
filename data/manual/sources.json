@@ -1,0 +1,12 @@
+{
+  "$comment": "Procedencia de las fuentes que no se descargan automáticamente. El GTFS requiere iniciar sesión en el NAP: lo descarga el autor a mano. Al sustituir el archivo, actualiza este registro; la construcción falla si el SHA-256 no coincide.",
+  "gtfs": {
+    "file": "data/raw/gtfs/metrovalencia.zip",
+    "dataset": "https://nap.transportes.gob.es/ConjuntoDato/Detail/967",
+    "publisher": "FGV – Generalitat Valenciana, publicado en el Punto de Acceso Nacional de Transporte Multimodal (MITRAMS)",
+    "license": "https://nap.transportes.gob.es/licencia-datos",
+    "napUpdated": "2026-12-14",
+    "receivedAt": "2026-12-16",
+    "sha256": "b72fdd7b6d8303c051d32c502a4637f3f4c392fad04f3e9c2295ee3e828b83c2"
+  }
+}

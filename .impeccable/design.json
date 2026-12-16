@@ -1,0 +1,1043 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-16T14:50:11.615Z",
+  "title": "Design System: MetroVLC Explorer",
+  "extensions": {
+    "colorMeta": {
+      "paper": {
+        "role": "neutral",
+        "displayName": "Papel",
+        "canonical": "oklch(98.5% 0.0041 91.4)",
+        "theme": "light",
+        "tonalRamp": [
+          "#0c0b0a",
+          "#272624",
+          "#464543",
+          "#676663",
+          "#8a8986",
+          "#afaeab",
+          "#d1d1cf",
+          "#efeeee"
+        ]
+      },
+      "paper-raised": {
+        "role": "neutral",
+        "displayName": "Papel elevado",
+        "canonical": "oklch(100.0% 0.0000 89.9)",
+        "theme": "light",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#262626",
+          "#454545",
+          "#666666",
+          "#898989",
+          "#aeaeae",
+          "#d1d1d1",
+          "#eeeeee"
+        ]
+      },
+      "paper-sunk": {
+        "role": "neutral",
+        "displayName": "Papel hundido",
+        "canonical": "oklch(95.5% 0.0111 89.7)",
+        "theme": "light",
+        "tonalRamp": [
+          "#0c0b08",
+          "#282620",
+          "#47453e",
+          "#68665f",
+          "#8c8982",
+          "#b1aea6",
+          "#d3d1cc",
+          "#efeeec"
+        ]
+      },
+      "ink": {
+        "role": "primary",
+        "displayName": "Tinta de imprenta",
+        "canonical": "oklch(22.6% 0.0066 258.4)",
+        "theme": "light",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#24272a",
+          "#434549",
+          "#64666a",
+          "#87898d",
+          "#abaeb2",
+          "#cfd1d4",
+          "#eeeeef"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Tinta segunda",
+        "canonical": "oklch(44.7% 0.0104 84.6)",
+        "theme": "light",
+        "tonalRamp": [
+          "#0d0b08",
+          "#292621",
+          "#48453f",
+          "#69665f",
+          "#8c8982",
+          "#b1ada7",
+          "#d3d1cc",
+          "#efeeec"
+        ]
+      },
+      "ink-3": {
+        "role": "neutral",
+        "displayName": "Tinta tercera",
+        "canonical": "oklch(51.9% 0.0119 81.8)",
+        "theme": "light",
+        "tonalRamp": [
+          "#0d0b08",
+          "#292620",
+          "#48443e",
+          "#69665f",
+          "#8d8981",
+          "#b2ada6",
+          "#d3d0cb",
+          "#efeeec"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Filete",
+        "canonical": "oklch(90.4% 0.0129 86.8)",
+        "theme": "light",
+        "tonalRamp": [
+          "#0d0b07",
+          "#29261f",
+          "#48453d",
+          "#69665e",
+          "#8c8981",
+          "#b1aea5",
+          "#d3d1cb",
+          "#efeeec"
+        ]
+      },
+      "rule-strong": {
+        "role": "neutral",
+        "displayName": "Filete marcado",
+        "canonical": "oklch(83.7% 0.0177 84.6)",
+        "theme": "light",
+        "tonalRamp": [
+          "#0e0b06",
+          "#2a261d",
+          "#49443a",
+          "#6b655b",
+          "#8e897d",
+          "#b3ada2",
+          "#d4d0c9",
+          "#f0eeeb"
+        ]
+      },
+      "warn": {
+        "role": "status",
+        "displayName": "Aviso real",
+        "canonical": "oklch(51.0% 0.1049 72.9)",
+        "theme": "light",
+        "tonalRamp": [
+          "#1c0300",
+          "#431900",
+          "#663900",
+          "#8a5b0b",
+          "#b07e39",
+          "#d6a35f",
+          "#edcba1",
+          "#faecdc"
+        ]
+      },
+      "warn-wash": {
+        "role": "status",
+        "displayName": "Lavado de aviso",
+        "canonical": "oklch(94.5% 0.0298 85.6)",
+        "theme": "light",
+        "tonalRamp": [
+          "#0f0a03",
+          "#2d2515",
+          "#4c4433",
+          "#6e6553",
+          "#918875",
+          "#b6ad99",
+          "#d7d0c3",
+          "#f1eee9"
+        ]
+      },
+      "danger": {
+        "role": "status",
+        "displayName": "Error",
+        "canonical": "oklch(47.3% 0.1621 29.5)",
+        "theme": "light",
+        "tonalRamp": [
+          "#2b0000",
+          "#5f0000",
+          "#870000",
+          "#b03428",
+          "#da5b4b",
+          "#ff816f",
+          "#ffb7a9",
+          "#ffe5df"
+        ]
+      },
+      "paper-night": {
+        "role": "neutral",
+        "displayName": "Papel (noche)",
+        "canonical": "oklch(23.4% 0.0089 255.6)",
+        "theme": "dark",
+        "tonalRamp": [
+          "#090b0e",
+          "#24272b",
+          "#42454a",
+          "#63666b",
+          "#86898f",
+          "#aaaeb4",
+          "#ced1d5",
+          "#edeef0"
+        ]
+      },
+      "paper-raised-night": {
+        "role": "neutral",
+        "displayName": "Papel elevado (noche)",
+        "canonical": "oklch(27.1% 0.0109 254.0)",
+        "theme": "dark",
+        "tonalRamp": [
+          "#090b0e",
+          "#23272c",
+          "#41454b",
+          "#62676c",
+          "#858a90",
+          "#a9aeb5",
+          "#ced1d6",
+          "#edeef0"
+        ]
+      },
+      "paper-sunk-night": {
+        "role": "neutral",
+        "displayName": "Papel hundido (noche)",
+        "canonical": "oklch(20.7% 0.0076 248.2)",
+        "theme": "dark",
+        "tonalRamp": [
+          "#090b0d",
+          "#24272a",
+          "#424549",
+          "#63666a",
+          "#868a8e",
+          "#aaaeb3",
+          "#ced1d4",
+          "#edeef0"
+        ]
+      },
+      "ink-night": {
+        "role": "primary",
+        "displayName": "Tinta de imprenta (noche)",
+        "canonical": "oklch(93.7% 0.0099 87.5)",
+        "theme": "dark",
+        "tonalRamp": [
+          "#0c0b08",
+          "#282621",
+          "#47453f",
+          "#686660",
+          "#8c8982",
+          "#b0aea7",
+          "#d3d1cc",
+          "#efeeec"
+        ]
+      },
+      "ink-2-night": {
+        "role": "neutral",
+        "displayName": "Tinta segunda (noche)",
+        "canonical": "oklch(75.8% 0.0104 87.5)",
+        "theme": "dark",
+        "tonalRamp": [
+          "#0c0b08",
+          "#292621",
+          "#47453f",
+          "#69665f",
+          "#8c8982",
+          "#b1aea7",
+          "#d3d1cc",
+          "#efeeec"
+        ]
+      },
+      "ink-3-night": {
+        "role": "neutral",
+        "displayName": "Tinta tercera (noche)",
+        "canonical": "oklch(64.1% 0.0095 84.6)",
+        "theme": "dark",
+        "tonalRamp": [
+          "#0c0b08",
+          "#292621",
+          "#47453f",
+          "#696660",
+          "#8c8983",
+          "#b1aea7",
+          "#d3d1cc",
+          "#efeeed"
+        ]
+      },
+      "rule-night": {
+        "role": "neutral",
+        "displayName": "Filete (noche)",
+        "canonical": "oklch(32.3% 0.0127 253.0)",
+        "theme": "dark",
+        "tonalRamp": [
+          "#090b0f",
+          "#22272d",
+          "#40464c",
+          "#61676d",
+          "#848a91",
+          "#a8afb6",
+          "#cdd1d6",
+          "#edeff1"
+        ]
+      },
+      "rule-strong-night": {
+        "role": "neutral",
+        "displayName": "Filete marcado (noche)",
+        "canonical": "oklch(39.1% 0.0143 252.3)",
+        "theme": "dark",
+        "tonalRamp": [
+          "#080b0f",
+          "#22272d",
+          "#40464d",
+          "#60676e",
+          "#838a92",
+          "#a8afb7",
+          "#cdd1d7",
+          "#edeff1"
+        ]
+      },
+      "warn-night": {
+        "role": "status",
+        "displayName": "Aviso real (noche)",
+        "canonical": "oklch(79.4% 0.1170 81.4)",
+        "theme": "dark",
+        "tonalRamp": [
+          "#1b0400",
+          "#421b00",
+          "#643b00",
+          "#875d00",
+          "#ad8125",
+          "#d3a64f",
+          "#eacd99",
+          "#f9edd9"
+        ]
+      },
+      "warn-wash-night": {
+        "role": "status",
+        "displayName": "Lavado de aviso (noche)",
+        "canonical": "oklch(28.8% 0.0293 77.3)",
+        "theme": "dark",
+        "tonalRamp": [
+          "#100a03",
+          "#2f2516",
+          "#4e4333",
+          "#706454",
+          "#938776",
+          "#b9ac9a",
+          "#d8d0c4",
+          "#f1eee9"
+        ]
+      },
+      "danger-night": {
+        "role": "status",
+        "displayName": "Error (noche)",
+        "canonical": "oklch(73.8% 0.1255 28.2)",
+        "theme": "dark",
+        "tonalRamp": [
+          "#250000",
+          "#540000",
+          "#7a201a",
+          "#a2453b",
+          "#ca695d",
+          "#f38e80",
+          "#ffbdb4",
+          "#ffe7e3"
+        ]
+      },
+      "map-ground": {
+        "role": "cartography",
+        "displayName": "Suelo de papel",
+        "canonical": "oklch(94.0% 0.0112 89.7)",
+        "theme": "light",
+        "tonalRamp": [
+          "#0c0b08",
+          "#292620",
+          "#47453e",
+          "#68665f",
+          "#8c8982",
+          "#b1aea6",
+          "#d3d1cc",
+          "#efeeec"
+        ]
+      },
+      "map-water": {
+        "role": "cartography",
+        "displayName": "Mediterráneo desaturado",
+        "canonical": "oklch(83.1% 0.0250 230.5)",
+        "theme": "light",
+        "tonalRamp": [
+          "#050c11",
+          "#1a2930",
+          "#384850",
+          "#586972",
+          "#7a8c96",
+          "#9fb1bb",
+          "#c7d3da",
+          "#eaeff2"
+        ]
+      },
+      "map-park": {
+        "role": "cartography",
+        "displayName": "Verde del Turia",
+        "canonical": "oklch(89.9% 0.0400 127.6)",
+        "theme": "light",
+        "tonalRamp": [
+          "#080d03",
+          "#212a14",
+          "#3f4932",
+          "#606b52",
+          "#828e74",
+          "#a7b398",
+          "#ccd4c3",
+          "#ecf0e9"
+        ]
+      },
+      "map-road-major": {
+        "role": "cartography",
+        "displayName": "Viario principal",
+        "canonical": "oklch(100.0% 0.0000 89.9)",
+        "theme": "light",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#262626",
+          "#454545",
+          "#666666",
+          "#898989",
+          "#aeaeae",
+          "#d1d1d1",
+          "#eeeeee"
+        ]
+      },
+      "map-road-major-casing": {
+        "role": "cartography",
+        "displayName": "Casco del viario",
+        "canonical": "oklch(88.0% 0.0188 86.2)",
+        "theme": "light",
+        "tonalRamp": [
+          "#0e0b06",
+          "#2a261c",
+          "#49443a",
+          "#6b665a",
+          "#8e897d",
+          "#b3ada1",
+          "#d4d1c8",
+          "#f0eeeb"
+        ]
+      },
+      "map-building-low": {
+        "role": "cartography",
+        "displayName": "Marfil a pie de calle",
+        "canonical": "oklch(94.4% 0.0086 84.6)",
+        "theme": "light",
+        "tonalRamp": [
+          "#0c0b08",
+          "#282622",
+          "#474540",
+          "#686661",
+          "#8b8983",
+          "#b0aea8",
+          "#d3d1cd",
+          "#efeeed"
+        ]
+      },
+      "map-building-high": {
+        "role": "cartography",
+        "displayName": "Marfil en altura",
+        "canonical": "oklch(98.8% 0.0041 91.4)",
+        "theme": "light",
+        "tonalRamp": [
+          "#0c0b0a",
+          "#272624",
+          "#464543",
+          "#676663",
+          "#8a8986",
+          "#afaeab",
+          "#d1d1cf",
+          "#efeeee"
+        ]
+      },
+      "map-label-place": {
+        "role": "cartography",
+        "displayName": "Rótulo de lugar",
+        "canonical": "oklch(34.9% 0.0074 84.6)",
+        "theme": "light",
+        "tonalRamp": [
+          "#0c0b09",
+          "#282622",
+          "#474541",
+          "#686661",
+          "#8b8984",
+          "#b0aea9",
+          "#d2d1cd",
+          "#efeeed"
+        ]
+      },
+      "map-label-road": {
+        "role": "cartography",
+        "displayName": "Rótulo de calle",
+        "canonical": "oklch(55.4% 0.0136 79.7)",
+        "theme": "light",
+        "tonalRamp": [
+          "#0d0b07",
+          "#2a261f",
+          "#49443d",
+          "#6a655d",
+          "#8e8880",
+          "#b3ada5",
+          "#d4d0cb",
+          "#f0eeec"
+        ]
+      },
+      "map-label-halo": {
+        "role": "cartography",
+        "displayName": "Halo de rótulo",
+        "canonical": "oklch(96.7% 0.0082 91.5)",
+        "theme": "light",
+        "tonalRamp": [
+          "#0c0b09",
+          "#282622",
+          "#474540",
+          "#686661",
+          "#8b8984",
+          "#b0aea8",
+          "#d2d1cd",
+          "#efeeed"
+        ]
+      },
+      "map-light": {
+        "role": "cartography",
+        "displayName": "Luz de día",
+        "canonical": "oklch(99.0% 0.0090 78.3)",
+        "theme": "light",
+        "tonalRamp": [
+          "#0d0b08",
+          "#292622",
+          "#484440",
+          "#696660",
+          "#8c8983",
+          "#b1ada8",
+          "#d3d0cd",
+          "#efeeed"
+        ]
+      },
+      "map-ground-night": {
+        "role": "cartography",
+        "displayName": "Suelo grafito",
+        "canonical": "oklch(23.4% 0.0089 255.6)",
+        "theme": "dark",
+        "tonalRamp": [
+          "#090b0e",
+          "#24272b",
+          "#42454a",
+          "#63666b",
+          "#86898f",
+          "#aaaeb4",
+          "#ced1d5",
+          "#edeef0"
+        ]
+      },
+      "map-water-night": {
+        "role": "cartography",
+        "displayName": "Agua casi negra",
+        "canonical": "oklch(20.0% 0.0234 246.4)",
+        "theme": "dark",
+        "tonalRamp": [
+          "#060c12",
+          "#1d2831",
+          "#3b4651",
+          "#5c6873",
+          "#7e8b97",
+          "#a2b0bc",
+          "#c9d2da",
+          "#ebeff2"
+        ]
+      },
+      "map-park-night": {
+        "role": "cartography",
+        "displayName": "Parque nocturno",
+        "canonical": "oklch(27.2% 0.0263 157.8)",
+        "theme": "dark",
+        "tonalRamp": [
+          "#050d08",
+          "#1b2a21",
+          "#394940",
+          "#5a6b60",
+          "#7d8e83",
+          "#a1b3a8",
+          "#c8d5cd",
+          "#ebf0ed"
+        ]
+      },
+      "map-road-major-night": {
+        "role": "cartography",
+        "displayName": "Viario nocturno",
+        "canonical": "oklch(35.0% 0.0140 256.8)",
+        "theme": "dark",
+        "tonalRamp": [
+          "#090b0f",
+          "#22272d",
+          "#40454d",
+          "#61676e",
+          "#848a92",
+          "#a8aeb7",
+          "#cdd1d7",
+          "#edeef1"
+        ]
+      },
+      "map-building-low-night": {
+        "role": "cartography",
+        "displayName": "Piedra cálida baja",
+        "canonical": "oklch(28.9% 0.0039 84.6)",
+        "theme": "dark",
+        "tonalRamp": [
+          "#0c0b0a",
+          "#272624",
+          "#464543",
+          "#676664",
+          "#8a8986",
+          "#afaeab",
+          "#d2d1cf",
+          "#efeeee"
+        ]
+      },
+      "map-building-high-night": {
+        "role": "cartography",
+        "displayName": "Piedra cálida alta",
+        "canonical": "oklch(41.2% 0.0132 76.5)",
+        "theme": "dark",
+        "tonalRamp": [
+          "#0d0b07",
+          "#2a261f",
+          "#49443d",
+          "#6a655e",
+          "#8e8880",
+          "#b3ada5",
+          "#d4d0cb",
+          "#f0eeec"
+        ]
+      },
+      "map-label-place-night": {
+        "role": "cartography",
+        "displayName": "Rótulo nocturno",
+        "canonical": "oklch(90.1% 0.0129 86.8)",
+        "theme": "dark",
+        "tonalRamp": [
+          "#0d0b07",
+          "#29261f",
+          "#48453d",
+          "#69665e",
+          "#8c8981",
+          "#b1aea5",
+          "#d3d1cb",
+          "#efeeec"
+        ]
+      },
+      "map-label-road-night": {
+        "role": "cartography",
+        "displayName": "Rótulo de calle nocturno",
+        "canonical": "oklch(68.4% 0.0118 256.7)",
+        "theme": "dark",
+        "tonalRamp": [
+          "#090b0f",
+          "#23272c",
+          "#41454b",
+          "#62666d",
+          "#858a90",
+          "#a9aeb5",
+          "#ced1d6",
+          "#edeef0"
+        ]
+      },
+      "map-light-night": {
+        "role": "cartography",
+        "displayName": "Luz de farola",
+        "canonical": "oklch(96.4% 0.0293 75.7)",
+        "theme": "dark",
+        "tonalRamp": [
+          "#100a03",
+          "#2f2416",
+          "#4e4334",
+          "#706454",
+          "#948776",
+          "#b9ac9a",
+          "#d8d0c4",
+          "#f1eee9"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "title": {
+        "displayName": "Title",
+        "purpose": "Título de panel."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Título de tarjeta sobre el mapa."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Texto base y pestañas de navegación."
+      },
+      "body-strong": {
+        "displayName": "Body strong",
+        "purpose": "Título del estado vacío."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Controles, menús, leyenda, cuerpos secundarios; 600 en botones."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Pie de estado de datos y pistas de teclado."
+      },
+      "micro": {
+        "displayName": "Micro",
+        "purpose": "Atribución del mapa."
+      },
+      "brand": {
+        "displayName": "Brand",
+        "purpose": "Palabra «MetroVLC» (700) + «Explorer» (400, ink-2)."
+      },
+      "map-label": {
+        "displayName": "Map label",
+        "purpose": "Rótulos del mapa base, glifos Noto Sans de OpenFreeMap (Regular, Bold, Italic para agua); 10,5–19 px según capa y zoom."
+      }
+    },
+    "shadows": [
+      {
+        "name": "raised",
+        "value": "0 1px 2px rgb(40 34 22 / 0.08), 0 4px 14px rgb(40 34 22 / 0.08)",
+        "dark": "0 1px 2px rgb(0 0 0 / 0.3), 0 6px 18px rgb(0 0 0 / 0.32)",
+        "purpose": "Todo lo que flota sobre el mapa; siempre junto a un filete de 1 px."
+      },
+      {
+        "name": "sheet",
+        "value": "0 -2px 6px rgb(40 34 22 / 0.06), 0 -10px 30px rgb(40 34 22 / 0.1)",
+        "dark": "0 -2px 6px rgb(0 0 0 / 0.25), 0 -10px 30px rgb(0 0 0 / 0.35)",
+        "purpose": "Solo la hoja inferior móvil."
+      },
+      {
+        "name": "segment",
+        "value": "0 0 0 1px var(--rule-color), 0 1px 2px rgb(0 0 0 / 0.08)",
+        "purpose": "Opción seleccionada de un segmentado y pestaña activa compacta."
+      },
+      {
+        "name": "rule",
+        "value": "inset 0 0 0 1px var(--rule-color)",
+        "purpose": "Filete de 1 px de pozos, campos y losetas."
+      },
+      {
+        "name": "focus",
+        "value": "outline: 2px solid var(--focus-ring); outline-offset: 2px",
+        "purpose": "Foco visible global en tinta."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.23, 1, 0.32, 1)",
+        "purpose": "Pulsaciones, paneles, menús, subrayado de pestaña."
+      },
+      {
+        "name": "ease-in-out",
+        "value": "cubic-bezier(0.77, 0, 0.175, 1)",
+        "purpose": "Pulso del indicador de carga del mapa."
+      },
+      {
+        "name": "ease-drawer",
+        "value": "cubic-bezier(0.32, 0.72, 0, 1)",
+        "purpose": "Asentamiento de la hoja inferior y de los controles que la acompañan."
+      },
+      {
+        "name": "camera-ease",
+        "value": "t === 1 ? 1 : 1 - 2^(-10t)",
+        "purpose": "Salida exponencial de todo movimiento programado de cámara."
+      },
+      {
+        "name": "dur-press",
+        "value": "120ms",
+        "purpose": "Escala de pulsación (0,96–0,97)."
+      },
+      {
+        "name": "dur-fast",
+        "value": "180ms",
+        "purpose": "Lavados de hover y cambios de color."
+      },
+      {
+        "name": "dur-menu",
+        "value": "150ms",
+        "purpose": "Entrada de menús (160 ms en el desplegable de búsqueda)."
+      },
+      {
+        "name": "dur-panel",
+        "value": "280ms",
+        "purpose": "Deslizamiento de paneles laterales y subrayado de pestaña."
+      },
+      {
+        "name": "dur-sheet",
+        "value": "500ms",
+        "purpose": "Asentamiento de la hoja inferior tras soltar."
+      },
+      {
+        "name": "camera-dimension",
+        "value": "700ms",
+        "purpose": "Transición 2D⇄3D: inclinación y edificios suben juntos."
+      },
+      {
+        "name": "camera-zoom",
+        "value": "220ms",
+        "purpose": "Botones de zoom."
+      },
+      {
+        "name": "camera-north",
+        "value": "450ms",
+        "purpose": "Brújula: volver al norte."
+      },
+      {
+        "name": "camera-reset",
+        "value": "1000ms",
+        "purpose": "Restablecer encuadre de ciudad."
+      },
+      {
+        "name": "sheet-fling",
+        "value": "velocity × 180ms",
+        "purpose": "Proyección de lanzamiento para elegir la posición de la hoja."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "cámara 0 ms; transiciones y animaciones CSS 1 ms; fundido de etiquetas 0 ms",
+        "purpose": "prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "tablet",
+        "value": "768px"
+      },
+      {
+        "name": "desktop",
+        "value": "1024px"
+      },
+      {
+        "name": "wide",
+        "value": "1440px"
+      }
+    ],
+    "layout": {
+      "headerHeight": "52px",
+      "panelLeft": "320px (plegable con «[»)",
+      "panelRight": "380px (solo con selección; Escape cierra)",
+      "controlSize": "40px",
+      "sheetSnaps": {
+        "peek": "100px",
+        "half": "50% del alto disponible",
+        "full": "alto disponible"
+      }
+    },
+    "cartography": {
+      "buildings3d": {
+        "minzoom": 13.3,
+        "fullHeightZoom": 14,
+        "opacity": 0.94,
+        "verticalGradient": true,
+        "colorByHeight": "0 m → 60 m"
+      },
+      "light": {
+        "anchor": "map",
+        "position": [
+          1.4,
+          210,
+          38
+        ],
+        "intensityLight": 0.34,
+        "intensityDark": 0.4
+      },
+      "glyphs": "OpenFreeMap Noto Sans (Regular, Bold, Italic)",
+      "cameraPoses": {
+        "desktop3d": {
+          "center": [
+            -0.3625,
+            39.4668
+          ],
+          "zoom": 14.05,
+          "pitch": 54,
+          "bearing": 106
+        },
+        "mobile2d": {
+          "center": [
+            -0.3763,
+            39.4699
+          ],
+          "zoom": 12.4,
+          "pitch": 0,
+          "bearing": 0
+        },
+        "minZoom": 8.5,
+        "maxZoom": 19,
+        "maxPitch": 70
+      },
+      "defaultDimension": "3D desde 1024 px salvo bajo rendimiento; 2D por debajo"
+    }
+  },
+  "components": [
+    {
+      "name": "Botón primario",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Acción principal: tinta rellena sobre papel.",
+      "html": "<button class=\"ds-btn\">Reintentar</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:38px;padding:0 16px;border:0;border-radius:6px;background:var(--ink,#1a1c1f);color:var(--paper,#fbfaf7);font:600 13px/1 Barlow,system-ui,sans-serif;cursor:pointer;transition:transform 120ms cubic-bezier(0.23,1,0.32,1)}.ds-btn:active{transform:scale(0.97)}.ds-btn:focus-visible{outline:2px solid var(--focus-ring,#1a1c1f);outline-offset:2px}"
+    },
+    {
+      "name": "Botón discreto",
+      "kind": "button",
+      "refersTo": "button-quiet",
+      "description": "Acción secundaria con filete marcado.",
+      "html": "<button class=\"ds-btn-quiet\">Ver fuentes</button>",
+      "css": ".ds-btn-quiet{display:inline-flex;align-items:center;height:38px;padding:0 16px;border:0;border-radius:6px;background:transparent;color:var(--ink,#1a1c1f);box-shadow:inset 0 0 0 1px var(--rule-strong,#cfc9bd);font:600 13px/1 Barlow,system-ui,sans-serif;cursor:pointer;transition:transform 120ms cubic-bezier(0.23,1,0.32,1)}.ds-btn-quiet:active{transform:scale(0.97)}.ds-btn-quiet:focus-visible{outline:2px solid #1a1c1f;outline-offset:2px}"
+    },
+    {
+      "name": "Botón de icono",
+      "kind": "button",
+      "refersTo": "icon-button",
+      "description": "Herramientas de cabecera y panel; estados por lavado de tinta.",
+      "html": "<button class=\"ds-icon-btn\" aria-label=\"Tema\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4\"/></svg></button>",
+      "css": ".ds-icon-btn{display:inline-grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:6px;background:transparent;color:#1a1c1f;cursor:pointer;transition:background-color 180ms ease,transform 120ms cubic-bezier(0.23,1,0.32,1)}.ds-icon-btn svg{width:18px;height:18px}.ds-icon-btn:hover{background:rgb(26 28 31/0.05)}.ds-icon-btn:active{background:rgb(26 28 31/0.09);transform:scale(0.96)}.ds-icon-btn:focus-visible{outline:2px solid #1a1c1f;outline-offset:2px}"
+    },
+    {
+      "name": "Control segmentado",
+      "kind": "chip",
+      "refersTo": "segmented",
+      "description": "Todo/Metro/Tranvía, 2D/3D y pestañas compactas.",
+      "html": "<div class=\"ds-seg\" role=\"radiogroup\"><button role=\"radio\" aria-checked=\"true\" class=\"ds-seg-o\">Todo</button><button role=\"radio\" aria-checked=\"false\" class=\"ds-seg-o\">Metro</button><button role=\"radio\" aria-checked=\"false\" class=\"ds-seg-o\">Tranvía</button></div>",
+      "css": ".ds-seg{display:inline-flex;gap:2px;padding:2px;border-radius:6px;background:#f3f0e8;box-shadow:inset 0 0 0 1px #e3dfd6}.ds-seg-o{min-width:44px;height:32px;padding:0 12px;border:0;border-radius:4px;background:transparent;color:#57544e;font:500 13px/1 Barlow,system-ui,sans-serif;cursor:pointer;transition:background-color 180ms ease,color 180ms ease}.ds-seg-o:hover{color:#1a1c1f}.ds-seg-o[aria-checked=true]{background:#fff;color:#1a1c1f;font-weight:600;box-shadow:0 0 0 1px #e3dfd6,0 1px 2px rgb(0 0 0/0.08)}.ds-seg-o:focus-visible{outline:2px solid #1a1c1f;outline-offset:2px}"
+    },
+    {
+      "name": "Buscador",
+      "kind": "input",
+      "refersTo": "search-input",
+      "description": "Búsqueda de estación en la cabecera; «/» enfoca.",
+      "html": "<label class=\"ds-search\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m20 20-3.5-3.5\"/></svg><input type=\"search\" placeholder=\"Buscar estación\"><kbd>/</kbd></label>",
+      "css": ".ds-search{position:relative;display:flex;align-items:center;width:320px}.ds-search svg{position:absolute;left:12px;width:16px;height:16px;color:#57544e;pointer-events:none}.ds-search input{width:100%;height:38px;padding:0 36px;border:0;border-radius:6px;background:#f3f0e8;box-shadow:inset 0 0 0 1px #e3dfd6;color:#1a1c1f;font:400 15px Barlow,system-ui,sans-serif;transition:box-shadow 180ms ease,background-color 180ms ease}.ds-search input::placeholder{color:#6c6861}.ds-search input:hover{box-shadow:inset 0 0 0 1px #cfc9bd}.ds-search input:focus-visible{outline:none;background:#fff;box-shadow:inset 0 0 0 1px #1a1c1f,0 0 0 3px rgb(26 28 31/0.07)}.ds-search kbd{position:absolute;right:8px;display:grid;place-items:center;min-width:22px;height:22px;border-radius:4px;box-shadow:inset 0 0 0 1px #cfc9bd;color:#6c6861;font:600 12px/1 Barlow,system-ui,sans-serif}.ds-search input:focus~kbd{opacity:0}"
+    },
+    {
+      "name": "Pestañas de cabecera",
+      "kind": "nav",
+      "refersTo": "nav-tab",
+      "description": "Mapa / Planificar / Futuro con subrayado de tinta.",
+      "html": "<nav class=\"ds-tabs\"><a href=\"#\" class=\"ds-tab is-active\">Mapa</a><a href=\"#\" class=\"ds-tab\">Planificar</a><a href=\"#\" class=\"ds-tab\">Futuro</a></nav>",
+      "css": ".ds-tabs{display:flex;gap:4px;height:52px;align-items:stretch}.ds-tab{position:relative;display:inline-flex;align-items:center;padding:0 12px;color:#57544e;font:500 15px Barlow,system-ui,sans-serif;text-decoration:none;transition:color 180ms ease}.ds-tab::after{content:\"\";position:absolute;left:12px;right:12px;bottom:-1px;height:2px;background:#1a1c1f;transform:scaleX(0);transition:transform 280ms cubic-bezier(0.23,1,0.32,1)}.ds-tab:hover{color:#1a1c1f}.ds-tab.is-active{color:#1a1c1f;font-weight:600}.ds-tab.is-active::after{transform:scaleX(1)}.ds-tab:focus-visible{outline:2px solid #1a1c1f;outline-offset:-4px;border-radius:6px}"
+    },
+    {
+      "name": "Controles del mapa",
+      "kind": "custom",
+      "refersTo": "map-control-group",
+      "description": "Grupo flotante de botones de 40 px con brújula de tinta.",
+      "html": "<div class=\"ds-ctl\"><button aria-label=\"Norte\"><svg viewBox=\"0 0 24 24\"><path d=\"M12 3.5 15 12H9z\" fill=\"#1a1c1f\"/><path d=\"M12 20.5 9 12h6z\" fill=\"#6c6861\"/></svg></button><button aria-label=\"Acercar\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\"><path d=\"M12 5v14M5 12h14\"/></svg></button><button aria-label=\"Alejar\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\"><path d=\"M5 12h14\"/></svg></button></div>",
+      "css": ".ds-ctl{display:inline-flex;flex-direction:column;border-radius:6px;background:#fff;box-shadow:0 0 0 1px #e3dfd6,0 1px 2px rgb(40 34 22/0.08),0 4px 14px rgb(40 34 22/0.08);overflow:hidden}.ds-ctl button{display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;background:transparent;color:#1a1c1f;cursor:pointer;transition:background-color 180ms ease}.ds-ctl button+button{border-top:1px solid #e3dfd6}.ds-ctl button:hover{background:rgb(26 28 31/0.05)}.ds-ctl button:active{background:rgb(26 28 31/0.09)}.ds-ctl button:focus-visible{outline:2px solid #1a1c1f;outline-offset:-3px;border-radius:6px}.ds-ctl svg{width:18px;height:18px}.ds-ctl button:first-child svg{width:22px;height:22px}"
+    },
+    {
+      "name": "Estado vacío",
+      "kind": "card",
+      "refersTo": "empty-state-tile",
+      "description": "Estado pendiente honesto: loseta hundida, sin color.",
+      "html": "<div class=\"ds-empty\"><span class=\"ds-empty-mark\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><ellipse cx=\"12\" cy=\"5\" rx=\"8\" ry=\"3\"/><path d=\"M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3\"/></svg></span><div><p class=\"ds-empty-t\">Red pendiente de importar</p><p class=\"ds-empty-b\">Las líneas se cargarán desde el GTFS oficial de FGV.</p></div></div>",
+      "css": ".ds-empty{display:grid;grid-template-columns:auto 1fr;gap:12px;padding:16px 0;font-family:Barlow,system-ui,sans-serif}.ds-empty-mark{display:grid;place-items:center;width:32px;height:32px;border-radius:6px;background:#f3f0e8;box-shadow:inset 0 0 0 1px #e3dfd6;color:#57544e}.ds-empty-mark svg{width:16px;height:16px}.ds-empty-t{margin:5px 0 0;font-size:15px;font-weight:600;line-height:1.3;color:#1a1c1f}.ds-empty-b{margin:4px 0 0;max-width:34ch;font-size:13px;color:#57544e}"
+    },
+    {
+      "name": "Fila de estado de datos",
+      "kind": "custom",
+      "refersTo": "side-panel-left",
+      "description": "Pie de panel y hoja: aro hueco de ink-2, texto llano.",
+      "html": "<div class=\"ds-status\"><span class=\"ds-dot\"></span>Datos de red: pendientes<a href=\"#\">Fuentes y licencias</a></div>",
+      "css": ".ds-status{display:flex;align-items:center;gap:8px;padding:12px 20px;border-top:1px solid #e3dfd6;background:#fbfaf7;color:#57544e;font:400 12px/1.45 Barlow,system-ui,sans-serif}.ds-dot{width:8px;height:8px;border-radius:50%;box-shadow:inset 0 0 0 1.5px #57544e}.ds-status a{margin-left:auto;color:#1a1c1f;font-weight:600;text-decoration:underline;text-underline-offset:0.2em;text-decoration-thickness:1px}.ds-status a:focus-visible{outline:2px solid #1a1c1f;outline-offset:2px}"
+    },
+    {
+      "name": "Hoja inferior",
+      "kind": "custom",
+      "refersTo": "bottom-sheet",
+      "description": "Hoja móvil asomada a 100 px: asa, pestañas y estado.",
+      "html": "<div class=\"ds-sheet\"><button class=\"ds-sheet-h\" aria-label=\"Expandir\"><span></span></button><div class=\"ds-sheet-b\">Mapa · Planificar · Futuro</div></div>",
+      "css": ".ds-sheet{width:360px;height:100px;border-radius:10px 10px 0 0;background:#fbfaf7;box-shadow:0 0 0 1px #e3dfd6,0 -2px 6px rgb(40 34 22/0.06),0 -10px 30px rgb(40 34 22/0.1);font:500 13px Barlow,system-ui,sans-serif;color:#57544e}.ds-sheet-h{display:grid;place-items:center;width:100%;height:24px;padding:0;border:0;background:transparent;cursor:grab}.ds-sheet-h span{width:36px;height:5px;border-radius:999px;background:#cfc9bd}.ds-sheet-h:focus-visible{outline:2px solid #1a1c1f;outline-offset:-2px}.ds-sheet-b{padding:0 16px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "La maqueta y la señalética",
+    "overview": "Valencia es una maqueta silenciosa de papel cálido y volúmenes marfil, y la interfaz es señalética ferroviaria colocada a lo largo de sus bordes. El mapa ocupa la pantalla: los paneles se apoyan en los cantos (izquierdo 320 px, derecho 380 px) como paneles sólidos de papel con un filete de 1 px, y la cámara reserva su espacio con `padding` en lugar de quedar tapada. La superficie es de modo Operate: la ambición está en la precisión y el oficio, no en el espectáculo.\n\nLa interfaz es solo tinta. Ningún control, estado ni acento usa color saturado; el color queda libre para las líneas ferroviarias, que llegarán en la Fase 2 con sus colores oficiales del GTFS. El tema oscuro no invierte los paneles: es una cartografía nocturna propia, con suelo grafito, agua casi negra azulada y edificios de piedra cálida iluminados por una luz de farola.\n\nEl gesto firma es la transición 2D⇄3D: un único movimiento de cámara con salida exponencial de 700 ms en el que la inclinación y los edificios suben juntos; con movimiento reducido, es instantáneo. Rechazos confirmados: rejillas de tarjetas, mosaicos de cifras, cristal esmerilado flotando sobre el mapa, gradientes decorativos.",
+    "keyCharacteristics": [
+      "Mapa a sangre; paneles sólidos anclados al canto con filete de 1 px.",
+      "Interfaz monocroma de tinta sobre papel; color reservado a las vías.",
+      "Barlow como única familia de interfaz, autoalojada; etiquetas del mapa en Noto Sans.",
+      "Ciudad 3D marfil que crece desde el suelo entre z13,3 y z14.",
+      "Noche propia: grafito, agua casi negra, piedra cálida, luz #fff1de.",
+      "Movimiento de salida exponencial; hoja móvil que sigue el dedo 1:1."
+    ],
+    "rules": [
+      {
+        "name": "The Vía Rule",
+        "body": "El color saturado pertenece solo a las líneas ferroviarias. La interfaz es solo tinta: brújula en ink e ink-3, estado pendiente como aro hueco de ink-2, loseta vacía en papel hundido con filete. Si un elemento de la interfaz pide color, la respuesta es peso, tamaño o un filete.",
+        "section": "colors"
+      },
+      {
+        "name": "The Aviso Real Rule",
+        "body": "`warn` existe para avisos reales y solo para ellos. «Pendiente», «cargando» o «sin datos todavía» no son avisos: se dicen con texto llano y tinta.",
+        "section": "colors"
+      },
+      {
+        "name": "The Noche Propia Rule",
+        "body": "El tema oscuro es otra cartografía, no un filtro: cada valor nocturno se elige por sí mismo y el suelo nocturno coincide con el papel nocturno.",
+        "section": "colors"
+      },
+      {
+        "name": "The Una Familia Rule",
+        "body": "La interfaz usa solo Barlow. Barlow Condensed está aprobada pero diferida a las placas de línea de la Fase 2; hoy no existe ningún token condensado y no se crea uno hasta que exista la placa.",
+        "section": "typography"
+      },
+      {
+        "name": "The Cifra Tabular Rule",
+        "body": "Toda cifra que cambia o se compara (horas, minutos, coordenadas, fechas de datos) usa `font-variant-numeric: tabular-nums` (clase `.tabular`).",
+        "section": "typography"
+      },
+      {
+        "name": "The El Mapa Manda Rule",
+        "body": "Ningún panel tapa el mapa: todo lo que ocupa un canto se descuenta del encuadre de la cámara.",
+        "section": "layout"
+      },
+      {
+        "name": "The Papel Apoyado Rule",
+        "body": "Lo anclado a un canto no lleva sombra; solo flota, y se sombrea, lo que está sobre el mapa.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** reservar el color saturado a las líneas ferroviarias y acompañar siempre ese color del número de línea.",
+      "**Do** expresar estado e interacción con tinta: lavados de 5 / 9 / 7 %, peso 600, aro hueco de ink-2 para lo pendiente.",
+      "**Do** anclar los paneles a los cantos (320 px izquierda, 380 px derecha) y descontarlos del encuadre de la cámara.",
+      "**Do** dibujar los bordes como filetes de 1 px en `rule` y sombrear solo lo que flota sobre el mapa.",
+      "**Do** mantener las esquinas en 4 / 6 / 10 px.",
+      "**Do** usar salida exponencial en cámara y paneles, y 0 ms de cámara con movimiento reducido.",
+      "**Do** usar cifras tabulares para horas, minutos, coordenadas y fechas."
+    ],
+    "donts": [
+      "**Don't** usar ámbar ni `warn` para «pendiente», «cargando» o «sin datos todavía»; `warn` es solo para avisos reales.",
+      "**Don't** colorear controles, brújula, iconos o estados vacíos.",
+      "**Don't** crear tokens de Barlow Condensed antes de que existan las placas de línea de la Fase 2.",
+      "**Don't** usar el logotipo ni la marca gráfica oficial de Metrovalencia/FGV.",
+      "**Don't** poner cristal esmerilado, rejillas de tarjetas, mosaicos de cifras ni gradientes decorativos sobre el mapa.",
+      "**Don't** invertir los paneles para el tema oscuro; la noche es su propia cartografía.",
+      "**Don't** animar la pintura de los edificios por fotograma ni hacer saltar los edificios: crecen con el zoom."
+    ]
+  }
+}

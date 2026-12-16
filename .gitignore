@@ -1,0 +1,27 @@
+# Datos de entrada sin procesar (el GTFS se descarga manualmente del NAP)
+data/raw/
+# Informes derivados (se regeneran con npm run data:gtfs:analyze / data:osm:analyze)
+data/reports/
+# Transformaciones intermedias y archivos generados por el canal de datos (se regeneran)
+data/interim/
+data/build/
+# Entorno Python local solo para el procesamiento de datos (pyosmium)
+.venv-data/
+
+# Dependencias y build
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+
+# Entorno
+.env
+.env.*
+!.env.example
+.DS_Store
+.vercel
+*.tsbuildinfo
+.eslintcache
+.impeccable/review/
+.playwright-mcp/

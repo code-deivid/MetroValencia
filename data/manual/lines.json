@@ -1,0 +1,16 @@
+{
+  "$comment": "Modelo canónico de las líneas comerciales. Fuente de verdad de los colores (route_color del GTFS no es fiable: docs/data/gtfs-analisis.md). Paleta aprobada por el autor el 16/12/2026: tonos minoritarios del GTFS, contrastados con metrovalencia.es (style-global-v03.css) y con las etiquetas colour de OSM. 'axis' fija el sentido 0 de cada línea (de la primera a la segunda estación, por stop_id del GTFS); el GTFS no publica direction_id.",
+  "reviewedAt": "2026-12-16",
+  "lines": [
+    { "id": "L1", "ref": "1", "mode": "metro", "color": "#FEC601", "axis": ["39", "1"] },
+    { "id": "L2", "ref": "2", "mode": "metro", "color": "#E60096", "axis": ["54", "107"] },
+    { "id": "L3", "ref": "3", "mode": "metro", "color": "#DD052C", "axis": ["64", "182"] },
+    { "id": "L4", "ref": "4", "mode": "tram", "color": "#014A99", "axis": ["114", "98"] },
+    { "id": "L5", "ref": "5", "mode": "metro", "color": "#008F71", "axis": ["123", "182"] },
+    { "id": "L6", "ref": "6", "mode": "tram", "color": "#8884BF", "axis": ["132", "123"] },
+    { "id": "L7", "ref": "7", "mode": "metro", "color": "#F28D01", "axis": ["123", "107"] },
+    { "id": "L8", "ref": "8", "mode": "tram", "color": "#82CEE6", "axis": ["123", "126"] },
+    { "id": "L9", "ref": "9", "mode": "metro", "color": "#B8804F", "axis": ["56", "186"] },
+    { "id": "L10", "ref": "10", "mode": "tram", "color": "#B7DD79", "axis": ["190", "197"] }
+  ]
+}

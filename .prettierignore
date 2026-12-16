@@ -1,0 +1,14 @@
+dist
+coverage
+node_modules
+package-lock.json
+playwright-report
+test-results
+data/raw
+data/interim
+data/build
+data/reports
+.venv-data
+.impeccable
+.playwright-mcp
+public/data

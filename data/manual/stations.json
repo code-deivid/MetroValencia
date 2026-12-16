@@ -1,0 +1,202 @@
+{
+  "$comment": "Registro de correcciones manuales de estaciones (Fase 2.1). No modifica los datos originales: el GTFS conserva su coordenada en service/stations.json; aquí solo se decide qué nodos de OSM anclan la estación a la vía. Si los nodos OSM de una estación revisada cambian, la construcción la marca 'needs-review' y la validación falla hasta revisarla de nuevo. Ortofotos: PNOA máxima actualidad, © Instituto Geográfico Nacional (scne.es), CC BY 4.0, consultadas por WMS el 16/12/2026.",
+  "aliases": {
+    "90": ["Vicent Zaragozà"]
+  },
+  "reviews": [
+    {
+      "gtfsStopId": "16",
+      "name": "Col·legi El Vedat",
+      "decision": "use-osm",
+      "osmStopNodes": [287082480],
+      "reviewedAt": "2026-12-16",
+      "summary": "La coordenada GTFS cae sobre la vía única entre campos, 1,3 km al norte de la estación real. Los andenes están en la posición de OSM.",
+      "evidence": [
+        {
+          "source": "Ortofoto PNOA (IGN)",
+          "url": "https://www.ign.es/wms-inspire/pnoa-ma",
+          "finding": "En 39,4113 N −0,4603 E hay dos andenes laterales y doble vía (cruce). En la coordenada GTFS (39,4231 N −0,4607 E) solo hay vía única en monte bajo, sin andén."
+        },
+        {
+          "source": "Wikidata Q17621389",
+          "url": "https://www.wikidata.org/wiki/Q17621389",
+          "finding": "Coordenada 39,41146 N −0,46018 E, a 25 m de las paradas OSM."
+        },
+        {
+          "source": "OSM, nodo de estación 3361694307 y stop_position 287082480",
+          "url": "https://www.openstreetmap.org/node/3361694307",
+          "finding": "Estación y parada en la relación de la L1, en orden entre Torrent y Realón."
+        },
+        {
+          "source": "metrovalencia.es (ficha de estación) y Geoportal de València",
+          "finding": "Repiten la coordenada del GTFS (misma base de datos de FGV); dirección «Partida de la Foia, polígono 57», sin número que permita situarla."
+        }
+      ]
+    },
+    {
+      "gtfsStopId": "11",
+      "name": "Espioca",
+      "decision": "use-osm",
+      "osmStopNodes": [503218515],
+      "reviewedAt": "2026-12-16",
+      "summary": "La coordenada GTFS está en un campo a 75 m de la vía y 540 m al sur del apeadero. El andén está en la posición de OSM.",
+      "evidence": [
+        {
+          "source": "Ortofoto PNOA (IGN)",
+          "url": "https://www.ign.es/wms-inspire/pnoa-ma",
+          "finding": "Andén lateral junto a la vía única en 39,3265 N −0,4686 E, junto a un camino y edificaciones. En la coordenada GTFS no hay vía ni andén."
+        },
+        {
+          "source": "Wikidata Q17621400 («Baixador d'Espioca»)",
+          "url": "https://www.wikidata.org/wiki/Q17621400",
+          "finding": "Coordenada 39,32646 N −0,46868 E, a menos de 10 m de la parada OSM."
+        },
+        {
+          "source": "OSM, estación 3361694364 y stop_position 503218515",
+          "url": "https://www.openstreetmap.org/node/3361694364",
+          "finding": "Parada en la relación de la L1, entre Font Almaguer y Omet."
+        }
+      ]
+    },
+    {
+      "gtfsStopId": "1",
+      "name": "Castelló",
+      "decision": "use-osm",
+      "osmStopNodes": [3330430139],
+      "reviewedAt": "2026-12-16",
+      "summary": "Terminal sur de la L1. La coordenada GTFS cae en la vía única de acceso, 430 m al norte de la estación; los andenes y el edificio están en la posición de OSM.",
+      "evidence": [
+        {
+          "source": "Ortofoto PNOA (IGN)",
+          "url": "https://www.ign.es/wms-inspire/pnoa-ma",
+          "finding": "Haz de vías, andenes y edificio de viajeros en 39,0807 N −0,5134 E. En la coordenada GTFS solo hay vía única junto a una calle."
+        },
+        {
+          "source": "metrovalencia.es (ficha de estación)",
+          "finding": "Dirección «Gaspar Valentí 7»; en OSM la calle Gaspar Valentí discurre junto a la estación (39,0800 N −0,5128 E), no junto a la coordenada GTFS."
+        },
+        {
+          "source": "Wikidata Q4978833",
+          "url": "https://www.wikidata.org/wiki/Q4978833",
+          "finding": "Coordenada idéntica a la estación OSM 5498369221."
+        }
+      ]
+    },
+    {
+      "gtfsStopId": "47",
+      "name": "La Vallesa",
+      "decision": "use-osm",
+      "osmStopNodes": [11842491058],
+      "reviewedAt": "2026-12-16",
+      "summary": "FGV trasladó el apeadero hacia Paterna al construir un tramo de doble vía para cruces. El GTFS, la web y Wikidata conservan la ubicación antigua; OSM y la ortofoto muestran la nueva.",
+      "evidence": [
+        {
+          "source": "Valencia Plaza: «Entra en servicio el nuevo apeadero de La Vallesa de la Línea 2 de Metrovalencia»",
+          "url": "https://valenciaplaza.com/valenciaplaza/entra-en-servicio-el-nuevo-apeadero-de-la-vallesa-de-la-linea-2-de-metrovalencia",
+          "finding": "Nuevo apeadero en servicio, más céntrico en la urbanización, asociado a un tramo de doble vía."
+        },
+        {
+          "source": "Valencia News: licitación de los puntos de cruce de La Vallesa y El Vedat",
+          "url": "https://valencianews.es/comarcas/la-generalitat-licita-las-obras-de-los-puntos-de-cruce-de-la-vallesa-y-el-vedat-para-mejorar-las-frecuencias-de-la-linea-1-y-2-de-metrovalencia/",
+          "finding": "El proyecto preveía andenes nuevos en dirección Paterna y unos 200 m de vía doble."
+        },
+        {
+          "source": "Ortofoto PNOA (IGN)",
+          "url": "https://www.ign.es/wms-inspire/pnoa-ma",
+          "finding": "Doble vía con andén y marquesina entre dos pasos de peatones en 39,5360 N −0,4954 E (posición OSM). En la coordenada GTFS hay un paso a nivel con instalaciones menores."
+        },
+        {
+          "source": "OSM, stop_position 11842491058 (relaciones L2)",
+          "url": "https://www.openstreetmap.org/node/11842491058",
+          "finding": "Parada de las dos relaciones de la L2, entre La Canyada y Entrepins, el mismo orden que en el GTFS."
+        }
+      ]
+    },
+    {
+      "gtfsStopId": "198",
+      "name": "Font del Barranc",
+      "decision": "use-osm",
+      "osmStopNodes": [11894850983, 11894850984],
+      "reviewedAt": "2026-12-16",
+      "summary": "Estación reciente de la L2. La coordenada GTFS está en una parcela industrial a 190 m de la vía; los andenes están en la posición de OSM, junto a la calle de la dirección oficial.",
+      "evidence": [
+        {
+          "source": "Ortofoto PNOA (IGN)",
+          "url": "https://www.ign.es/wms-inspire/pnoa-ma",
+          "finding": "Dos andenes con marquesina sobre la vía en 39,5176 N −0,4697 E. En la coordenada GTFS hay un solar entre naves."
+        },
+        {
+          "source": "metrovalencia.es (ficha de estación)",
+          "finding": "Dirección «Calle Islas Canarias, 47». En OSM esa calle (Carrer de les Illes Canàries) discurre paralela a la vía junto a los andenes."
+        },
+        {
+          "source": "OSM, estación 11894850985 (Wikidata Q131546646)",
+          "url": "https://www.openstreetmap.org/node/11894850985",
+          "finding": "Estación y paradas en las relaciones de la L2."
+        }
+      ]
+    },
+    {
+      "gtfsStopId": "80",
+      "name": "Florista",
+      "decision": "use-osm",
+      "osmStopNodes": [3312315544, 3313727569],
+      "reviewedAt": "2026-12-16",
+      "summary": "Parada de tranvía (L4) en la calle Florista. La coordenada GTFS está sobre la vía, 170 m al sureste de los andenes; las paradas OSM coinciden con los andenes.",
+      "evidence": [
+        {
+          "source": "Ortofoto PNOA (IGN)",
+          "url": "https://www.ign.es/wms-inspire/pnoa-ma",
+          "finding": "Andenes de tranvía en la mediana en 39,4957 N −0,3980 E; en la coordenada GTFS la vía discurre por la calle sin andenes."
+        },
+        {
+          "source": "OSM, andenes (railway=platform) y estación 3373193108 (Wikidata Q5846248)",
+          "url": "https://www.openstreetmap.org/node/3373193108",
+          "finding": "Dos andenes cartografiados como áreas en 39,4957 N −0,3980 E."
+        },
+        {
+          "source": "metrovalencia.es (ficha de estación)",
+          "finding": "Dirección «Florista frente 138»; repite la coordenada del GTFS."
+        }
+      ]
+    },
+    {
+      "gtfsStopId": "17",
+      "name": "Torrent",
+      "decision": "use-osm",
+      "osmStopNodes": [287081202, 2419351786],
+      "reviewedAt": "2026-12-16",
+      "summary": "La coordenada GTFS está sobre la vía, 160 m al sur de los andenes. Los andenes de OSM están junto a «C/ Sant Nicolau, 1», la dirección oficial.",
+      "evidence": [
+        {
+          "source": "OSM, andenes (railway=platform) y direcciones",
+          "url": "https://www.openstreetmap.org/node/5495852824",
+          "finding": "Andenes entre 39,4362 y 39,4367 N; el portal Sant Nicolau 1 está en 39,4355–39,4361 N. La coordenada GTFS (39,4346 N) queda frente a los números 11–15."
+        },
+        {
+          "source": "metrovalencia.es (ficha de estación)",
+          "finding": "Dirección «C/ San Nicolás, 1»."
+        }
+      ]
+    },
+    {
+      "gtfsStopId": "20",
+      "name": "València Sud",
+      "decision": "use-osm",
+      "osmStopNodes": [14068765019, 14068765020],
+      "reviewedAt": "2026-12-16",
+      "summary": "Las dos coordenadas caen dentro del recinto de andenes, que es largo; la diferencia (150 m) es la posición dentro de la estación. Se usan las paradas OSM, situadas en la zona central de los andenes.",
+      "evidence": [
+        {
+          "source": "Ortofoto PNOA (IGN)",
+          "url": "https://www.ign.es/wms-inspire/pnoa-ma",
+          "finding": "Andenes de varias vías junto a la sede de FGV; la coordenada GTFS queda en el extremo norte de los andenes y la de OSM en su parte central."
+        },
+        {
+          "source": "metrovalencia.es (ficha de estación)",
+          "finding": "Dirección «Partida Xirivelleta s/n», sin número que permita precisar más."
+        }
+      ]
+    }
+  ]
+}

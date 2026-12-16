@@ -1,0 +1,81 @@
+{
+  "version": "gb72fdd7b-o20261215",
+  "generatedAt": "2026-12-16T18:43:03.006Z",
+  "sources": {
+    "gtfs": {
+      "file": "metrovalencia.zip",
+      "dataset": "https://nap.transportes.gob.es/ConjuntoDato/Detail/967",
+      "license": "https://nap.transportes.gob.es/licencia-datos",
+      "napUpdated": "2026-12-14",
+      "sha256": "b72fdd7b6d8303c051d32c502a4637f3f4c392fad04f3e9c2295ee3e828b83c2",
+      "validFrom": "20261213",
+      "validTo": "20270630",
+      "attribution": "Datos: MITRAMS — Punto de Acceso Nacional (NAP), datos procesados. Powered by MITRAMS",
+      "attributionUrl": "https://www.transportes.gob.es"
+    },
+    "osm": {
+      "source": "https://download.geofabrik.de/europe/spain/valencia/valencia-latest.osm.pbf",
+      "sha256": "b02fcc0fe7e8dfe5ea0845ae2b3e36e4a71981a5822fd73fd96e094973f41bfa",
+      "dataTimestamp": "2026-12-15T21:21:14Z",
+      "attribution": "© colaboradores de OpenStreetMap",
+      "license": "ODbL 1.0",
+      "url": "https://www.openstreetmap.org/copyright"
+    },
+    "manual": [
+      "data/manual/lines.json",
+      "data/manual/stations.json",
+      "data/manual/sources.json"
+    ]
+  },
+  "licenses": {
+    "service/*": "Derivado del GTFS de Metrovalencia publicado en el NAP (MITRAMS), con colores del registro manual. Sin datos de OSM.",
+    "geometry/*": "Base de datos derivada de OpenStreetMap, ODbL 1.0. Contiene identificadores de estaciones y variantes del GTFS solo como claves de unión."
+  },
+  "files": {
+    "service/lines.json": {
+      "bytes": 4995,
+      "sha256": "044275c609705c1a7c1fe31eb3f5f25a293bd91ae962d2383db277eff6b6fda0",
+      "license": "MITRAMS-NAP"
+    },
+    "service/stations.json": {
+      "bytes": 24876,
+      "sha256": "71053ab36b08286c9556183a9442aced52d375797e2a2589517cd0b36dda8ecb",
+      "license": "MITRAMS-NAP"
+    },
+    "service/variants.json": {
+      "bytes": 60993,
+      "sha256": "288675c85942a923487419c36c4a1f10302a520931dd49f9043f3ec889622db0",
+      "license": "MITRAMS-NAP"
+    },
+    "service/calendar.json": {
+      "bytes": 2778,
+      "sha256": "3068d32a34fca2995ddbb9760aadacd5bb347baef11254ed06594651febb65ab",
+      "license": "MITRAMS-NAP"
+    },
+    "geometry/segments.geojson": {
+      "bytes": 267600,
+      "sha256": "16d28add8f7c805de0ef2c96cc226f7a0e6ff51c4331dee82e8743964c34be27",
+      "license": "ODbL-1.0"
+    },
+    "geometry/variant-paths.json": {
+      "bytes": 63956,
+      "sha256": "17dfa99cbecfdbf264e35da9036b5a0497f8b95c4a2f8536ad6386e5a7901c4f",
+      "license": "ODbL-1.0"
+    },
+    "geometry/station-positions.json": {
+      "bytes": 18299,
+      "sha256": "7dd076ecc5c3e19e16e65e28db5a4c5f91d5d9be83daf8c424ba3cbea087d11a",
+      "license": "ODbL-1.0"
+    },
+    "geometry/render-lanes.geojson": {
+      "bytes": 140380,
+      "sha256": "f63dcc02092a6f2bca548771336c12426b79b5a799cab6a9c301fbe119a89dcc",
+      "license": "ODbL-1.0"
+    },
+    "geometry/render-stations.geojson": {
+      "bytes": 29911,
+      "sha256": "f566eb64836d924d99f707de09f7434d4f1366f10717471b66c3790fddef07c7",
+      "license": "ODbL-1.0"
+    }
+  }
+}

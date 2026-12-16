@@ -1,0 +1,383 @@
+# Arquitectura técnica — MetroVLC Explorer
+
+> Propuesta de Fase 0 (16/12/2026). Pendiente de aprobación. Ningún código de producción escrito todavía.
+
+## 1. Visión general
+
+```
+             ┌──────────────── FUERA DEL NAVEGADOR (Node 24, scripts/) ────────────────┐
+ GTFS .zip ─▶│ extraer → validar → normalizar → derivar → particionar → escribir      │──▶ public/data/<versión>/
+ Geoportal ─▶│ (estaciones, accesos)          (líneas, corredores, offsets, horarios) │     *.json / *.geojson
+ Commons   ─▶│ fotos → WebP + manifiesto de licencias                                  │     img/stations/*.webp
+             └─────────────────────────────────────────────────────────────────────────┘
+                                             │  (estático, cacheable, inmutable)
+                                             ▼
+ ┌────────────────────────────── NAVEGADOR (Vue 3) ─────────────────────────────────────┐
+ │ services/      repositorio de datos (fetch + caché) · proveedor de salidas            │
+ │ domain/        lógica pura: calendario, próximas salidas, RAPTOR, interpolación       │
+ │ map/           MapEngine (TS puro): instancia MapLibre, estilo, capas, cámara         │
+ │ stores/        estado global mínimo (selección, filtros, preferencias)                │
+ │ composables/   puentes Vue ↔ MapEngine / servicios                                    │
+ │ components/    presentación                                                          │
+ └──────────────────────────────────────────────────────────────────────────────────────┘
+```
+
+Principios:
+
+1. **El GTFS nunca llega al navegador.** Se transforma en archivos pequeños, tipados y particionados en el momento de la importación.
+2. **La lógica de dominio es TypeScript puro**, sin Vue ni MapLibre: se prueba con Vitest sin DOM.
+3. **MapLibre vive fuera de la reactividad.** `MapEngine` es una clase TS que posee la instancia; Vue solo le envía órdenes («selecciona línea 3», «cambia a 3D») y escucha eventos tipados. La instancia se guarda con `markRaw`/`shallowRef` y se destruye (`map.remove()`, desuscripción de eventos, `AbortController`) en `onBeforeUnmount`.
+4. **Datos versionados.** Cada importación escribe en `public/data/<hash>/` y un `manifest.json` raíz apunta a la versión vigente. Los componentes no conocen rutas de archivos.
+5. **Proveedor de salidas intercambiable.** `DepartureProvider` con implementación `ScheduledDepartureProvider` (GTFS). Un futuro `RealtimeDepartureProvider` solo necesita implementar la misma interfaz y declarar `kind: 'realtime'`.
+
+## 2. Estructura de carpetas
+
+```
+MetroValencia/
+├─ PRODUCT.md · DESIGN.md · SOURCES.md · ROADMAP.md · README.md
+├─ docs/
+│  ├─ ARCHITECTURE.md            este documento
+│  ├─ decisions/                 ADR breves (NNNN-titulo.md)
+│  └─ performance.md             mediciones reales y sus condiciones
+├─ data/
+│  ├─ raw/                       ENTRADAS, fuera de git (.gitignore)
+│  │  ├─ gtfs/                   el .zip del NAP que aporta el autor
+│  │  └─ geoportal/              descargas CC BY 4.0
+│  ├─ curated/                   ENTRADAS mantenidas a mano, en git
+│  │  ├─ expansion/projects.json proyectos futuros con fuente por campo
+│  │  ├─ expansion/geometry/     solo geometrías con fuente oficial o marcadas como aproximadas
+│  │  ├─ lines.overrides.json    correcciones documentadas (nombres, orden de carriles)
+│  │  └─ photos/manifest.json    fotos de Commons con autor y licencia
+│  └─ schemas/                   JSON Schema de las salidas (validación en CI)
+├─ scripts/
+│  └─ import/
+│     ├─ index.ts                orquestador: `npm run data:import`
+│     ├─ gtfs/                   lectura, validación, normalización por archivo
+│     ├─ derive/                 líneas, corredores, offsets, patrones, horarios por estación
+│     ├─ geoportal/              cruce estaciones/accesos
+│     ├─ photos/                 descarga Commons + WebP
+│     └─ report.ts               informe de importación (conteos, avisos, archivos ausentes)
+├─ public/
+│  ├─ data/<versión>/            SALIDAS generadas (ver §6)
+│  ├─ fonts/                     Barlow (woff2) y glifos PBF del mapa
+│  └─ img/stations/              WebP derivados
+├─ src/
+│  ├─ main.ts · App.vue · router.ts
+│  ├─ map/
+│  │  ├─ MapEngine.ts            ciclo de vida de la instancia, API imperativa
+│  │  ├─ style/                  estilo base claro/oscuro (MapLibre Style Spec, TS)
+│  │  ├─ layers/                 network.ts, stations.ts, buildings.ts, expansion.ts, trains.ts, route.ts
+│  │  ├─ camera.ts               encuadres, padding por paneles, reduced-motion
+│  │  ├─ interaction.ts          hover, clic, teclado sobre features
+│  │  └─ capabilities.ts         detección de bajo rendimiento / WebGL
+│  ├─ domain/
+│  │  ├─ time/                   día de servicio, horas >24:00, Europe/Madrid, DST
+│  │  ├─ calendar/               servicios activos por fecha
+│  │  ├─ departures/             próximas salidas, primer/último servicio
+│  │  ├─ network/                grafo de estaciones, vecinos por línea y sentido
+│  │  ├─ planner/                RAPTOR
+│  │  ├─ simulation/             interpolación de posiciones sobre la geometría
+│  │  └─ expansion/              escenarios por horizonte
+│  ├─ services/
+│  │  ├─ dataRepository.ts       carga perezosa + caché en memoria + Cache Storage
+│  │  └─ departures/             DepartureProvider, ScheduledDepartureProvider
+│  ├─ stores/                    selection.ts, filters.ts, preferences.ts (tema, idioma, 2D/3D)
+│  ├─ composables/               useMapEngine, useStation, useDepartures, useBottomSheet, useMediaQuery
+│  ├─ components/
+│  │  ├─ shell/                  AppHeader, SearchBox, LocaleSwitch, ThemeSwitch
+│  │  ├─ network/                LinePanel, LineBadge, LineDiagram (Git Graph)
+│  │  ├─ station/                StationSheet, DepartureBoard, StationPhoto
+│  │  ├─ expansion/              HorizonSelector, ProjectSheet
+│  │  ├─ planner/                PlannerForm, JourneyList, JourneyDiagram
+│  │  └─ ui/                     BottomSheet, SidePanel, SegmentedControl, IconButton
+│  ├─ views/                     MapView, PlannerView, FutureView, AboutView (rutas perezosas)
+│  ├─ i18n/                      index.ts + es.ts · ca-ES-valencia.ts · en.ts (tipados)
+│  ├─ styles/                    tokens.scss, themes.scss, base.scss, mixins.scss
+│  ├─ types/                     tipos de datos generados compartidos con scripts/
+│  └─ utils/                     geo.ts, text.ts (búsqueda sin acentos), format.ts
+├─ tests/
+│  ├─ unit/                      espejo de src/domain y scripts/import
+│  ├─ fixtures/gtfs-mini/        GTFS sintético pequeño SOLO para pruebas (marcado como ficticio)
+│  └─ e2e/                       Playwright: flujos y capturas 320–1920 px
+└─ vercel.json · vite.config.ts · tsconfig*.json · eslint.config.js · .prettierrc
+```
+
+Los tipos de `src/types/data.ts` los importan tanto los scripts como la aplicación: un único contrato entre importación e interfaz.
+
+## 3. Dependencias
+
+### Producción (6)
+
+| Paquete              | Justificación                                                                                                       |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `vue`                | Exigido                                                                                                             |
+| `vue-router`         | Exigido; rutas perezosas y estado compartible por URL                                                               |
+| `pinia`              | Exigido; limitado a selección, filtros y preferencias                                                               |
+| `maplibre-gl`        | Motor cartográfico; se carga de forma diferida con la vista de mapa                                                 |
+| `lucide-vue-next`    | Iconos con importación por icono (tree-shaking)                                                                     |
+| `@fontsource/barlow` | Barlow autoalojada (sin peticiones a terceros ni rastreo); solo los 4 pesos usados, subconjunto por `unicode-range` |
+
+Barlow Condensed (aprobada «donde esté justificado») se añadirá en la Fase 2 para las placas de número de línea, si las pruebas visuales lo justifican. En la Fase 1 no la usa ningún componente y no se instala.
+
+**Deliberadamente sin dependencia:**
+
+| Necesidad              | Solución propia                                                                        | Motivo                                                                                        |
+| ---------------------- | -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| i18n                   | Módulo de ~60 líneas con claves tipadas, `Intl.PluralRules`, carga perezosa por idioma | 3 idiomas, sin ICU complejo; el tipado comprueba que los tres idiomas tienen todas las claves |
+| Búsqueda de estaciones | Normalización sin acentos + puntuación por prefijo/palabra                             | 143 estaciones; Fuse.js no aporta nada a esta escala                                          |
+| Fechas y zona horaria  | `Intl.DateTimeFormat` con `timeZone: 'Europe/Madrid'`                                  | Evita date-fns-tz/Luxon; se prueban los dos cambios de hora                                   |
+| Hoja inferior móvil    | Componente propio con Pointer Events                                                   | Ninguna biblioteca encaja con el control de la cámara                                         |
+| Geometría en cliente   | Utilidades propias (haversine, longitud acumulada, interpolación)                      | Solo se necesitan 4 funciones                                                                 |
+
+### Desarrollo
+
+| Paquete                                                                                                                                                           | Uso                                                               |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| `vite`, `@vitejs/plugin-vue`                                                                                                                                      | Build                                                             |
+| `typescript`, `vue-tsc`                                                                                                                                           | Tipado estricto                                                   |
+| `sass-embedded`                                                                                                                                                   | SCSS                                                              |
+| `vitest`, `@vue/test-utils`, `jsdom`                                                                                                                              | Pruebas unitarias y de componentes                                |
+| `@playwright/test`                                                                                                                                                | E2E y capturas responsive                                         |
+| `eslint`, `@vue/eslint-config-typescript`, `eslint-plugin-vue`, `eslint-plugin-playwright`, `@vitest/eslint-plugin`, `eslint-config-prettier`, `prettier`, `jiti` | Calidad (`jiti` permite `eslint.config.ts`)                       |
+| `@maplibre/maplibre-gl-style-spec`                                                                                                                                | Valida el estilo generado contra la especificación en las pruebas |
+| `npm-run-all2`                                                                                                                                                    | `build` ejecuta type-check y build en paralelo                    |
+| `csv-parse`                                                                                                                                                       | Lectura robusta de GTFS (comillas, BOM) en importación            |
+| `fflate`                                                                                                                                                          | Descompresión del .zip GTFS en importación                        |
+| `@turf/line-slice-along`, `@turf/simplify` (a confirmar)                                                                                                          | Solo en importación, si las utilidades propias no bastan          |
+
+Los scripts se ejecutan con Node 24 (eliminación nativa de tipos), sin `tsx`.
+
+**Más adelante (cuando la fase lo requiera):** `vite-plugin-pwa` (Fase 5/6), generador de glifos PBF (herramienta de un solo uso, no dependencia del proyecto).
+
+## 4. Integración de MapLibre
+
+- `MapEngine` recibe el contenedor y un objeto de opciones; expone métodos (`setTheme`, `setDimension('2d'|'3d')`, `selectLine`, `selectStation`, `setHorizon`, `fitTo`, `resetCamera`) y emite eventos tipados (`station:click`, `line:click`, `camera:idle`).
+- Cada capa es un módulo con `add(map, ctx)`, `update(state)` y `remove(map)`. Las capas no dependen de Vue.
+- El estilo base es un objeto TS generado por `buildStyle({ theme, locale, dimension, lowPower })` sobre el esquema OpenMapTiles, con paleta propia para claro y oscuro (`palettes.ts`). El cambio de tema o idioma aplica el estilo nuevo con `setStyle(..., { diff: true })`: MapLibre solo actualiza lo que cambia (medido: 0 teselas descargadas). Ver docs/decisions/0001-motor-de-mapa.md.
+- El worker de MapLibre se registra con `setWorkerUrl` y una importación `?worker&url` de Vite.
+- `useMapEngine()` crea la instancia en `onMounted`, la guarda en `shallowRef(markRaw(engine))` y la destruye en `onBeforeUnmount`.
+- La selección se representa con `feature-state` y expresiones de pintura: cambiar de línea no regenera geometrías.
+
+## 5. Estrategia de rendimiento cartográfico
+
+| Medida                   | Aplicación                                                                                                                                                                                                   |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Teselas vectoriales      | OpenFreeMap; nunca modelos 3D completos                                                                                                                                                                      |
+| Edificios progresivos    | `fill-extrusion` desde zoom 13,3; altura interpolada de 0 a `render_height` entre z 13,3 y 14 (ajustado tras la revisión visual: la pose inicial está en z 14,05); degradado vertical y luz anclada al mapa  |
+| Red ferroviaria en WebGL | Una fuente GeoJSON por tipo (corredores, estaciones); capas `line` y `circle`/`symbol`. Cero marcadores DOM                                                                                                  |
+| Tramos compartidos       | `line-offset` precalculado por segmento de corredor en la importación (no en el cliente)                                                                                                                     |
+| Etiquetas                | Prioridad por importancia (intercambiadores primero), aparición por zoom, colisiones nativas de MapLibre                                                                                                     |
+| Geometrías               | Simplificación Douglas-Peucker en la importación con tolerancia validada visualmente a z 16                                                                                                                  |
+| Carga diferida           | MapLibre y la vista de mapa en un chunk propio; planificador y futuro como rutas perezosas; horarios por estación a demanda                                                                                  |
+| Caché                    | Archivos de datos con ruta versionada y `Cache-Control: immutable`; manifiesto sin caché                                                                                                                     |
+| Fotos                    | WebP en 2 tamaños, `loading="lazy"`, `srcset`, dimensiones fijas para evitar saltos                                                                                                                          |
+| Animación                | Simulación con `requestAnimationFrame` solo si está activa, pestaña visible y mapa en vista; actualización de fuente a ≤ 10 Hz si las mediciones lo exigen                                                   |
+| Bajo rendimiento         | Detección (WebGL, `deviceMemory`, `hardwareConcurrency`, `prefers-reduced-motion`, fps medidos en los primeros segundos) → 2D, sin edificios, sin antialias, `pixelRatio` limitado; también activable a mano |
+| Workers                  | Solo si las mediciones lo justifican (candidato: RAPTOR en Fase 5)                                                                                                                                           |
+
+Mediciones: `docs/performance.md`, con dispositivo, navegador, condiciones y fecha. No se publican cifras que no se hayan medido.
+
+## 6. Modelos de datos
+
+Tipos de salida de la importación (contrato entre `scripts/` y `src/`). Identificadores estables derivados del GTFS.
+
+> **Fase 2.1 implementada (16/12/2026):** el contrato real de datos es el de [data/red-ferroviaria.md §10](data/red-ferroviaria.md#10-archivos-generados): `service/*` (GTFS, licencia MITRAMS) y `geometry/*` (ODbL), unidos por ids estables (`S<stop_id>`, `L<n>`, `L<n>-<origen>-<destino>-<hash>`, `T<hash>`). El color de línea viene de `data/manual/lines.json`, el sentido se deriva, no hay `shapeId` y la accesibilidad no consta. Los tipos de `src/` se alinearán con ese contrato en la Fase 2.2; hasta entonces, ese documento prevalece sobre este modelo.
+
+```ts
+// Versión de datos -------------------------------------------------------------
+interface DataManifest {
+  version: string // hash del contenido
+  generatedAt: string // ISO
+  gtfs: { feedVersion?: string; validFrom: string; validTo: string; downloadedAt: string }
+  files: Record<string, string> // nombre lógico → ruta relativa
+}
+
+// Red ----------------------------------------------------------------------------
+type TransportMode = 'metro' | 'tram'
+
+interface Line {
+  id: string // p. ej. "L3"
+  shortName: string // "3"
+  longName: string // tal cual el GTFS
+  mode: TransportMode // de route_type
+  color: string // route_color
+  textColor: string // route_text_color
+  gtfsRouteIds: string[] // 153 rutas GTFS se agrupan en líneas comerciales
+  termini: [stationId: string, stationId: string]
+  patternIds: string[]
+}
+
+interface Pattern {
+  // variante de recorrido: secuencia única de paradas + sentido
+  id: string
+  lineId: string
+  directionId: 0 | 1
+  headsign: string
+  stationIds: string[]
+  shapeId?: string
+  isMain: boolean // el patrón más frecuente por sentido
+}
+
+interface Station {
+  id: string // parent_station o stop_id normalizado
+  name: string // denominación oficial, sin traducir
+  municipality?: string
+  lon: number
+  lat: number
+  lineIds: string[]
+  wheelchair: 'accessible' | 'not-accessible' | 'unknown' // wheelchair_boarding
+  geoportalCode?: string // cruce con «FGV Estaciones»
+  entrances: Entrance[] // vacío fuera de València ciudad
+  transfers: { toStationId: string; minSeconds?: number }[]
+  officialUrl?: string
+  photo?: PhotoRef
+}
+
+interface Entrance {
+  id: string
+  lon: number
+  lat: number
+  name?: string
+  source: 'geoportal' | 'gtfs'
+}
+
+interface PhotoRef {
+  src: string
+  srcSmall: string
+  width: number
+  height: number
+  author: string
+  license: string
+  licenseUrl: string
+  sourceUrl: string
+  retrievedAt: string
+}
+
+// Geometría (GeoJSON) --------------------------------------------------------------
+// corridors.geojson: LineString por tramo entre dos nudos de la red, con las líneas que lo recorren
+interface CorridorProps {
+  corridorId: string
+  lineIds: string[] // orden canónico de carriles
+  layer: 'surface' | 'underground' | 'unknown'
+  layerSource?: 'osm' | 'gtfs' | 'curated'
+}
+// network-lines.geojson: una feature por (corredor × línea) con su offset precalculado
+interface LineSegmentProps {
+  lineId: string
+  corridorId: string
+  offsetIndex: number
+  laneCount: number
+}
+
+// Calendario y horarios --------------------------------------------------------------
+interface ServiceCalendar {
+  // calendar.json — expandido a fechas concretas
+  validFrom: string
+  validTo: string // YYYY-MM-DD
+  services: Record<string, string[]> // serviceId → fechas activas (tras calendar_dates)
+}
+
+interface StationTimetable {
+  // timetables/<stationId>.json — se carga al abrir la ficha
+  stationId: string
+  departures: {
+    lineId: string
+    patternId: string
+    directionId: 0 | 1
+    headsign: string // destino del viaje (incluye destinos intermedios)
+    serviceId: string
+    times: number[] // segundos desde el inicio del día de servicio; admite > 86400
+  }[]
+}
+
+// Próximas salidas (dominio) -----------------------------------------------------------
+type DepartureKind = 'scheduled' | 'estimated' | 'realtime'
+
+interface Departure {
+  lineId: string
+  headsign: string
+  directionId: 0 | 1
+  departureTime: Date // instante absoluto
+  minutesAway: number
+  kind: DepartureKind // hoy siempre 'scheduled'
+  source: string // "GTFS FGV 14/12/2026"
+}
+
+interface DepartureProvider {
+  readonly kind: DepartureKind
+  next(
+    stationId: string,
+    at: Date,
+    opts?: { lineId?: string; directionId?: 0 | 1; limit?: number },
+  ): Promise<Departure[]>
+}
+
+// Expansión futura -------------------------------------------------------------------
+type Locale = 'es' | 'ca-ES-valencia' | 'en' // BCP 47
+type ProjectStatus = 'in-service' | 'under-construction' | 'approved' | 'planned' | 'study'
+type Horizon = 'current' | '2030' | '2050'
+type GeometryPrecision = 'official' | 'approximate' | 'schematic' | 'none'
+
+interface ExpansionProject {
+  id: string // "L11", "orbital", "L10-ext-benicalap"…
+  name: Record<Locale, string>
+  description: Record<Locale, string>
+  type: 'new-line' | 'extension' | 'tunnel' | 'connection' | 'upgrade' | 'station'
+  status: ProjectStatus
+  horizon: Horizon
+  expectedDate?: string // solo si está publicada
+  geometryFile?: string // ausente si precision === 'none'
+  geometryPrecision: GeometryPrecision
+  plannedStations: { name: string; lon?: number; lat?: number; precision: GeometryPrecision }[]
+  sources: { title: string; url: string; publishedAt: string }[]
+  lastReviewed: string
+}
+```
+
+### Particionado y tamaños
+
+| Archivo                                                                | Cuándo se carga                       |
+| ---------------------------------------------------------------------- | ------------------------------------- |
+| `manifest.json`                                                        | Al arrancar                           |
+| `network.json` (líneas, patrones, estaciones sin horarios)             | Al arrancar                           |
+| `network-lines.geojson`, `stations.geojson`                            | Con el mapa                           |
+| `calendar.json`                                                        | Al abrir la primera ficha de estación |
+| `timetables/<stationId>.json`                                          | Al abrir esa estación                 |
+| `trips/<lineId>.json` (tiempos por viaje, codificados por diferencias) | Solo simulación o planificador        |
+| `expansion/*.json`                                                     | Solo en «Valencia del futuro»         |
+
+Los tamaños reales se medirán tras la primera importación.
+
+## 7. Tiempo y calendario (reglas)
+
+- El día de servicio empieza a las 00:00 locales de la fecha de servicio; un horario `25:10:00` pertenece al día anterior. Las próximas salidas consultan **el día de servicio de hoy y el de ayer**.
+- Conversión a instante absoluto mediante la regla GTFS «mediodía menos 12 h» en Europe/Madrid, correcta en los días de cambio de hora.
+- Servicio activo en fecha D = (`calendar.txt` lo incluye por día de la semana y rango) **más** adiciones de `calendar_dates.txt` (tipo 1) **menos** supresiones (tipo 2). Si solo existe `calendar_dates.txt`, se usa solo ese.
+- Festivos: no se infieren; los marca el propio GTFS mediante `calendar_dates.txt`. Se verificará con fechas festivas conocidas del periodo de vigencia.
+- Fuera de la vigencia del GTFS: la aplicación lo indica y no muestra salidas.
+
+## 8. Algoritmos
+
+- **Tramos compartidos:** en la importación se proyectan todas las `shapes` sobre un grafo de corredores (se fusionan tramos casi coincidentes con tolerancia de pocos metros); cada corredor recibe la lista ordenada de líneas; el orden de carril se elige para minimizar cruces entre corredores contiguos. En el cliente, `line-offset` = (índice − (n−1)/2) × ancho.
+- **Planificador:** RAPTOR (Delling et al., 2012) por rondas = número de transbordos, con `transfers.txt` si existe o caminando entre estaciones del mismo intercambiador. Devuelve el frente de Pareto (llegada más temprana × transbordos). La red (143 estaciones, ~12.000 viajes) cabe en el cliente; se medirá antes de decidir si usa un Worker.
+- **Simulación:** para cada viaje activo, la posición es la interpolación lineal en distancia a lo largo de la `shape` entre la salida de la parada anterior y la llegada a la siguiente; detenido durante el tiempo de parada. Siempre con leyenda «Simulación a partir de horarios programados».
+
+## 9. Riesgos y limitaciones
+
+| Riesgo                                           | Impacto                    | Mitigación                                                                                                 |
+| ------------------------------------------------ | -------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| GTFS solo con sesión en el NAP                   | Bloquea Fase 2             | El autor lo aporta; documentar el procedimiento de actualización manual                                    |
+| `shapes.txt` ausente o de baja calidad           | Sin trazado real           | Si falta, alternativa OSM (ODbL) documentada; **nunca** rectas entre estaciones presentadas como recorrido |
+| 153 rutas GTFS ≠ líneas comerciales              | Agrupación errónea         | Agrupar por `route_short_name`/color; revisión manual registrada en `lines.overrides.json`                 |
+| Festivos y servicios especiales                  | Salidas erróneas           | Pruebas con fechas concretas del periodo de vigencia                                                       |
+| Caducidad del GTFS (30/06/2027)                  | Horarios obsoletos         | Aviso de vigencia en la interfaz; proceso de actualización en un comando                                   |
+| Sin tiempo real autorizado                       | Solo programado            | Etiquetado explícito; interfaz de proveedor lista                                                          |
+| OpenFreeMap sin SLA                              | Mapa caído                 | Plan de contingencia PMTiles autoalojado                                                                   |
+| Alturas de edificios OSM incompletas en Valencia | 3D irregular               | Altura mínima por defecto discreta; el 3D es contexto, no dato                                             |
+| Subterráneo vs superficie sin dato oficial       | Distinción imposible       | Solo con datos OSM verificados; si no, sin distinguir                                                      |
+| Proyectos futuros sin geometría                  | Mapa vacío para ellos      | Ficha sin geometría; trazados aproximados solo a partir de cartografía oficial y etiquetados               |
+| Accesos solo en València ciudad                  | Fichas incompletas         | Mostrar «sin datos de accesos» en vez de omitir en silencio                                                |
+| Peso de MapLibre (~ cientos de KB)               | Primera carga              | Chunk diferido; la cabecera y el buscador se pintan antes                                                  |
+| GPU débil en móviles                             | Fps bajos                  | Modo bajo rendimiento y 2D por defecto en móvil                                                            |
+| Licencias de fotos CC BY-SA                      | Obligaciones de atribución | Manifiesto por foto y créditos visibles junto a la imagen                                                  |
+| Marca y logotipos de FGV                         | Riesgo legal               | No se usan; aviso «no oficial» permanente                                                                  |

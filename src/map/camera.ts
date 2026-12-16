@@ -1,0 +1,91 @@
+/**
+ * Camera presets and pure helpers. No MapLibre import here so it stays unit-testable.
+ * Coordinates are [longitude, latitude] (WGS84).
+ */
+
+export type LngLat = [number, number]
+export type Bounds = [LngLat, LngLat]
+export type Dimension = '2d' | '3d'
+
+export interface CameraPose {
+  center: LngLat
+  zoom: number
+  pitch: number
+  bearing: number
+}
+
+/** Extent of the Metrovalencia network (official station layer, 2026-12-16) with a margin. */
+export const NETWORK_BOUNDS: Bounds = [
+  [-0.625, 39.06],
+  [-0.3, 39.645],
+]
+
+/** Hard pan limit: the metropolitan area plus enough room to frame it on wide screens. */
+export const MAX_BOUNDS: Bounds = [
+  [-1.15, 38.8],
+  [0.15, 39.95],
+]
+
+export const MIN_ZOOM = 8.5
+export const MAX_ZOOM = 19
+export const MAX_PITCH_3D = 70
+export const PITCH_3D = 54
+
+/**
+ * Desktop opening shot: from above Ciutat Vella, looking east along the Turia gardens toward
+ * the City of Arts and Sciences, the port and the Mediterranean on the horizon.
+ */
+export const POSE_CITY_3D: CameraPose = {
+  center: [-0.3625, 39.4668],
+  zoom: 14.05,
+  pitch: PITCH_3D,
+  bearing: 106,
+}
+
+/** Mobile opening shot: flat, north-up, whole city with the inner metropolitan ring. */
+export const POSE_CITY_2D: CameraPose = {
+  center: [-0.3763, 39.4699],
+  zoom: 12.4,
+  pitch: 0,
+  bearing: 0,
+}
+
+export function initialPose(dimension: Dimension): CameraPose {
+  const pose = dimension === '3d' ? POSE_CITY_3D : POSE_CITY_2D
+  return { ...pose, center: [pose.center[0], pose.center[1]] }
+}
+
+/** Default view dimension for a viewport, before any user choice. */
+export function defaultDimension(viewportWidth: number, lowPower: boolean): Dimension {
+  if (lowPower) return '2d'
+  return viewportWidth >= 1024 ? '3d' : '2d'
+}
+
+/** Pitch to use when entering a dimension, keeping the current pitch if it is already 3D-like. */
+export function pitchFor(dimension: Dimension, currentPitch: number): number {
+  if (dimension === '2d') return 0
+  return currentPitch >= 20 ? currentPitch : PITCH_3D
+}
+
+export function normalizeBearing(bearing: number): number {
+  const b = ((bearing % 360) + 360) % 360
+  return b > 180 ? b - 360 : b
+}
+
+export function isInside([lng, lat]: LngLat, [[w, s], [e, n]]: Bounds): boolean {
+  return lng >= w && lng <= e && lat >= s && lat <= n
+}
+
+/** Duration helper: every programmatic camera move collapses to an instant jump under reduced motion. */
+export function cameraDuration(base: number, reducedMotion: boolean): number {
+  return reducedMotion ? 0 : base
+}
+
+export interface Padding {
+  top: number
+  right: number
+  bottom: number
+  left: number
+}
+
+export const NO_PADDING: Padding = { top: 0, right: 0, bottom: 0, left: 0 }

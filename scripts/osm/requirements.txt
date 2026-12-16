@@ -1,0 +1,5 @@
+# Solo para el procesamiento de datos (Fase 2.1). La aplicación web no usa Python.
+# pyosmium: enlace oficial de libosmium (proyecto Osmium) para Python. Licencia BSD-2-Clause.
+# Wheel verificada en Windows x64 / CPython 3.14:
+#   sha256:0dbf5e72b057744d297e65d3bcce2ca0159820952f3cfd26328db7fd41b4f07e
+osmium==4.4.0

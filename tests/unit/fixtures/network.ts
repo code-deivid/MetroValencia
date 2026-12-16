@@ -1,0 +1,84 @@
+import type { NetworkData } from '@/data/network'
+
+/** Two lines sharing one lane pair and a capsule station: enough to exercise the map style. */
+export function sampleNetwork(): NetworkData {
+  return {
+    version: 'gtest-o20260101',
+    baseUrl: '/data/gtest-o20260101/',
+    manifest: {
+      version: 'gtest-o20260101',
+      sources: {
+        gtfs: {
+          napUpdated: '2026-12-14',
+          validFrom: '2026-12-01',
+          validTo: '2027-06-30',
+          attribution: 'Powered by MITRAMS',
+          attributionUrl: 'https://www.transportes.gob.es',
+        },
+        osm: {
+          dataTimestamp: '2026-12-15T21:21:14Z',
+          license: 'ODbL 1.0',
+          url: 'https://www.openstreetmap.org/copyright',
+        },
+      },
+      files: { 'geometry/render-lanes.geojson': { bytes: 1, license: 'ODbL-1.0' } },
+    },
+    lines: [
+      {
+        id: 'L1',
+        ref: '1',
+        name: 'Línia 1',
+        mode: 'metro',
+        color: '#FEC601',
+        textColor: '#1A1A1A',
+        destinations: [['S1'], ['S3']],
+      },
+      {
+        id: 'L4',
+        ref: '4',
+        name: 'Línia 4',
+        mode: 'tram',
+        color: '#014A99',
+        textColor: '#FFFFFF',
+        destinations: [['S2'], ['S3']],
+      },
+    ],
+    stations: new Map([
+      ['S1', { id: 'S1', name: 'Uno', kind: 'single' as const, lines: ['L1'] }],
+      ['S2', { id: 'S2', name: 'Dos', kind: 'single' as const, lines: ['L4'] }],
+      ['S3', { id: 'S3', name: 'Tres', kind: 'interchange' as const, lines: ['L1', 'L4'] }],
+    ]),
+    lanes: {
+      type: 'FeatureCollection',
+      features: (['L1', 'L4'] as const).map((line, i) => ({
+        type: 'Feature',
+        properties: { line, offset: i - 0.5, tunnel: i === 1 },
+        geometry: {
+          type: 'LineString',
+          coordinates: [
+            [-0.38, 39.47],
+            [-0.37, 39.47],
+          ],
+        },
+      })),
+    },
+    stationGeometry: {
+      type: 'FeatureCollection',
+      features: [
+        {
+          type: 'Feature',
+          properties: {
+            kind: 'node',
+            station: 'S3',
+            bearing: 90,
+            center: 0,
+            span: 1,
+            lines: ['L1', 'L4'],
+            primary: true,
+          },
+          geometry: { type: 'Point', coordinates: [-0.37, 39.47] },
+        },
+      ],
+    },
+  }
+}

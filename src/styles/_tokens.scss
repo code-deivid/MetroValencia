@@ -1,0 +1,29 @@
+// Design tokens. Values are the Phase 1 starting point from DESIGN.md; the final
+// set is recorded from the shipped build (Impeccable documenter).
+@use 'sass:map';
+
+$breakpoints: (
+  tablet: 768px,
+  desktop: 1024px,
+  wide: 1440px,
+);
+
+@mixin from($name) {
+  @media (min-width: map.get($breakpoints, $name)) {
+    @content;
+  }
+}
+
+@mixin below($name) {
+  @media (max-width: (map.get($breakpoints, $name) - 0.02px)) {
+    @content;
+  }
+}
+
+@mixin hover {
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      @content;
+    }
+  }
+}
