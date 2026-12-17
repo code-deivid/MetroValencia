@@ -393,6 +393,8 @@ En el panel, cada trayecto dice lo que hace falta en el andén, en el orden en q
 4. **También te sirve:** otros destinos u otras líneas que hacen el mismo trayecto, cada uno en su fila. Nunca unidos por comas en la dirección.
 5. **Baja en / Baja y haz transbordo en.** El carril cambia de color en el transbordo; nunca continúa como si el mismo tren cambiara de línea.
 
+**A pie entre dos estaciones.** Es un paso propio, sin color de línea: «Camina por el pasillo subterráneo hasta Alacant», el tiempo y los metros, sobre un carril discontinuo fino de tinta segunda con un peatón. Cada estación conserva su nodo y su nombre («Baja en Xàtiva», «Llegas a pie a Alacant»). Se avisa solo si el tiempo es estimado, si hay que volver a validar o si la recta del mapa no es el recorrido exacto. En el mapa los guiones avanzan a 10 px/s, menos de la mitad que los chevrones; con movimiento reducido quedan quietos. En las opciones, el peatón ocupa el lugar de una placa.
+
 Avisos en tinta segunda solo cuando aportan: nombre antiguo que puede seguir en los carteles, servicio parcial que termina antes del final de la línea, servicio ocasional. «Itinerario teórico» está siempre visible. Nunca se indican andén, vía, lado ni acceso: no hay fuente verificada.
 
 ### Line List
@@ -410,6 +412,7 @@ La red se dibuja como un plano ferroviario sobre la geometría real de OSM. La g
 - **Túnel.** Hilo claro muy tenue en el centro de la línea desde z13, que entra y sale gradualmente. No cambia el ancho.
 - **Escala por zoom** (ancho / separación / casco, en px): z10 2,8 / 3,6 / 1,1 · z14 5,8 / 7,4 / 1,8 · z18 9,6 / 12,2 / 2,6.
 - **Estaciones.** De una línea: nodo blanco con anillo de su color. De varias líneas sobre la misma vía: cápsula blanca estrecha de trazo fino. **Correspondencia**: la misma cápsula, mayor y con trazo de tinta grueso. Dentro, un punto del color de cada línea, sobre su carril y con la separación de los carriles. Que sea correspondencia lo dicen los datos, no el número de líneas.
+- **Conexiones a pie.** Guiones finos de tinta segunda (#55565a, un 45 % del ancho de un carril) sobre un casco blanco, por debajo de las líneas y desde z13. A mitad de camino, desde z14,5, una placa blanca con un peatón y «≈ 3 min». Nunca llevan color de línea ni unen los símbolos de las dos estaciones en una cápsula. Al elegir una línea quedan solo las suyas; en un itinerario, solo la que se usa.
 - **Andenes separados** (Àngel Guimerà, Empalme, Benimaclet, Alameda, Marítim). De cerca la cápsula se estira entre los andenes reales; de lejos, cuando los puntos se tocarían, se agrupan en una fila regular. El paso es continuo con el zoom.
 - **Nombres.** Las correspondencias reservan su hueco: ningún nombre tapa una cápsula. En una estación con andenes separados el nombre va junto a su extremo este.
 - **Ciudad 3D.** Los carriles se dibujan una sola vez, por encima de los edificios 3D y de los nombres de calle. Estaciones y nombres quedan siempre por encima de todo.
@@ -445,7 +448,8 @@ Todo movimiento programado de cámara usa salida exponencial: 2D⇄3D 700 ms, en
 - **Don't** dibujar segmentos rectos entre estaciones como si fueran vía.
 - **Don't** usar el logotipo ni la marca gráfica oficial de Metrovalencia/FGV.
 - **Don't** poner cristal esmerilado, rejillas de tarjetas, mosaicos de cifras ni gradientes decorativos sobre el mapa.
-- **Don't** usar líneas discontinuas para distinguir metro y tranvía: el trazo discontinuo queda reservado a geometría aproximada o infraestructura futura.
+- **Don't** usar líneas discontinuas para distinguir metro y tranvía: en la red actual el trazo discontinuo significa «a pie» y va siempre en tinta neutra. La infraestructura futura, cuando llegue, necesitará un discontinuo con el color de su línea.
+- **Don't** dibujar una conexión a pie sin una fuente oficial, ni presentar como oficial un tiempo estimado.
 - **Don't** presentar como correspondencia una estación que solo comparten varias líneas, ni escribir una dirección que no sea el destino de un servicio concreto.
 - **Don't** añadir estilos condicionados a `prefers-color-scheme`.
 - **Don't** animar la pintura de los edificios por fotograma ni hacer saltar los edificios: crecen con el zoom.

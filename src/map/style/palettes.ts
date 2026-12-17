@@ -55,6 +55,8 @@ export interface MapPalette {
   /** Station name plate: a white pill with a soft shadow. */
   stationPlate: string
   stationPlateShadow: string
+  /** Walking connections: a neutral ink, never a line colour. */
+  walk: string
 }
 
 export const PALETTE: MapPalette = {
@@ -102,4 +104,5 @@ export const PALETTE: MapPalette = {
   stationLabel: '#1a1c1f',
   stationPlate: '#ffffff',
   stationPlateShadow: 'rgba(30, 32, 36, 0.28)',
+  walk: '#55565a',
 }

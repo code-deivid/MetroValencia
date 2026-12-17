@@ -2,7 +2,7 @@ import type { ExpressionSpecification, LayerSpecification, StyleSpecification } 
 import type { Locale } from '@/i18n'
 import type { Dimension } from '../camera'
 import type { NetworkData } from '@/data/network'
-import { networkSources, stationLabelLayers } from './network'
+import { networkSources, stationLabelLayers, walkLineLayers } from './network'
 import {
   EMPTY_ROUTE,
   NO_FOCUS,
@@ -535,6 +535,7 @@ export function buildStyle(opts: StyleOptions): StyleSpecification {
 
     // The railway lines go here, over the city (3D buildings included) and over street names: the
     // network has priority. MapEngine inserts them (src/map/rail) right before the itinerary.
+    ...(net ? walkLineLayers() : []),
     ...(net ? routeLineLayers() : []),
 
     {

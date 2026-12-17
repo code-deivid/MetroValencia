@@ -4,6 +4,8 @@
  */
 import { createHash } from 'node:crypto'
 import { PARALLEL_METERS, pointAt, type RenderPath, type RenderStation } from './render.ts'
+import { licenseOf } from './licenses.ts'
+import type { TransferGeometry, TransferRecord } from './transfers.ts'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { meters, project, type LonLat } from '../lib/geo.ts'
@@ -70,6 +72,13 @@ export interface NetworkOutput {
       geometry: { type: string; coordinates: LonLat }
     }[]
   }
+  transfers: TransferRecord[]
+  transferLines: {
+    features: {
+      properties: Omit<TransferGeometry, 'coords'>
+      geometry: { coordinates: LonLat[] }
+    }[]
+  }
 }
 
 /** Distancia máxima entre un nodo dibujado y la posición de su estación (m). */
@@ -89,6 +98,8 @@ export function loadOutput(dir: string): NetworkOutput {
     positions: read('geometry/station-positions.json'),
     lanes: read('geometry/render-lanes.geojson'),
     renderStations: read('geometry/render-stations.geojson'),
+    transfers: read('service/transfers.json'),
+    transferLines: read('geometry/transfers.geojson'),
   }
 }
 
@@ -299,9 +310,46 @@ export function checkOutput(out: NetworkOutput): CheckResult {
     }
   }
 
+  // Conexiones a pie: estaciones reales y distintas, con fuente oficial, tiempos y dibujo coherentes
+  const stationLines = new Map(out.stations.map((s) => [s.id, s.lines]))
+  const symbolOf = new Map(
+    out.renderStations.features.map((f) => [f.properties.station, f.geometry.coordinates]),
+  )
+  const seenPairs = new Set<string>()
+  for (const t of out.transfers) {
+    const pair = [t.from, t.to].sort().join('|')
+    if (t.from === t.to || seenPairs.has(pair)) errors.push(`${t.id}: pareja repetida o inválida`)
+    seenPairs.add(pair)
+    const [a, b] = [stationLines.get(t.from), stationLines.get(t.to)]
+    if (!a || !b) {
+      errors.push(`${t.id}: estación inexistente`)
+      continue
+    }
+    if (!t.sources.length || t.sources.some((s) => !s.url.startsWith('https://')))
+      errors.push(`${t.id}: sin fuente`)
+    if (![t.openedOn, t.confirmedOn, t.verifiedOn].every((d) => /^\d{4}-\d\d-\d\d$/.test(d)))
+      errors.push(`${t.id}: fechas de verificación incompletas`)
+    const speed = t.meters / t.walkSeconds
+    if (speed < 0.8 || speed > 1.6)
+      errors.push(`${t.id}: ${t.meters} m en ${t.walkSeconds} s no es un paso razonable`)
+    if (t.minTransferSeconds <= t.walkSeconds)
+      errors.push(`${t.id}: el mínimo de transbordo no supera al tiempo caminando`)
+    const line = out.transferLines.features.find((f) => f.properties.id === t.id)
+    if (!line) {
+      errors.push(`${t.id}: sin representación`)
+      continue
+    }
+    const ends = [line.geometry.coordinates[0]!, line.geometry.coordinates.at(-1)!]
+    for (const [i, id] of [t.from, t.to].entries())
+      if (meters(ends[i]!, symbolOf.get(id) ?? [0, 0]) > 1)
+        errors.push(`${t.id}: el dibujo no llega a ${id}`)
+  }
+  if (out.transferLines.features.length !== out.transfers.length)
+    errors.push('Conexiones a pie y representaciones no coinciden')
+
   // Licencias: los archivos de servicio no llevan geometría derivada de OSM
   for (const [name, info] of Object.entries(out.manifest.files)) {
-    const expected = name.startsWith('geometry/') ? 'ODbL-1.0' : 'MITRAMS-NAP'
+    const expected = licenseOf(name)
     if (info.license !== expected)
       errors.push(`${name}: licencia ${info.license}, se esperaba ${expected}`)
   }

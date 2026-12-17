@@ -26,6 +26,7 @@ import {
 } from './style/buildStyle'
 import { LABEL_PLATE_IMAGE, PLATE_RATIO, drawLabelPlate } from './labelPlate'
 import { toMercator } from './mercator'
+import { WALK_PLATE_IMAGE, drawWalkPlate } from './walkPlate'
 import { LanesLayer } from './rail/LanesLayer'
 import { MarksLayer } from './rail/MarksLayer'
 import { RailScene } from './rail/scene'
@@ -173,7 +174,7 @@ export class MapEngine {
       locale: { 'Map.Title': init.title },
     })
     this.map.setPadding(this.padding)
-    // Our own images (the plate behind names, the spacer) are made the first time they are needed.
+    // Our own images (the plates behind names and walking times, the spacer) are made the first time they are needed.
     this.map.setMissingStyleImageResolver((id) => {
       if (this.map.hasImage(id)) return
       if (id === SPACER_IMAGE)
@@ -182,8 +183,12 @@ export class MapEngine {
           height: SPACER_PX,
           data: new Uint8Array(SPACER_PX * SPACER_PX * 4),
         })
-      if (id !== LABEL_PLATE_IMAGE) return
-      const image = drawLabelPlate()
+      const image =
+        id === LABEL_PLATE_IMAGE
+          ? drawLabelPlate()
+          : id === WALK_PLATE_IMAGE
+            ? drawWalkPlate()
+            : null
       if (!image) return
       const { stretchX, stretchY, content, ...pixels } = image
       this.map.addImage(id, pixels, { pixelRatio: PLATE_RATIO, stretchX, stretchY, content })
@@ -238,7 +243,8 @@ export class MapEngine {
     this.scene.setFocus(focus)
     this.map.triggerRepaint()
     this.whenStyleReady(() => {
-      for (const [key, value] of Object.entries(focusState(focus)))
+      // The latest focus, should another one have arrived while waiting.
+      for (const [key, value] of Object.entries(focusState(this.state.focus)))
         this.map.setGlobalStateProperty(key, value)
     })
   }
@@ -472,7 +478,7 @@ export class MapEngine {
       if (!this.map.getLayer(layer.id)) this.map.addLayer(layer, before)
     }
     const ids = this.map.getLayersOrder()
-    add(this.lanes, 'route-casing')
+    add(this.lanes, 'route-walk-casing')
     add(this.chevrons, ids[ids.indexOf('route-line') + 1])
     add(this.marks, STATION_LABEL_LAYER)
   }
@@ -482,9 +488,12 @@ export class MapEngine {
     if (source && 'setData' in source && typeof source.setData === 'function') source.setData(data)
   }
 
-  /** Runs `fn` now if the style can take changes, or once it has loaded. */
+  /**
+   * Runs `fn` now if the network's layers exist, or once the map has loaded. `isStyleLoaded` alone
+   * is also false while tiles load: after a camera flight, names out of focus would linger.
+   */
   private whenStyleReady(fn: () => void): void {
-    if (this.map.isStyleLoaded()) fn()
+    if (this.map.getLayer(STATION_LABEL_LAYER) || this.map.isStyleLoaded()) fn()
     else this.map.once('idle', () => !this.destroyed && fn())
   }
 

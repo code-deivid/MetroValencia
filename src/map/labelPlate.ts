@@ -19,24 +19,21 @@ export interface PlateImage {
 /** Plate geometry in CSS pixels: shadow room, corner radius, stretchable middle. */
 const PLATE = { pad: 6, radius: 9, stretch: 4 }
 
-/**
- * Station name plate: a white pill with a soft shadow, drawn once and stretched by MapLibre
- * (`icon-text-fit`) to each name. Only the straight middle stretches, so corners stay round.
- */
-export function drawLabelPlate(): PlateImage | null {
+/** An empty plate: a white pill with a soft shadow, `extra` CSS pixels wider on its left. */
+export function plateCanvas(extra = 0) {
   const k = PLATE_RATIO
   const { pad, radius, stretch } = PLATE
-  const side = 2 * pad + 2 * radius + stretch
-  const size = side * k
+  const height = 2 * pad + 2 * radius + stretch
+  const width = height + extra
   const canvas =
     typeof OffscreenCanvas !== 'undefined'
-      ? new OffscreenCanvas(size, size)
-      : Object.assign(document.createElement('canvas'), { width: size, height: size })
+      ? new OffscreenCanvas(width * k, height * k)
+      : Object.assign(document.createElement('canvas'), { width: width * k, height: height * k })
   const ctx = canvas.getContext('2d') as CanvasRenderingContext2D | null
   if (!ctx) return null
   ctx.scale(k, k)
   ctx.beginPath()
-  ctx.roundRect(pad, pad, side - 2 * pad, side - 2 * pad, radius)
+  ctx.roundRect(pad, pad, width - 2 * pad, height - 2 * pad, radius)
   ctx.shadowColor = PALETTE.stationPlateShadow
   ctx.shadowBlur = 5 * k
   ctx.shadowOffsetY = 1.5 * k
@@ -47,6 +44,19 @@ export function drawLabelPlate(): PlateImage | null {
   ctx.lineWidth = 0.75
   ctx.strokeStyle = 'rgba(26, 28, 31, 0.10)'
   ctx.stroke()
+  return { ctx, width, height, pad, radius, stretch }
+}
+
+/**
+ * Station name plate, drawn once and stretched by MapLibre (`icon-text-fit`) to each name. Only
+ * the straight middle stretches, so corners stay round.
+ */
+export function drawLabelPlate(): PlateImage | null {
+  const plate = plateCanvas()
+  if (!plate) return null
+  const k = PLATE_RATIO
+  const { ctx, pad, radius, stretch } = plate
+  const size = plate.width * k
   const mid = (pad + radius) * k
   return {
     width: size,

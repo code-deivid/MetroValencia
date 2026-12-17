@@ -372,16 +372,20 @@ Requisitos del autor (17/12/2026).
 - **Dominio puro** (`src/domain/`, sin Vue ni MapLibre):
   - `search.ts`: índice normalizado (NFD, sin marcas, `l·l` → `ll`) con puntuación por exacto, prefijo y prefijo de palabra.
   - `service.ts`: llamadas por estación, destinos por sentido, servicios ocasionales (menos del 5 % de los viajes de la línea).
-  - `planner.ts`: búsqueda en profundidad con profundización iterativa sobre las variantes (máximo 4 trayectos a bordo), transbordo solo en la misma estación.
+  - `planner.ts`: búsqueda en profundidad con profundización iterativa sobre las variantes (máximo 4 trayectos a bordo). Transbordo en la misma estación o por una conexión a pie oficial.
+    - Un itinerario es una lista de tramos `ride` o `walk`. Nunca hay dos `walk` seguidos. Para comparar, un paseo cuesta su mínimo de transbordo (a pie + margen); lo que se muestra es solo el tiempo caminando.
+    - La búsqueda se poda con el número mínimo de trenes hasta el destino. Es una cota inferior: no pierde itinerarios (comprobado contra la versión sin poda en 3.456 parejas).
     - Se agrupan opciones por tramo (líneas que hacen ese recorrido) y se descartan los transbordos innecesarios.
     - Se seleccionan alternativas y se deduplican por secuencia de líneas.
     - El tiempo es la suma de medianas GTFS a bordo y se presenta como tal: sin esperas ni horarios.
+  - `walks.ts`: conexiones de una estación, en los dos sentidos. Datos en `network.transfers` ([conexiones-peatonales.md](data/conexiones-peatonales.md)).
   - `routeGeometry.ts`: recorte de la geometría OSM de la variante entre las estaciones (proyección monótona). Si falla, no se dibuja nada (nunca una recta).
 - **Estado** en `stores/explore.ts` (estación, línea, origen, destino, resultado, petición de cámara). `composables/useMapSync.ts` lo traduce al motor del mapa.
-- **Atenuación** en las capas propias de la red (`RailScene.setFocus`, 200 ms) y con `global-state` (`mvlcLabels`) para los nombres: sin reconstruir capas ni fuentes.
+- **Atenuación** en las capas propias de la red (`RailScene.setFocus`, 200 ms) y con `global-state` para los nombres (`mvlcLabels`) y las conexiones a pie (`mvlcWalks`): sin reconstruir capas. Se aplica en cuanto existen las capas, sin esperar a que carguen las teselas.
 - **Itinerario** en la fuente `mvlc-route` (`map/route.ts`, `map/style/focus.ts`).
 - **Chevrones**: capa WebGL personalizada (`map/chevrons.ts`, opción 3 abajo).
-  - Una cinta por tramo con su distancia acumulada; por fotograma solo cambian dos uniformes.
+  - Una cinta por tramo con su distancia acumulada; por fotograma solo cambian unos pocos uniformes.
+  - Los tramos a pie van en la misma capa con un atributo por vértice: el shader dibuja guiones neutros a 10 px/s en lugar de chevrones a 24.
   - Bucle limitado a 30 fps, solo con itinerario, página visible y sin movimiento reducido (entonces quedan estáticas).
   - Las capas personalizadas no forman parte del documento de estilo: se vuelven a añadir tras cada carga completa (`style.load`), justo encima de la línea del itinerario.
 - **Pendiente del diseño de abajo**: RAPTOR con horarios y calendarios (Fase 3), estado en la URL y vista previa del recorrido.
@@ -396,7 +400,7 @@ Requisitos del autor (17/12/2026).
 
 1. Índices precalculados en la importación: rutas RAPTOR (secuencias de paradas idénticas por variante), viajes ordenados por salida, servicio activo por fecha.
 2. Consulta: rondas ≤ 4; frente de Pareto (llegada × transbordos). Alternativas: más rápida, menos transbordos y otras razonables sin dominancia estricta.
-3. Transbordos: solo dentro de la misma estación (o con `transfers.txt`). Los transbordos a pie entre estaciones distintas, solo con datos fiables.
+3. Transbordos: solo dentro de la misma estación (o con `transfers.txt`). A pie entre estaciones distintas, con `minTransferSeconds` del registro propio y sus cierres conocidos.
 4. Casos límite: sin servicio en la fecha, origen igual a destino, servicios después de las 24:00, trenes que terminan antes del destino (destino parcial), fuera de la vigencia del GTFS.
 
 **Geometría del itinerario:** para cada tramo a bordo, la subcadena de la variante entre la parada de subida y la de bajada (las variantes ya tienen geometría continua con su posición de parada). Se calcula una vez por resultado, no por fotograma.

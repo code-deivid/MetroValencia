@@ -82,11 +82,16 @@ describe('buildStyle', () => {
       expect(at(STATION_LABEL_LAYER)).toBeGreaterThan(at('route-line'))
     })
 
-    it('never dashes a railway line: dashes mean approximate or future', () => {
+    it('dashes only the walking connections, in a neutral ink and thinner than any line', () => {
       const dashed = buildStyle({ ...base, network })
         .layers.filter((l) => /^(network|route)-/.test(l.id))
         .filter((l) => 'line-dasharray' in (l.paint ?? {}))
-      expect(dashed).toEqual([])
+      expect(dashed.map((l) => l.id)).toEqual(['network-walk'])
+      expect(dashed[0]!.paint).toMatchObject({ 'line-color': PALETTE.walk })
+      // Under the itinerary, and only close enough to tell both stations apart.
+      const ids = buildStyle({ ...base, network }).layers.map((l) => l.id)
+      expect(ids.indexOf('network-walk')).toBeLessThan(ids.indexOf('route-casing'))
+      expect(dashed[0]!.minzoom).toBeGreaterThanOrEqual(13)
     })
 
     it('only uses extrusion properties the MapLibre runtime implements', () => {

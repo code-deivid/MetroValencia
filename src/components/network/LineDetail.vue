@@ -5,10 +5,12 @@ import { useI18n } from '@/i18n'
 import { useNetwork } from '@/stores/network'
 import { useExplore } from '@/stores/explore'
 import { lineRoutes } from '@/domain/service'
+import { walksFrom } from '@/domain/walks'
 import type { NetworkLine } from '@/data/network'
 import { lineColours } from '@/map/style/network'
 import LinePlate from './LinePlate.vue'
 import ModeIcon from './ModeIcon.vue'
+import WalkIcon from '@/components/ui/WalkIcon.vue'
 
 /**
  * A selected line: what it is, between which terminals it runs, and its stations in route order as
@@ -52,6 +54,18 @@ const groups = computed(() => {
 
 const stationCount = computed(() => groups.value.reduce((n, g) => n + g.stations.length, 0))
 
+/** Stations reached on foot from here, by an official connection. */
+const onFoot = (stationId: string) =>
+  walksFrom(stationId, network.data?.transfers)
+    .map((w) => network.stationName(w.to))
+    .join(', ')
+
+function locateLabel(stationId: string): string {
+  const label = t('line.locate', { name: network.stationName(stationId) })
+  const walks = onFoot(stationId)
+  return walks ? `${label}. ${t('line.onFoot', { names: walks })}` : label
+}
+
 function otherLines(stationId: string) {
   const station = network.data?.stations.get(stationId)
   return (station?.lines ?? [])
@@ -94,11 +108,16 @@ function otherLines(stationId: string) {
               type="button"
               class="rail__button"
               :aria-current="explore.stationId === id ? 'true' : undefined"
-              :aria-label="t('line.locate', { name: network.stationName(id) })"
+              :aria-label="locateLabel(id)"
               @click="explore.selectStation(id)"
             >
               <span class="rail__node" aria-hidden="true" />
-              <span class="rail__name">{{ network.stationName(id) }}</span>
+              <span class="rail__text">
+                <span class="rail__name">{{ network.stationName(id) }}</span>
+                <span v-if="onFoot(id)" class="rail__walk">
+                  <WalkIcon />{{ t('line.onFoot', { names: onFoot(id) }) }}
+                </span>
+              </span>
               <span class="rail__links" aria-hidden="true">
                 <LinePlate
                   v-for="other in otherLines(id)"
@@ -279,6 +298,26 @@ function otherLines(stationId: string) {
   font-size: var(--text-sm);
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.rail__text {
+  display: grid;
+  min-width: 0;
+}
+
+.rail__walk {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--ink-2);
+  font-size: var(--text-xs);
+  line-height: 1.3;
+
+  svg {
+    flex: none;
+    width: 0.9375rem;
+    height: 0.9375rem;
+  }
 }
 
 .rail__links {

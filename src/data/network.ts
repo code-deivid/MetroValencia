@@ -78,6 +78,33 @@ export interface StationSymbolProperties {
   groups: StationStop[][]
 }
 
+/**
+ * An official transfer on foot between two different stations. Not in the GTFS: it comes from our
+ * own register (data/manual/transfers.json), where every entry cites the operator. Both ways.
+ */
+export interface WalkTransfer {
+  id: string
+  from: string
+  to: string
+  setting: 'underground' | 'street'
+  /** The rider leaves the network and validates the ticket again, for free within this time. */
+  leavesNetwork: boolean
+  revalidateMinutes: number | null
+  meters: number
+  /** Walking time only. `estimated` when the operator publishes none. */
+  walkSeconds: number
+  walkBasis: 'official' | 'estimated'
+  /** Walking plus a margin for platforms and stairs: for planning, never shown as official. */
+  minTransferSeconds: number
+  /** Last official notice that takes the connection for open, and our last review of the sources. */
+  confirmedOn: string
+  verifiedOn: string
+  sources: { publisher: string; date: string; title: string; url: string }[]
+  /** `mapped`: the passage as in OpenStreetMap. `schematic`: a straight line, not a path. */
+  geometry: 'mapped' | 'schematic'
+  coordinates: [number, number][]
+}
+
 export interface NetworkManifest {
   version: string
   sources: {
@@ -103,6 +130,7 @@ export interface NetworkData {
   variants: NetworkVariant[]
   lanes: FeatureCollection<LineString, LaneProperties>
   stationGeometry: FeatureCollection<Point, StationSymbolProperties>
+  transfers: WalkTransfer[]
 }
 
 interface RawLine extends NetworkLine {
@@ -134,13 +162,30 @@ export async function loadNetwork(
     fetcher(url, { cache: 'no-cache' }),
   )
   const baseUrl = `${root}${version}/`
-  const [manifest, rawLines, rawStations, rawVariants, lanes, stationGeometry] = await Promise.all([
+  const [
+    manifest,
+    rawLines,
+    rawStations,
+    rawVariants,
+    lanes,
+    stationGeometry,
+    rawTransfers,
+    transferLines,
+  ] = await Promise.all([
     getJson<NetworkManifest>(`${baseUrl}manifest.json`, fetcher),
     getJson<RawLine[]>(`${baseUrl}service/lines.json`, fetcher),
     getJson<RawStation[]>(`${baseUrl}service/stations.json`, fetcher),
     getJson<NetworkVariant[]>(`${baseUrl}service/variants.json`, fetcher),
     getJson<NetworkData['lanes']>(`${baseUrl}geometry/render-lanes.geojson`, fetcher),
     getJson<NetworkData['stationGeometry']>(`${baseUrl}geometry/render-stations.geojson`, fetcher),
+    getJson<Omit<WalkTransfer, 'geometry' | 'coordinates'>[]>(
+      `${baseUrl}service/transfers.json`,
+      fetcher,
+    ),
+    getJson<FeatureCollection<LineString, { id: string; geometry: WalkTransfer['geometry'] }>>(
+      `${baseUrl}geometry/transfers.geojson`,
+      fetcher,
+    ),
   ])
   // Line termini are GTFS stop ids; the app works with station ids (S…).
   const lines = rawLines.map(({ termini: _termini, destinations, ...line }) => ({
@@ -168,7 +213,23 @@ export async function loadNetwork(
       legSeconds,
     }),
   )
-  return { version, baseUrl, manifest, lines, stations, variants, lanes, stationGeometry }
+  const transfers = rawTransfers.flatMap((t): WalkTransfer[] => {
+    const line = transferLines.features.find((f) => f.properties.id === t.id)
+    if (!line) return []
+    const coordinates = line.geometry.coordinates as [number, number][]
+    return [{ ...t, geometry: line.properties.geometry, coordinates }]
+  })
+  return {
+    version,
+    baseUrl,
+    manifest,
+    lines,
+    stations,
+    variants,
+    lanes,
+    stationGeometry,
+    transfers,
+  }
 }
 
 /** Track geometry of every variant (ODbL), loaded on demand to draw itineraries. */

@@ -61,6 +61,14 @@ const { t } = useI18n()
         </svg>
         <span>{{ t('network.legendTunnel') }}</span>
       </li>
+      <li class="legend__item">
+        <svg viewBox="0 0 56 24" aria-hidden="true">
+          <path d="M11 12h34" class="walk" />
+          <circle cx="6" cy="12" r="4.5" class="node" />
+          <circle cx="50" cy="12" r="4.5" class="node" />
+        </svg>
+        <span>{{ t('network.legendWalk') }}</span>
+      </li>
     </ul>
   </details>
 </template>
@@ -146,6 +154,13 @@ const { t } = useI18n()
     stroke: color-mix(in srgb, var(--paper) 62%, var(--ink));
     stroke-width: 1.25;
   }
+}
+
+.walk {
+  fill: none;
+  stroke: var(--ink-2);
+  stroke-width: 2;
+  stroke-dasharray: 4.5 3.5;
 }
 
 .node {

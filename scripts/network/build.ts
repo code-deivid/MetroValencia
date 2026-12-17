@@ -3,7 +3,7 @@
  *
  * Uso: node scripts/network/build.ts
  * Entradas: data/raw/gtfs/metrovalencia.zip, data/interim/osm-rail.json (scripts/osm/extract.py),
- *           data/manual/lines.json, data/manual/stations.json
+ *           data/manual/lines.json, data/manual/stations.json, data/manual/transfers.json
  * Salidas:  data/build/web/<versión>/  (archivos para la aplicación; ver docs/data/red-ferroviaria.md)
  *           data/reports/network-build.json (detalle de la resolución, para revisión)
  */
@@ -22,6 +22,7 @@ import {
   type WayInput,
 } from './graph.ts'
 import { buildRender, type RenderSegment } from './render.ts'
+import { licenseOf } from './licenses.ts'
 import { buildSegments, groupCorridors, type VariantPathInput } from './segments.ts'
 import {
   buildCalendar,
@@ -36,6 +37,7 @@ import {
   type OsmStopNode,
   type RouteRelation,
 } from './stations.ts'
+import { buildTransfers, type FootWay, type ManualTransfers } from './transfers.ts'
 
 const started = performance.now()
 const GTFS_ZIP = 'data/raw/gtfs/metrovalencia.zip'
@@ -55,6 +57,7 @@ interface OsmExtract {
   ways: (WayInput & { member: boolean })[]
   futureWays: (WayInput & { member: boolean })[]
   stops: Record<string, OsmStopNode>
+  footWays?: FootWay[]
 }
 
 // ── Entradas ────────────────────────────────────────────────────────────────────────────────
@@ -65,6 +68,7 @@ const osmSource = readJson<{ sha256: string; md5: string; source: string; bytes:
 )
 const { lines } = readJson<{ lines: LineDef[] }>('data/manual/lines.json')
 const manualStations = readJson<ManualStations>('data/manual/stations.json')
+const manualTransfers = readJson<ManualTransfers>('data/manual/transfers.json')
 const gtfsSource = readJson<{
   gtfs: { dataset: string; license: string; napUpdated: string; sha256: string }
 }>('data/manual/sources.json').gtfs
@@ -370,10 +374,10 @@ for (const s of segments) {
 // ── Salidas ─────────────────────────────────────────────────────────────────────────────────
 const osmDate = (osm.dataTimestamp ?? osm.extractedAt).slice(0, 10).replace(/-/g, '')
 /**
- * Formato de la geometría de representación. Los archivos publicados son inmutables (caché de un
+ * Formato de los archivos (r3: conexiones a pie). Los archivos publicados son inmutables (caché de un
  * año): si cambia su forma sin cambiar las fuentes, la versión tiene que cambiar también.
  */
-const RENDER_FORMAT = 'r2'
+const RENDER_FORMAT = 'r3'
 const version = `g${gtfs.sha256.slice(0, 8)}-o${osmDate}-${RENDER_FORMAT}`
 const outDir = join(OUT_ROOT, version)
 rmSync(outDir, { recursive: true, force: true })
@@ -562,11 +566,32 @@ const renderFiles = {
 }
 Object.assign(geometryFiles, renderFiles)
 
+// ── Conexiones a pie (registro manual con fuente oficial; pasillos de OSM) ──────────────────
+const symbolPoint = new Map(render.stations.map((s) => [s.station, s.coords]))
+const transfers = buildTransfers(
+  manualTransfers,
+  (id) => gtfs.stops.get(id)?.name,
+  (station) => symbolPoint.get(station),
+  new Map((osm.footWays ?? []).map((w) => [w.id, w])),
+)
+Object.assign(geometryFiles, {
+  'geometry/transfers.geojson': {
+    type: 'FeatureCollection',
+    features: transfers.geometries.map(({ coords, ...properties }) => ({
+      type: 'Feature',
+      id: properties.id,
+      properties,
+      geometry: { type: 'LineString', coordinates: round(coords, PRECISION) },
+    })),
+  },
+})
+
 const serviceFiles = {
   'service/lines.json': service.lines,
   'service/stations.json': service.stations,
   'service/variants.json': service.variants,
   'service/calendar.json': service.calendar,
+  'service/transfers.json': transfers.records,
 }
 const fileInfo: Record<string, { bytes: number; sha256: string; license: string }> = {}
 for (const [name, data] of Object.entries({ ...serviceFiles, ...geometryFiles })) {
@@ -576,7 +601,7 @@ for (const [name, data] of Object.entries({ ...serviceFiles, ...geometryFiles })
   fileInfo[name] = {
     bytes: statSync(path).size,
     sha256: createHash('sha256').update(buffer).digest('hex'),
-    license: name.startsWith('geometry/') ? 'ODbL-1.0' : 'MITRAMS-NAP',
+    license: licenseOf(name),
   }
 }
 const manifest = {
@@ -603,11 +628,18 @@ const manifest = {
       license: 'ODbL 1.0',
       url: 'https://www.openstreetmap.org/copyright',
     },
-    manual: ['data/manual/lines.json', 'data/manual/stations.json', 'data/manual/sources.json'],
+    manual: [
+      'data/manual/lines.json',
+      'data/manual/stations.json',
+      'data/manual/transfers.json',
+      'data/manual/sources.json',
+    ],
   },
   licenses: {
     'service/*':
       'Derivado del GTFS de Metrovalencia publicado en el NAP (MITRAMS), con colores del registro manual. Sin datos de OSM.',
+    'service/transfers.json':
+      'Registro propio de conexiones a pie a partir de información pública de FGV y la Generalitat; cada registro cita sus fuentes. Sin datos del GTFS salvo identificadores.',
     'geometry/*':
       'Base de datos derivada de OpenStreetMap, ODbL 1.0. Contiene identificadores de estaciones y variantes del GTFS solo como claves de unión.',
   },

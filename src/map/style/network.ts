@@ -6,12 +6,15 @@ import type {
 } from 'maplibre-gl'
 import type { NetworkData, NetworkLine, StationStop } from '@/data/network'
 import { item } from '@/domain/assert'
+import { midpoint } from '@/domain/routeGeometry'
+import { walkMinutes } from '@/domain/walks'
 import { LABEL_PLATE_IMAGE } from '../labelPlate'
 import { pathPoint } from '../rail/geometry'
 import { markSize, stationMarks } from '../rail/marks'
 import { LANE_SCALE, type LaneSize } from '../rail/scale'
 import { contrastingShade, mix } from './color'
-import { labelFocusFilter } from './focus'
+import { labelFocusFilter, walkFocusFilter, walkWidth } from './focus'
+import { WALK_LABEL_LAYOUT } from './walkLabel'
 import { PALETTE } from './palettes'
 
 /**
@@ -23,6 +26,7 @@ import { PALETTE } from './palettes'
  */
 
 export const NETWORK_STATIONS_SOURCE = 'network-stations'
+export const NETWORK_WALKS_SOURCE = 'network-walks'
 export const STATION_LABEL_LAYER = 'network-station-label'
 /** A transparent square image: takes room in the placement of names without drawing anything. */
 export const SPACER_IMAGE = 'mvlc-spacer'
@@ -45,7 +49,71 @@ export function lineColours(line: Pick<NetworkLine, 'color'>): LineColours {
 export function networkSources(network: NetworkData): Record<string, SourceSpecification> {
   return {
     [NETWORK_STATIONS_SOURCE]: { type: 'geojson', data: stationFeatures(network), maxzoom: 14 },
+    [NETWORK_WALKS_SOURCE]: { type: 'geojson', data: walkFeatures(network) },
   }
+}
+
+const walkCache = new WeakMap<NetworkData, GeoJSON.FeatureCollection>()
+
+function walkFeatures(network: NetworkData): GeoJSON.FeatureCollection {
+  const cached = walkCache.get(network)
+  if (cached) return cached
+  const collection: GeoJSON.FeatureCollection = {
+    type: 'FeatureCollection',
+    features: network.transfers.flatMap((t): GeoJSON.Feature[] => {
+      const properties = { id: t.id, minutes: walkMinutes(t) }
+      return [
+        {
+          type: 'Feature',
+          properties,
+          geometry: { type: 'LineString', coordinates: t.coordinates },
+        },
+        {
+          type: 'Feature',
+          properties,
+          geometry: { type: 'Point', coordinates: midpoint(t.coordinates) },
+        },
+      ]
+    }),
+  }
+  walkCache.set(network, collection)
+  return collection
+}
+
+/** From this zoom on the two stations of a connection are far enough apart to show it. */
+export const WALK_MIN_ZOOM = 13
+
+/**
+ * Walking connections between stations: thin neutral dashes under every line, so they never read
+ * as one more line of the network.
+ */
+export function walkLineLayers(): LayerSpecification[] {
+  return [
+    {
+      id: 'network-walk-casing',
+      type: 'line',
+      source: NETWORK_WALKS_SOURCE,
+      filter: ['all', ['==', ['geometry-type'], 'LineString'], walkFocusFilter],
+      minzoom: WALK_MIN_ZOOM,
+      layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: {
+        'line-color': PALETTE.laneHalo,
+        'line-width': byZoom((s) => walkWidth(s) + 2 * s.halo),
+      },
+    },
+    {
+      id: 'network-walk',
+      type: 'line',
+      source: NETWORK_WALKS_SOURCE,
+      filter: ['all', ['==', ['geometry-type'], 'LineString'], walkFocusFilter],
+      minzoom: WALK_MIN_ZOOM,
+      paint: {
+        'line-color': PALETTE.walk,
+        'line-width': byZoom((s) => walkWidth(s) * 0.8),
+        'line-dasharray': [2.2, 1.8],
+      },
+    },
+  ]
 }
 
 const featureCache = new WeakMap<NetworkData, GeoJSON.FeatureCollection>()
@@ -143,6 +211,15 @@ export function stationLabelLayers(): LayerSpecification[] {
     return inner + stroke
   }
   return [
+    {
+      id: 'network-walk-label',
+      type: 'symbol',
+      source: NETWORK_WALKS_SOURCE,
+      filter: ['all', ['==', ['geometry-type'], 'Point'], walkFocusFilter],
+      minzoom: 14.5,
+      layout: WALK_LABEL_LAYOUT,
+      paint: { 'text-color': PALETTE.stationLabel },
+    },
     {
       id: STATION_LABEL_LAYER,
       type: 'symbol',

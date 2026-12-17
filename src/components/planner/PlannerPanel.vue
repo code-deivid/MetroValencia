@@ -6,10 +6,11 @@ import { useUi } from '@/stores/ui'
 import { useNetwork } from '@/stores/network'
 import { useExplore } from '@/stores/explore'
 import type { SearchResult } from '@/domain/search'
-import type { Journey } from '@/domain/planner'
+import { mainRide, rideLegs, type Journey } from '@/domain/planner'
 import PanelHeader from '@/components/ui/PanelHeader.vue'
 import IconButton from '@/components/ui/IconButton.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
+import WalkIcon from '@/components/ui/WalkIcon.vue'
 import StationCombobox from '@/components/search/StationCombobox.vue'
 import LinePlate from '@/components/network/LinePlate.vue'
 import JourneyDiagram from './JourneyDiagram.vue'
@@ -42,12 +43,20 @@ function pick(set: (id: string | null) => void) {
 
 const lineById = (id: string) => network.data?.lines.find((l) => l.id === id)
 const minutes = (j: Journey) => Math.max(1, Math.round(j.seconds / 60))
-const transfers = (j: Journey) =>
-  j.transfers === 0
-    ? t('planner.direct')
-    : j.transfers === 1
-      ? t('planner.transfersOne')
-      : t('planner.transfersMany', { n: j.transfers })
+const walkingMinutes = (j: Journey) => Math.max(1, Math.round(j.walkSeconds / 60))
+
+/** How many trains, in words. Walking to the first train is not a transfer, nor a direct ride. */
+function transfers(j: Journey): string {
+  const trains = rideLegs(j).length
+  if (!trains) return t('planner.onlyWalk')
+  if (trains > 2) return t('planner.transfersMany', { n: j.transfers })
+  if (trains === 2) return t('planner.transfersOne')
+  return j.walkSeconds ? t('planner.oneTrain') : t('planner.direct')
+}
+
+/** The lines of each option, in order; null stands for a walk. */
+const legLines = (j: Journey) =>
+  j.legs.map((leg) => (leg.kind === 'ride' ? (lineById(mainRide(leg).line) ?? null) : null))
 </script>
 
 <template>
@@ -155,19 +164,24 @@ const transfers = (j: Journey) =>
             @click="explore.chooseJourney(i)"
           >
             <span class="option__plates" aria-hidden="true">
-              <template v-for="(leg, k) in j.legs" :key="k">
+              <template v-for="(line, k) in legLines(j)" :key="k">
                 <span v-if="k" class="option__sep">›</span>
                 <LinePlate
-                  v-if="lineById(leg.options[0]!.line)"
+                  v-if="line"
                   size="sm"
-                  :ref-label="lineById(leg.options[0]!.line)!.ref"
-                  :color="lineById(leg.options[0]!.line)!.color"
-                  :text-color="lineById(leg.options[0]!.line)!.textColor"
+                  :ref-label="line.ref"
+                  :color="line.color"
+                  :text-color="line.textColor"
                 />
+                <WalkIcon v-else class="option__walk" />
               </template>
             </span>
             <span class="option__meta">
-              {{ transfers(j) }} · {{ t('planner.minutes', { n: minutes(j) }) }}
+              {{ transfers(j) }}
+              <template v-if="j.seconds"> · {{ t('planner.minutes', { n: minutes(j) }) }}</template>
+              <template v-if="j.walkSeconds">
+                · {{ t('planner.walking', { n: walkingMinutes(j) }) }}</template
+              >
             </span>
             <span class="visually-hidden">{{ t('planner.option', { n: i + 1 }) }}</span>
           </button>
@@ -175,13 +189,20 @@ const transfers = (j: Journey) =>
 
         <div v-if="explore.journey" class="summary">
           <p class="summary__main">
-            <strong :title="t('planner.minutesHint')">{{
+            <strong v-if="explore.journey.seconds" :title="t('planner.minutesHint')">{{
               t('planner.minutes', { n: minutes(explore.journey) })
             }}</strong>
+            <strong v-if="explore.journey.walkSeconds">{{
+              t('planner.walking', { n: walkingMinutes(explore.journey) })
+            }}</strong>
             <span>{{ transfers(explore.journey) }}</span>
-            <span>{{ t('planner.stops', { n: explore.journey.stops }) }}</span>
+            <span v-if="explore.journey.stops">{{
+              t('planner.stops', { n: explore.journey.stops })
+            }}</span>
           </p>
-          <p class="summary__hint">{{ t('planner.minutesHint') }}</p>
+          <p v-if="explore.journey.seconds" class="summary__hint">
+            {{ t('planner.minutesHint') }}
+          </p>
           <p v-if="explore.journey.occasional" class="summary__hint">
             {{ t('planner.occasional') }}
           </p>
@@ -353,6 +374,11 @@ const transfers = (j: Journey) =>
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
+}
+
+.option__walk {
+  width: 1.125rem;
+  height: 1.125rem;
 }
 
 .option__sep {

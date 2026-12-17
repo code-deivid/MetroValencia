@@ -92,7 +92,7 @@ Por decisión del autor se pausan las iteraciones estéticas: primero el mapa 2D
 - [x] **B.** Diagrama vertical del itinerario (Git Graph) e itinerario dibujado en el mapa con el resto atenuado
 - [x] **C.** Chevrones animados en el sentido del viaje (capa WebGL), por tramo y en el color de su línea; parada sin ruta, con la página oculta y con movimiento reducido; medidos
 - [ ] Revisión del autor
-- [ ] Transbordos a pie (L10) solo con una fuente oficial
+- [x] Transbordos a pie (L10) solo con una fuente oficial → Entrega D
 
 ### Fase 2.3 — Interacción (resto)
 
@@ -115,6 +115,17 @@ Capturas antes/después, soluciones y resultados: [docs/revision-navegacion/](do
 - [ ] Confirmar en el andén qué carteles conservan nombres antiguos (SOURCES.md §7 bis)
 - [ ] Medir el coste de las capas nuevas en un móvil real
 
+### Entrega D — Conexiones a pie (17/12/2026) 🟡 (entregada, pendiente de aprobación)
+
+Datos, fuentes y criterio: [docs/data/conexiones-peatonales.md](docs/data/conexiones-peatonales.md). Capturas y resultados en `docs/entrega-d/` (carpeta local, no versionada).
+
+- [x] Registro con fuentes, fechas y exclusiones (`data/manual/transfers.json`); datos `r3`, sin cambios en la geometría ferroviaria
+- [x] Xàtiva – Alacant (tiempo oficial), Bailén – Alacant y Pl. Espanya – Alacant (tiempo estimado)
+- [x] Planificador con tramos a pie: la L10 deja de estar aislada
+- [x] Mapa, diagrama, ficha de estación, vista de línea y leyenda; animación distinta de la del tren
+- [ ] **Aprobación del autor**
+- [ ] Cierres temporales (Fallas): necesitan el calendario de la Entrega F
+
 ### Fase 2.4 — Diagramas ferroviarios
 
 - [x] Primera versión del diagrama vertical por línea (carril, nodos, ramales como grupos, correspondencias); pulsar una estación la encuadra
@@ -125,7 +136,7 @@ Capturas antes/después, soluciones y resultados: [docs/revision-navegacion/](do
 
 - [ ] Validación de datos, rendimiento (incluido el coste de la red a zoom amplio, ver performance.md), accesibilidad, diseño y pruebas
 
-## Fase 3 — Información operativa
+## Fase 3 — Información operativa (Entrega E, no empezada)
 
 1. Calendario (calendar + calendar_dates), día de servicio, horas > 24:00, Europe/Madrid, cambios de hora — con pruebas unitarias exhaustivas.
 2. Horarios oficiales por estación; primer y último servicio.
@@ -135,7 +146,7 @@ Capturas antes/después, soluciones y resultados: [docs/revision-navegacion/](do
 6. Resolución sobre el servicio «salidas-metro» según la investigación pendiente.
 7. Validación de destinos intermedios y variantes contra los horarios oficiales.
 
-## Fase 3.5 — Planificador y navegación animada
+## Fase 3.5 — Planificador y navegación animada (Entrega F, no empezada; el dibujo del trayecto ya existe)
 
 Diseño técnico: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) («Planificador y navegación animada»).
 
@@ -143,7 +154,7 @@ Diseño técnico: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) («Planificador y
 2. Origen y destino entre las 143 estaciones desde el mapa, el buscador, el diagrama de línea, la ficha de estación y el panel del planificador; intercambio.
 3. Itinerarios dependientes de fecha y hora; alternativas (más rápido, menos transbordos, otras razonables); casos sin servicio, misma estación, servicios nocturnos y destinos parciales.
 4. Mapa del trayecto: solo el tramo recorrido, con el color de cada línea, contorno, chevrones animados que avanzan sobre la geometría real en el sentido del viaje (se invierten al intercambiar), nodos de las estaciones recorridas, origen y destino diferenciados, resto atenuado.
-5. Transbordos: estación destacada, número de la siguiente línea y su destino; diferencia entre ir a bordo y cambiar de servicio. Transbordos a pie solo con datos fiables.
+5. Transbordos: estación destacada, número de la siguiente línea y su destino; diferencia entre ir a bordo y cambiar de servicio. Transbordos a pie: hechos en la Entrega D; falta aplicar el mínimo de transbordo y los cierres a los horarios.
 6. Panel de resultados: resumen (salida, llegada, duración, transbordos, paradas, líneas, esperas, destino de cada tren) y diagrama vertical del itinerario; estaciones intermedias plegables; pulsar una estación la encuadra. Horarios siempre «programados».
 7. Cámara: encuadre suave del itinerario, sin mover la cámara después; vista previa voluntaria que recorre el trayecto (no es seguimiento de un tren).
 8. Rendimiento de la animación medido antes de elegir implementación; reposo sin animación; parada al cerrar, al ocultar la página, sin capa visible o en modo ligero; flechas estáticas con `prefers-reduced-motion`.

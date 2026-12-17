@@ -5,6 +5,7 @@ import type {
   SourceSpecification,
 } from 'maplibre-gl'
 import { LABEL_PLATE_IMAGE } from '../labelPlate'
+import { WALK_LABEL_LAYOUT } from './walkLabel'
 import { LANE_SCALE } from '../rail/scale'
 import { PALETTE } from './palettes'
 
@@ -18,6 +19,8 @@ import { PALETTE } from './palettes'
 
 /** Global-state key: '' (no focus) or a comma-wrapped list of stations: ',S3,S9,'. */
 export const FOCUS_LABELS = 'mvlcLabels'
+/** Same, for the walking connections. */
+export const FOCUS_WALKS = 'mvlcWalks'
 
 export const ROUTE_SOURCE = 'mvlc-route'
 
@@ -31,16 +34,24 @@ export interface MapFocus {
   nodes: string[] | null
   /** Station names that may show; null = all. */
   labels: string[] | null
+  /** Walking connections that may show; null = all. */
+  walks: string[] | null
   /** Stations drawn by the itinerary itself: their network symbol is left out. */
   hidden: string[]
 }
 
-export const NO_FOCUS: MapFocus = { lines: null, nodes: null, labels: null, hidden: [] }
+export const NO_FOCUS: MapFocus = {
+  lines: null,
+  nodes: null,
+  labels: null,
+  walks: null,
+  hidden: [],
+}
 
 const encode = (ids: string[] | null) => (ids === null ? '' : `,${ids.join(',')},`)
 
 export function focusState(focus: MapFocus): Record<string, string> {
-  return { [FOCUS_LABELS]: encode(focus.labels) }
+  return { [FOCUS_LABELS]: encode(focus.labels), [FOCUS_WALKS]: encode(focus.walks) }
 }
 
 /** True when the feature's `prop` is in the focus list held by `key` (or there is no focus). */
@@ -53,6 +64,7 @@ export function inFocus(key: string, prop: string): ExpressionSpecification {
 }
 
 export const labelFocusFilter: ExpressionSpecification = inFocus(FOCUS_LABELS, 'station')
+export const walkFocusFilter: ExpressionSpecification = inFocus(FOCUS_WALKS, 'id')
 
 // Itinerary ---------------------------------------------------------------------------------------
 
@@ -80,9 +92,24 @@ export interface RouteLinkProperties {
   kind: 'link'
 }
 
+/** On foot between two stations. The dashes are drawn, and moved, by the chevron layer. */
+export interface RouteWalkProperties {
+  kind: 'walk'
+}
+
+/** Sign with the minutes on foot, halfway along the walk. */
+export interface RouteWalkSignProperties {
+  kind: 'walk-sign'
+  minutes: number
+}
+
 export type RouteFeatures = GeoJSON.FeatureCollection<
   GeoJSON.LineString | GeoJSON.Point,
-  RouteLegProperties | RouteStopProperties | RouteLinkProperties
+  | RouteLegProperties
+  | RouteStopProperties
+  | RouteLinkProperties
+  | RouteWalkProperties
+  | RouteWalkSignProperties
 >
 
 export const EMPTY_ROUTE: RouteFeatures = { type: 'FeatureCollection', features: [] }
@@ -106,10 +133,25 @@ const kindIs = (...kinds: RouteStopKind[]): FilterSpecification =>
 /** Route width: wider than a lane, so the itinerary reads as one thick line over the dimmed network. */
 export const ROUTE_WIDTH = 1.55
 
+/** Width of a walking connection: about a third of the itinerary's lines. */
+export const walkWidth = (s: { width: number }) => s.width * ROUTE_WIDTH * 0.36
+
 /** Itinerary lines: over the dimmed lanes, under every station marker. */
 export function routeLineLayers(): LayerSpecification[] {
   const width = (s: (typeof LANE_SCALE)[number]) => s.width * ROUTE_WIDTH
   return [
+    {
+      // A light bed for the walking dashes: thin, so it never reads as one more line.
+      id: 'route-walk-casing',
+      type: 'line',
+      source: ROUTE_SOURCE,
+      filter: ['==', ['get', 'kind'], 'walk'],
+      layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: {
+        'line-color': PALETTE.laneHalo,
+        'line-width': byZoom((s) => walkWidth(s) + 2 * s.halo + 1),
+      },
+    },
     {
       id: 'route-casing',
       type: 'line',
@@ -209,6 +251,21 @@ export function routeStopLayers(): LayerSpecification[] {
         ],
         'circle-radius': byZoom((s) => Math.max(1.6, r(s) * 0.55)),
       },
+    },
+    {
+      id: 'route-walk-label',
+      type: 'symbol',
+      source: ROUTE_SOURCE,
+      // On the phone's overview the walk is shorter than its own sign.
+      minzoom: 13.5,
+      filter: ['==', ['get', 'kind'], 'walk-sign'],
+      layout: {
+        ...WALK_LABEL_LAYOUT,
+        // The time of the walk matters more than any other name around it.
+        'icon-allow-overlap': true,
+        'text-allow-overlap': true,
+      },
+      paint: { 'text-color': PALETTE.stationLabel },
     },
     {
       id: 'route-label',

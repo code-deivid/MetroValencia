@@ -6,9 +6,11 @@ import { useNetwork } from '@/stores/network'
 import { useExplore } from '@/stores/explore'
 import { stationServices } from '@/domain/service'
 import { formerName } from '@/domain/signage'
+import { walkMinutes, walksFrom } from '@/domain/walks'
 import type { NetworkLine } from '@/data/network'
 import IconButton from '@/components/ui/IconButton.vue'
 import LinePlate from '@/components/network/LinePlate.vue'
+import WalkIcon from '@/components/ui/WalkIcon.vue'
 
 /**
  * Station card (right panel on desktop, bottom sheet on mobile). Facts come from the GTFS:
@@ -18,7 +20,7 @@ import LinePlate from '@/components/network/LinePlate.vue'
 const props = withDefaults(defineProps<{ stationId: string; variant?: 'panel' | 'sheet' }>(), {
   variant: 'panel',
 })
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const network = useNetwork()
 const explore = useExplore()
 
@@ -29,6 +31,20 @@ const former = computed(() =>
 const services = computed(() =>
   network.data ? stationServices(props.stationId, network.data) : [],
 )
+/** Official walking connections: the station at the other end, its lines and the source. */
+const walks = computed(() =>
+  walksFrom(props.stationId, network.data?.transfers).map(({ transfer, to }) => ({
+    transfer,
+    to,
+    minutes: walkMinutes(transfer),
+    lines: network.data?.stations.get(to)?.lines ?? [],
+    source: transfer.sources[0],
+  })),
+)
+const day = (iso: string) =>
+  new Intl.DateTimeFormat(locale.value, { dateStyle: 'medium', timeZone: 'UTC' }).format(
+    new Date(`${iso}T00:00:00Z`),
+  )
 const lineById = (id: string): NetworkLine | undefined =>
   network.data?.lines.find((l) => l.id === id)
 
@@ -131,6 +147,44 @@ function names(ids: { station: string }[]) {
             : t('station.noTransfers')
         }}
       </p>
+      <ul v-if="walks.length" class="walks" :aria-label="t('station.walksTitle')">
+        <li v-for="walk in walks" :key="walk.transfer.id" class="walks__item">
+          <button type="button" class="walks__go" @click="explore.selectStation(walk.to)">
+            <WalkIcon />
+            <span class="walks__text">
+              <span class="walks__name">{{ network.stationName(walk.to) }}</span>
+              <span class="walks__how">{{
+                t(
+                  walk.transfer.setting === 'underground'
+                    ? 'station.walkUnderground'
+                    : 'station.walkStreet',
+                  { min: walk.minutes },
+                )
+              }}</span>
+            </span>
+            <span class="walks__plates" :aria-label="refs(walk.lines)">
+              <template v-for="id in walk.lines" :key="id">
+                <LinePlate
+                  v-if="lineById(id)"
+                  size="sm"
+                  :ref-label="lineById(id)!.ref"
+                  :color="lineById(id)!.color"
+                  :text-color="lineById(id)!.textColor"
+                  aria-hidden="true"
+                />
+              </template>
+            </span>
+          </button>
+          <p class="walks__source">
+            <template v-if="walk.transfer.walkBasis === 'estimated'">{{
+              t('station.walkEstimated') + ' '
+            }}</template>
+            <a v-if="walk.source" :href="walk.source.url" target="_blank" rel="noopener">{{
+              walk.source.publisher
+            }}</a>, {{ t('station.walkVerified', { date: day(walk.transfer.verifiedOn) }) }}
+          </p>
+        </li>
+      </ul>
     </section>
 
     <section class="card__section card__section--pending">
@@ -274,6 +328,75 @@ function names(ids: { station: string }[]) {
   color: var(--ink-2);
   font-size: var(--text-sm);
   text-wrap: pretty;
+}
+
+.walks {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.walks__go {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  width: calc(100% + 2 * var(--space-2));
+  min-height: 2.75rem;
+  margin: 0 calc(-1 * var(--space-2));
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--ink);
+  text-align: left;
+  transition: background-color var(--dur-fast) ease;
+
+  svg {
+    width: 1.375rem;
+    height: 1.375rem;
+  }
+
+  @include hover {
+    background: var(--hover-wash);
+  }
+
+  &:active {
+    background: var(--press-wash);
+  }
+}
+
+.walks__text {
+  display: grid;
+  min-width: 0;
+}
+
+.walks__name {
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.walks__how,
+.walks__source {
+  color: var(--ink-2);
+  font-size: var(--text-xs);
+  text-wrap: pretty;
+}
+
+.walks__source {
+  // Under the name, past the pedestrian.
+  padding-left: calc(1.375rem + var(--space-3));
+
+  a {
+    color: inherit;
+  }
+}
+
+.walks__plates {
+  display: inline-flex;
+  gap: 0.125rem;
 }
 
 .services {

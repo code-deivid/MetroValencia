@@ -58,11 +58,20 @@ export function useMapSync(engine: ShallowRef<MapEngine | null>) {
       const passed = drawing.value.features.features
         .filter((f) => f.properties.kind === 'stop')
         .map((f) => (f.properties as { station: string }).station)
-      return { lines: [], nodes: [], labels: passed, hidden: drawing.value.stations }
+      return { lines: [], nodes: [], labels: passed, walks: [], hidden: drawing.value.stations }
     }
     if (explore.lineId) {
       const stations = lineStations(data, explore.lineId)
-      return { lines: [explore.lineId], nodes: stations, labels: stations, hidden: [] }
+      // The line's walking connections, with the station at their other end.
+      const walks = data.transfers.filter((w) => stations.some((s) => s === w.from || s === w.to))
+      const labels = [...new Set([...stations, ...walks.flatMap((w) => [w.from, w.to])])]
+      return {
+        lines: [explore.lineId],
+        nodes: labels,
+        labels,
+        walks: walks.map((w) => w.id),
+        hidden: [],
+      }
     }
     return NO_FOCUS
   })

@@ -84,6 +84,19 @@ export function slice(path: Coord[], start: Along, end: Along): Coord[] {
   )
 }
 
+/** The point halfway along a path, measured on the ground. */
+export function midpoint(path: Coord[]): Coord {
+  let left = lengthOf(path) / 2
+  for (let i = 1; i < path.length; i++) {
+    const a = item(path, i - 1)
+    const b = item(path, i)
+    const d = distance(a, b)
+    if (d > 0 && d >= left) return pointAt(path, { index: i - 1, t: left / d })
+    left -= d
+  }
+  return item(path, -1)
+}
+
 export function lengthOf(coords: Coord[]): number {
   let total = 0
   for (let i = 1; i < coords.length; i++) total += distance(item(coords, i - 1), item(coords, i))

@@ -572,7 +572,7 @@
           "metro": 1.1,
           "tram": 0.72
         },
-        "stroke": "Continuo en ambos modos; discontinuo reservado a geometría aproximada o futura.",
+        "stroke": "Continuo en ambos modos; discontinuo neutro (#55565a) solo para conexiones a pie.",
         "tunnel": "Hilo claro tenue (26 % del ancho, opacidad 0,42) desde z13.",
         "station": {
           "single": "nodo blanco, anillo del color",
@@ -732,7 +732,7 @@
       "**Don't** crear tokens de Barlow Condensed antes de que existan las placas de línea de la Fase 2.",
       "**Don't** usar el logotipo ni la marca gráfica oficial de Metrovalencia/FGV.",
       "**Don't** poner cristal esmerilado, rejillas de tarjetas, mosaicos de cifras ni gradientes decorativos sobre el mapa.",
-      "**Don't** usar líneas discontinuas para distinguir metro y tranvía, ni añadir estilos condicionados a `prefers-color-scheme`.",
+      "**Don't** usar líneas discontinuas para distinguir metro y tranvía (significan «a pie», en tinta neutra), ni añadir estilos condicionados a `prefers-color-scheme`.",
       "**Don't** animar la pintura de los edificios por fotograma ni hacer saltar los edificios: crecen con el zoom."
     ]
   }

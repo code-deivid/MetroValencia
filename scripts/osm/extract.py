@@ -13,7 +13,8 @@ Se extrae:
   - todas las vías railway=subway|light_rail|tram|rail|narrow_gauge dentro del área metropolitana
     (incluidas las de servicio: agujas, apartaderos, cocheras), para no perder conexiones;
   - vías railway=construction|proposed como infraestructura futura (nunca se usan para enrutar);
-  - nodos de parada/estación (railway=station|halt|stop|tram_stop, public_transport=*).
+  - nodos de parada/estación (railway=station|halt|stop|tram_stop, public_transport=*);
+  - los pasillos peatonales que el registro data/manual/transfers.json cita por su id de vía.
 
 Datos © colaboradores de OpenStreetMap, ODbL 1.0.
 """
@@ -30,6 +31,7 @@ import osmium
 
 SRC = Path(sys.argv[1] if len(sys.argv) > 1 else "data/raw/osm/valencia-latest.osm.pbf")
 OUT = Path(sys.argv[2] if len(sys.argv) > 2 else "data/interim/osm-rail.json")
+TRANSFERS = Path("data/manual/transfers.json")
 
 # Área metropolitana con margen (la red va de 39,08 a 39,63 N y de -0,60 a -0,32 E).
 BBOX = (-0.75, 39.0, -0.2, 39.75)  # oeste, sur, este, norte
@@ -83,6 +85,9 @@ def main() -> None:
     # Paso 2: vías y nodos con coordenadas (la cabecera de vías necesita las posiciones de sus nodos).
     ways = []
     future_ways = []
+    foot_ways = []
+    transfers = json.loads(TRANSFERS.read_text(encoding="utf-8"))["transfers"]
+    wanted_foot = {way for t in transfers for way in t["osmWays"] or []}
     stops = {}
     proc = osmium.FileProcessor(str(SRC), osmium.osm.NODE | osmium.osm.WAY).with_locations()
     for obj in proc:
@@ -95,13 +100,17 @@ def main() -> None:
         tags = obj.tags
         railway = tags.get("railway")
         is_member = obj.id in member_ways
-        if railway not in RAIL and railway not in FUTURE and not is_member:
+        is_foot = obj.id in wanted_foot
+        if railway not in RAIL and railway not in FUTURE and not is_member and not is_foot:
             continue
         try:
             coords = [(n.ref, round(n.location.lon, 7), round(n.location.lat, 7)) for n in obj.nodes]
         except osmium.InvalidLocationError:
             continue
         if not coords or not any(inside(lon, lat) for _, lon, lat in coords):
+            continue
+        if is_foot:
+            foot_ways.append({"id": obj.id, "tags": dict(tags), "coords": [[c[1], c[2]] for c in coords]})
             continue
         record = {
             "id": obj.id,
@@ -123,6 +132,7 @@ def main() -> None:
         "relations": relations,
         "ways": ways,
         "futureWays": future_ways,
+        "footWays": foot_ways,
         "stops": stops,
         "missingMemberWays": missing,
     }
@@ -132,6 +142,7 @@ def main() -> None:
     print(
         f"{OUT}: datos OSM a {data_timestamp}; {routes} relaciones de ruta, "
         f"{len(relations) - routes} stop_area, {len(ways)} vías, {len(future_ways)} vías futuras, "
+        f"{len(foot_ways)} pasillos peatonales, "
         f"{len(stops)} nodos de parada; vías miembro fuera del área (otras redes): {len(missing)}; {time.time() - t0:.1f} s"
     )
 

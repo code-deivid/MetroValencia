@@ -56,6 +56,7 @@ Al actualizar los datos, `data:validate` falla si cambia el conjunto de variante
 
 - **Relaciones:** 26 relaciones de ruta y 10 `route_master` de `network=Metrovalencia` (552 vías miembro, ninguna ausente; la construcción falla si faltara alguna).
 - **Vías:** 2.412 vías ferroviarias en el área metropolitana (todos los anchos, incluidas agujas y apartaderos), más 253 vías en construcción o proyectadas.
+- **Pasillos peatonales:** solo las vías que cita `data/manual/transfers.json` (dos).
 - **Paradas:** 3.725 nodos de parada y estación (incluidas paradas de autobús, que no se usan).
 
 ## 5. Grafo de infraestructura
@@ -152,7 +153,7 @@ Los recorridos se descomponen en **604 tramos** reutilizables. Cada geometría s
 
 ## 9. Estaciones compartidas e intercambiadores
 
-La clasificación usa solo el GTFS: las estaciones vecinas de cada línea en sus recorridos completos. **No se crean transbordos a pie por proximidad.**
+La clasificación usa solo el GTFS: las estaciones vecinas de cada línea en sus recorridos completos. **No se crean transbordos a pie por proximidad.** Los tres que existen vienen de un registro con fuentes oficiales: [conexiones-peatonales.md](conexiones-peatonales.md).
 
 | Tipo           | Estaciones | Criterio                                                                                                                                                                                                 |
 | -------------- | ---------: | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -177,12 +178,14 @@ Los 14 intercambiadores son Torrent, Jesús, Àngel Guimerà, Empalme, Alboraia 
 | `geometry/variant-paths.json`      | Variante → lista de tramos con sentido (`-T…` = inverso)                       | ODbL     |  62,5 KiB |  6,3 KiB |
 | `geometry/station-positions.json`  | Posición sobre la vía de cada estación, general y por línea                    | ODbL     |  17,9 KiB |  2,6 KiB |
 | `geometry/render-lanes.geojson`    | Recorridos de dibujo por línea: carriles, vías vecinas y túneles por distancia | ODbL     |  66,1 KiB | 17,1 KiB |
+| `service/transfers.json`           | 3 conexiones a pie oficiales: tiempos, distancia, fuentes y fechas             | Propio   |   3,7 KiB |  1,2 KiB |
+| `geometry/transfers.geojson`       | Dibujo de cada conexión a pie, cartografiado o esquemático                     | ODbL     |   1,1 KiB |  0,4 KiB |
 | `geometry/render-stations.geojson` | Un símbolo por estación: en qué recorrido y a qué distancia para cada línea    | ODbL     |  26,5 KiB |  3,1 KiB |
 | `manifest.json`                    | Versión, fuentes, fechas, atribuciones, licencias y SHA-256 de cada archivo    | —        |   3,0 KiB |  1,3 KiB |
 
 `service/lines.json` incluye desde la Fase 2.2 los destinos principales de cada línea (`destinations`): las cabeceras de sus variantes completas que no son parada intermedia de otra, por sentido y ordenadas por viajes.
 
-El cliente solo descarga `manifest.json`, `service/lines.json`, `service/stations.json` y los dos archivos `render-*`: unos 29 KiB con gzip.
+El cliente solo descarga `manifest.json`, `service/lines.json`, `service/stations.json`, los dos archivos `render-*` y los dos `transfers`: unos 31 KiB con gzip.
 
 Originales: GTFS 1,2 MB; PBF 142 MB; extracto intermedio 2,4 MB.
 
@@ -205,6 +208,8 @@ Originales: GTFS 1,2 MB; PBF 142 MB; extracto intermedio 2,4 MB.
 
 El formato anterior (piezas con desplazamiento constante, escalones de transición y nodos de «vista general» y «detalle») se retiró: cada junta entre piezas podía verse como una grieta. La versión de los datos lleva el sufijo `-r2` para que la caché inmutable no mezcle formatos.
 
+**`r3` (17/12/2026)** añade los dos archivos `transfers`. Los tramos, recorridos, posiciones y archivos `render-*` son idénticos byte a byte a los de `r2`.
+
 `checks.ts` comprueba además: longitud y tramo dibujado de cada recorrido; |carril| ≤ 2; vecinos e intervalos ordenados y dentro del recorrido; las diez líneas dibujadas; un símbolo por estación con todas sus líneas, sobre su recorrido y a distancia admisible de la estación.
 
 `npm run data:publish` valida la última construcción y la copia, verificando el SHA-256 de cada archivo, a `public/data/<versión>/`, con `public/data/latest.json` apuntando a ella. Se publican todos los archivos del manifiesto, no solo los que usa el cliente: la ODbL (§4.6) exige ofrecer la base de datos derivada.
@@ -220,6 +225,7 @@ El formato anterior (piezas con desplazamiento constante, escalones de transici�
 - Velocidad por tramo ≤ 110 km/h (aviso).
 - Uso declarado de cada tramo igual al real.
 - Licencia correcta de cada archivo.
+- Conexiones a pie: estaciones existentes, fuentes, fechas, tiempos coherentes y extremos del dibujo en sus estaciones.
 - Comparación con la línea base.
 
 Se comprobó que detecta errores: al quitar un tramo y desordenar una variante salen 75 errores.
@@ -234,6 +240,7 @@ Pruebas en `tests/unit/data/` (110 en total en el proyecto tras la Fase 2.2, tod
 | `stations.spec.ts`       | Nombres y abreviaturas, asociación por nombre, alias y orden, revisión manual y su caducidad                |
 | `service.spec.ts`        | Variantes, sentido, papeles, viajes y tiempos, compartidas, intercambiadores, bifurcación                   |
 | `render.spec.ts`         | Recorridos continuos, una vía por tramo, orden de carriles por divergencia, túneles, vías vecinas, símbolos |
+| `transfers.spec.ts`      | Conexiones a pie: tiempos oficiales y estimados, pasillo, exclusiones, errores del registro                 |
 | `network-output.spec.ts` | La red real: integridad, paleta, 143 estaciones, 108 variantes, 8 revisiones, continuidad y línea base      |
 
 `network-output.spec.ts` se omite si no hay construcción local, porque los datos originales no están en Git.

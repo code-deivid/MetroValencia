@@ -7,7 +7,7 @@ import {
   slice,
   type Coord,
 } from '@/domain/routeGeometry'
-import { planJourneys } from '@/domain/planner'
+import { planJourneys, rideLegs } from '@/domain/planner'
 import { published, publishedNetwork, publishedTrack } from './published'
 
 describe('path helpers', () => {
@@ -50,7 +50,7 @@ describe.skipIf(!published)('ride geometry on the published track', () => {
     ] as const) {
       const r = planJourneys(id(a), id(b), net)
       if (r.status !== 'ok') throw new Error(r.status)
-      for (const leg of r.journeys[0]!.legs) {
+      for (const leg of rideLegs(r.journeys[0]!)) {
         const ride = leg.options[0]!
         const g = rideGeometry(track, ride)
         expect(g).not.toBeNull()
@@ -73,8 +73,8 @@ describe.skipIf(!published)('ride geometry on the published track', () => {
     const go = planJourneys(id('Colón'), id('Benimaclet'), net)
     const back = planJourneys(id('Benimaclet'), id('Colón'), net)
     if (go.status !== 'ok' || back.status !== 'ok') throw new Error('no route')
-    const g = rideGeometry(track, go.journeys[0]!.legs[0]!.options[0]!)!.coordinates
-    const h = rideGeometry(track, back.journeys[0]!.legs[0]!.options[0]!)!.coordinates
+    const g = rideGeometry(track, rideLegs(go.journeys[0]!)[0]!.options[0]!)!.coordinates
+    const h = rideGeometry(track, rideLegs(back.journeys[0]!)[0]!.options[0]!)!.coordinates
     expect(distance(g[0]!, h.at(-1)!)).toBeLessThan(60)
     expect(distance(g.at(-1)!, h[0]!)).toBeLessThan(60)
   })

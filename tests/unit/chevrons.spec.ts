@@ -67,6 +67,21 @@ describe('direction chevrons', () => {
     expect(a.legs.every((l) => /^#[0-9a-f]{6}$/i.test(l.ink))).toBe(true)
   })
 
+  it('flags the vertices of a walk, so it is drawn as dashes instead of chevrons', () => {
+    const path: [number, number][] = [
+      [-0.38, 39.47],
+      [-0.37, 39.47],
+    ]
+    const g = chevronGeometry([
+      { coordinates: path, ink: '#ffffff' },
+      { coordinates: path, ink: '#55565a', kind: 'walk' },
+    ])!
+    const flags = Array.from({ length: g.vertices.length / STRIDE }, (_, v) =>
+      g.vertices.at(v * STRIDE + 9),
+    )
+    expect(flags).toEqual([0, 0, 0, 0, 1, 1, 1, 1])
+  })
+
   it('ignores empty input and scales with the route line', () => {
     expect(chevronGeometry([])).toBeNull()
     expect(chevronGeometry([{ coordinates: [[0, 0]], ink: '#fff' }])).toBeNull()

@@ -55,6 +55,22 @@ const files = {
   ],
   'v1/geometry/render-lanes.geojson': { type: 'FeatureCollection', features: [] },
   'v1/geometry/render-stations.geojson': { type: 'FeatureCollection', features: [] },
+  'v1/service/transfers.json': [{ id: 'a-b', from: 'S1', to: 'S39', walkSeconds: 180 }],
+  'v1/geometry/transfers.geojson': {
+    type: 'FeatureCollection',
+    features: [
+      {
+        properties: { id: 'a-b', geometry: 'schematic' },
+        geometry: {
+          type: 'LineString',
+          coordinates: [
+            [0, 0],
+            [1, 1],
+          ],
+        },
+      },
+    ],
+  },
 }
 
 describe('loadNetwork', () => {
@@ -69,6 +85,18 @@ describe('loadNetwork', () => {
     // Only the fields the app uses are kept.
     expect(network.variants[0]).not.toHaveProperty('tripsByService')
     expect(network.variants[0]!.legSeconds).toEqual([120])
+    // A walking connection joins its facts and its drawing.
+    expect(network.transfers).toMatchObject([
+      {
+        id: 'a-b',
+        walkSeconds: 180,
+        geometry: 'schematic',
+        coordinates: [
+          [0, 0],
+          [1, 1],
+        ],
+      },
+    ])
   })
 
   it('fails loudly when a file is missing', async () => {

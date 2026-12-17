@@ -271,8 +271,24 @@ describe('MapEngine', () => {
     new MapEngine(document.createElement('div'), { ...init, network: sampleNetwork() })
     const map = latestMap()
     map.fire('style.load')
-    expect(map.custom.get('network-lanes')).toMatchObject({ before: 'route-casing' })
+    expect(map.custom.get('network-lanes')).toMatchObject({ before: 'route-walk-casing' })
     expect(map.custom.get('network-marks')).toMatchObject({ before: 'network-station-label' })
+  })
+
+  it('applies the focus while tiles are still loading, not once the map is idle', () => {
+    const engine = new MapEngine(document.createElement('div'), {
+      ...init,
+      network: sampleNetwork(),
+    })
+    const map = latestMap()
+    map.fire('style.load')
+    const set = vi.fn()
+    Object.assign(map, { isStyleLoaded: () => false, setGlobalStateProperty: set })
+    engine.setFocus({ lines: [], nodes: [], labels: ['S1'], walks: [], hidden: [] })
+    expect(set.mock.calls).toEqual([
+      ['mvlcLabels', ',S1,'],
+      ['mvlcWalks', ',,'],
+    ])
   })
 
   describe('picking', () => {
@@ -321,7 +337,7 @@ describe('MapEngine', () => {
 
     it('answers for the itinerary but not for the dimmed lines under it', () => {
       const { engine, map, click } = ready()
-      engine.setFocus({ lines: [], nodes: [], labels: [], hidden: ['S3'] })
+      engine.setFocus({ lines: [], nodes: [], labels: [], walks: [], hidden: ['S3'] })
       expect(click(-0.376, 39.47)).toEqual({ kind: 'none' })
       map.rendered['route-label'] = label('S3')
       expect(click(-0.376, 39.47)).toEqual({ kind: 'station', id: 'S3' })

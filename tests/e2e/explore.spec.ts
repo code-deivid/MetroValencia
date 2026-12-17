@@ -64,6 +64,21 @@ test.describe('search and selection', () => {
     expect(errors).toEqual([])
   })
 
+  test('a station card lists its walking connections, with their source', async ({ page }) => {
+    await page.goto('/')
+    await waitForMap(page)
+    await page.keyboard.press('/')
+    await page.keyboard.type('alacant')
+    await expect(page.getByRole('option', { name: /Alacant/ })).toBeVisible()
+    await page.keyboard.press('Enter')
+    const card = page.getByRole('complementary', { name: 'Ficha de estación' })
+    const walks = card.getByRole('list', { name: 'Conexiones a pie' })
+    await expect(walks.getByRole('listitem')).toHaveCount(3)
+    await expect(walks.getByRole('link').first()).toHaveAttribute('href', /^https:/)
+    await walks.getByRole('button', { name: /Xàtiva/ }).click()
+    await expect(card.getByRole('heading', { name: 'Xàtiva' })).toBeVisible()
+  })
+
   test('says so when nothing matches', async ({ page }) => {
     await page.goto('/')
     const search = page.getByRole('combobox', { name: 'Buscar estación o línea' })
@@ -155,9 +170,55 @@ test.describe('planner', () => {
     await expect(diagram(page).locator('.sign__name').last()).toHaveText('Aeroport')
   })
 
-  test('Bétera → Alacant is honestly unavailable', async ({ page }) => {
-    await plan(page, 'betera', 'alacant')
-    await expect(page.getByText('Sin itinerario en la red')).toBeVisible()
+  test('Colón → Natzaret walks to the tram, and back when swapped', async ({ page }) => {
+    const errors = trackErrors(page)
+    await plan(page, 'colon', 'natzaret')
+    const d = diagram(page)
+    const walk = d.locator('.walk')
+    await expect(d.getByText('Sube al metro de la Línea 3')).toBeVisible()
+    await expect(walk).toContainText('Camina por el pasillo subterráneo hasta Alacant')
+    await expect(walk).toContainText('≈ 3 min a pie · unos 260 m')
+    // Official time and no need to validate again: nothing to warn about.
+    await expect(walk.locator('.ride__note')).toHaveCount(0)
+    await expect(d.getByText('Llegas a pie a')).toBeVisible()
+    await expect(d.getByText('Sube al tranvía de la Línea 10')).toBeVisible()
+    await expect(d.locator('.sign__name').last()).toHaveText('Natzaret')
+
+    // The map draws the same walk and hides the connections that are not part of the journey.
+    const drawn = () =>
+      page.evaluate(() => {
+        const map = (
+          globalThis as unknown as {
+            __mvlcMap?: { getGlobalState(): Record<string, string> }
+          }
+        ).__mvlcMap
+        return map?.getGlobalState().mvlcWalks
+      })
+    await expect.poll(async () => [undefined, ',,'].includes(await drawn())).toBe(true)
+
+    await page.getByRole('button', { name: 'Intercambiar origen y destino' }).click()
+    await expect(walk).toContainText('Camina por el pasillo subterráneo hasta Xàtiva')
+    await expect(d.locator('.sign__name').first()).toHaveText('Alacant')
+    expect(errors).toEqual([])
+  })
+
+  test('Xàtiva → Alacant is only a walk', async ({ page }) => {
+    await plan(page, 'xativa', 'alacant')
+    await expect(page.getByText('Solo a pie').first()).toBeVisible()
+    await expect(diagram(page).locator('.walk')).toHaveCount(1)
+    await expect(diagram(page).locator('.ride')).toHaveCount(0)
+  })
+
+  test('Natzaret → Bétera says when a walk leaves the network, and offers another way', async ({
+    page,
+  }) => {
+    await plan(page, 'natzaret', 'betera')
+    const walk = diagram(page).locator('.walk')
+    await expect(walk).toContainText('Camina por la calle hasta Pl. Espanya')
+    await expect(walk).toContainText('Tiempo estimado por la distancia')
+    await expect(walk).toContainText('antes de 20 minutos')
+    await page.locator('.option').nth(1).click()
+    await expect(walk).toContainText('Camina por el pasillo subterráneo hasta Xàtiva')
   })
 
   test('same origin and destination, and clearing', async ({ page }) => {

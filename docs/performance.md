@@ -184,3 +184,23 @@ Playwright con Chrome a 1440×900 sobre el mismo equipo (RTX 3070 Ti), servidor 
 - La malla de cada nivel de detalle se calcula y se sube la primera vez que se usa; al hacer zoom solo cambian uniformes.
 - Ya no se generan imágenes de estación: quedan una placa de nombre estirable y una imagen transparente que reserva el hueco de las correspondencias.
 - Sin medir: CPU ralentizada y móvil real. Las cifras no son comparables con las de la pose 3D de la Fase 2.2-R.
+
+## Entrega D · 17/12/2026 — conexiones a pie
+
+Mismo equipo y método que el apartado anterior, con el itinerario Colón → Natzaret:
+
+| Prueba                                             | Resultado                                        |
+| -------------------------------------------------- | ------------------------------------------------ |
+| Red completa en reposo (2 s)                       | **0 fotogramas pintados**                        |
+| Itinerario con paseo, animado (4 s)                | 89 fotogramas (22 por segundo, límite de 30)     |
+| Itinerario con paseo y movimiento reducido (2 s)   | **0 fotogramas pintados**                        |
+| Zoom a 11 y a 16, 3 s cada uno, con itinerario     | 239 y 240 fotogramas/s, p95 4,7 y 4,5 ms         |
+| Avance de los guiones a pie, medido en píxeles     | 10 px/s en el sentido de la marcha               |
+
+Planificador en Node sobre las mismas 273 parejas de estaciones:
+
+| Versión                                   |  Media | p95  | Máximo |
+| ----------------------------------------- | -----: | ---: | -----: |
+| Antes, sin conexiones a pie               | 2,9 ms | 8 ms |  89 ms |
+| Con conexiones a pie, sin poda            | 7,7 ms | 19 ms | 259 ms |
+| Con conexiones a pie y poda (la actual)   | 2,2 ms | 5 ms |  26 ms |

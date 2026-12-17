@@ -2,7 +2,7 @@ import type { CustomLayerInterface, CustomRenderMethodInput, Map as MapLibreMap 
 import { toMercator } from './mercator'
 import { createProgram, floatAttributes, isWebGL2, matrixAt, overlayState, rgb } from './rail/gl'
 import { laneSizeAt } from './rail/scale'
-import { ROUTE_WIDTH } from './style/focus'
+import { ROUTE_WIDTH, walkWidth } from './style/focus'
 import { item, must } from '@/domain/assert'
 
 /**
@@ -14,6 +14,8 @@ import { item, must } from '@/domain/assert'
  * - It animates only while an itinerary is drawn, the page is visible and motion is allowed;
  *   with reduced motion the chevrons stay still. The loop is capped at 30 fps.
  * - The marks mean direction, not trains: they are evenly spaced and never stop at stations.
+ * - A walk between stations is drawn here too, whole: neutral dashes, thinner than any line, that
+ *   advance at less than half the speed. No chevrons and no line colour: it is not a ride.
  */
 
 export const CHEVRON_LAYER = 'route-chevrons'
@@ -23,21 +25,24 @@ export interface ChevronLeg {
   coordinates: [number, number][]
   /** Colour of the marks: the line's plate text colour, legible on its fill. */
   ink: string
+  kind?: 'ride' | 'walk'
 }
 
 /** Pixels per second the marks travel: calm enough to read as direction, not as speed. */
 const SPEED = 24
+/** A walk goes slower than a train, and it shows. */
+const WALK_SPEED = 10
 const FRAME_MS = 1000 / 30
 
 export interface ChevronGeometry {
   /** Mercator origin the positions are relative to (keeps float32 precise at street zoom). */
   origin: [number, number]
-  /** Per vertex: x, y (relative), nx, ny (unit normal × miter), side (±1), distance, r, g, b. */
+  /** Per vertex: x, y (relative), nx, ny (unit normal × miter), side (±1), distance, r, g, b, walk (0/1). */
   vertices: Float32Array
   indices: Uint32Array
 }
 
-export const STRIDE = 9
+export const STRIDE = 10
 
 /**
  * Ribbons for the legs. Distance runs on across legs, so the flow continues through transfers;
@@ -45,7 +50,11 @@ export const STRIDE = 9
  */
 export function chevronGeometry(legs: ChevronLeg[]): ChevronGeometry | null {
   const paths = legs
-    .map((leg) => ({ points: leg.coordinates.map(toMercator), colour: rgb(leg.ink) }))
+    .map((leg) => ({
+      points: leg.coordinates.map(toMercator),
+      colour: rgb(leg.ink),
+      walk: leg.kind === 'walk' ? 1 : 0,
+    }))
     .filter((p) => p.points.length >= 2)
   if (!paths.length) return null
   const origin = item(item(paths, 0).points, 0)
@@ -55,7 +64,7 @@ export function chevronGeometry(legs: ChevronLeg[]): ChevronGeometry | null {
   let v = 0
   let distance = 0
 
-  for (const { points, colour } of paths) {
+  for (const { points, colour, walk } of paths) {
     const base = v
     for (let i = 0; i < points.length; i++) {
       const p = item(points, i)
@@ -93,6 +102,7 @@ export function chevronGeometry(legs: ChevronLeg[]): ChevronGeometry | null {
         vertices[o + 6] = colour[0]
         vertices[o + 7] = colour[1]
         vertices[o + 8] = colour[2]
+        vertices[o + 9] = walk
         v++
       }
       if (i > 0) {
@@ -119,6 +129,9 @@ in vec2 a_normal;
 in float a_side;
 in float a_dist;
 in vec3 a_color;
+in float a_walk;
+uniform float u_walk_half;
+out float v_walk;
 out float v_side;
 out float v_dist;
 out vec3 v_color;
@@ -129,11 +142,12 @@ void main() {
   vec2 s = (d.xy * c.w - c.xy * d.w) * u_viewport;
   float miter = length(a_normal);
   vec2 dir = length(s) > 0.0 ? normalize(s) : vec2(0.0);
-  vec2 offset = dir * a_side * u_half * miter / u_viewport;
+  vec2 offset = dir * a_side * mix(u_half, u_walk_half, a_walk) * miter / u_viewport;
   gl_Position = vec4(c.xy + offset * c.w, c.z, c.w);
   v_side = a_side;
   v_dist = a_dist;
   v_color = a_color;
+  v_walk = a_walk;
 }`
 
 const FRAGMENT = `#version 300 es
@@ -143,11 +157,24 @@ uniform float u_phase;
 uniform float u_half;
 uniform float u_spacing;
 uniform float u_opacity;
+uniform float u_walk_half;
+uniform float u_walk_phase;
+uniform float u_dash;
+in float v_walk;
 in float v_side;
 in float v_dist;
 in vec3 v_color;
 out vec4 fragColor;
 void main() {
+  if (v_walk > 0.5) {
+    // Dashes with round ends: distance to a segment as long as 0.55 of the period.
+    float along = mod(v_dist * u_scale - u_walk_phase, u_dash) - u_dash * 0.5;
+    float r = u_walk_half - 1.0;
+    float reach = max(0.0, u_dash * 0.275 - r);
+    float d = length(vec2(max(0.0, abs(along) - reach), v_side * u_walk_half)) - r;
+    fragColor = vec4(v_color, 1.0) * (1.0 - smoothstep(-0.5, 0.5, d));
+    return;
+  }
   float across = abs(v_side) * u_half;
   // «›»: the centre is ahead of the edges, so the mark points the way of travel.
   float u = v_dist * u_scale - u_phase + across * 0.9;
@@ -210,6 +237,9 @@ export class ChevronLayer implements CustomLayerInterface {
       'u_phase',
       'u_spacing',
       'u_opacity',
+      'u_walk_half',
+      'u_walk_phase',
+      'u_dash',
     ])
       this.uniforms[name] = gl.getUniformLocation(program, name)
     this.dirty = true
@@ -250,6 +280,7 @@ export class ChevronLayer implements CustomLayerInterface {
       ['a_side', 1],
       ['a_dist', 1],
       ['a_color', 3],
+      ['a_walk', 1],
     ])
     const ibo = must(gl.createBuffer(), 'buffer')
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo)
@@ -274,7 +305,11 @@ export class ChevronLayer implements CustomLayerInterface {
     const half = core * 0.5
     const spacing = Math.max(16, core * 3.4)
     const scale = 512 * 2 ** zoom
-    const phase = this.still ? 0 : (((performance.now() - this.start) / 1000) * SPEED) % spacing
+    const seconds = this.still ? 0 : (performance.now() - this.start) / 1000
+    const phase = (seconds * SPEED) % spacing
+    // One pixel more than the dash on each side: room for its soft edge.
+    const walkHalf = walkWidth(laneSizeAt(zoom)) * 0.5 + 1
+    const dash = Math.max(9, walkHalf * 4.6)
 
     const canvas = map.getCanvas()
     gl.useProgram(program)
@@ -285,6 +320,9 @@ export class ChevronLayer implements CustomLayerInterface {
     gl.uniform1f(this.uniforms.u_phase ?? null, phase)
     gl.uniform1f(this.uniforms.u_spacing ?? null, spacing)
     gl.uniform1f(this.uniforms.u_opacity ?? null, 0.92)
+    gl.uniform1f(this.uniforms.u_walk_half ?? null, walkHalf)
+    gl.uniform1f(this.uniforms.u_dash ?? null, dash)
+    gl.uniform1f(this.uniforms.u_walk_phase ?? null, (seconds * WALK_SPEED) % dash)
     overlayState(gl)
     gl.bindVertexArray(this.vao)
     gl.drawElements(gl.TRIANGLES, this.count, gl.UNSIGNED_INT, 0)

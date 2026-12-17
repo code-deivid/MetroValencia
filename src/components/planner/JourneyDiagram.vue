@@ -7,16 +7,20 @@ import { useExplore } from '@/stores/explore'
 import { item, must } from '@/domain/assert'
 import { mainRide, type Journey, type RideOption } from '@/domain/planner'
 import { rideDirection } from '@/domain/signage'
+import { walkMinutes } from '@/domain/walks'
 import type { NetworkLine } from '@/data/network'
 import { lineColours } from '@/map/style/network'
 import LinePlate from '@/components/network/LinePlate.vue'
 import ModeIcon from '@/components/network/ModeIcon.vue'
+import WalkIcon from '@/components/ui/WalkIcon.vue'
 
 /**
  * Vertical itinerary diagram (Git-Graph grammar): a rail in the colour of each line, a node per
  * station. Origin, transfers and destination are key nodes; the stations in between fold away.
  * A transfer is a station where you get off one train and board another: the rail changes colour
  * there, it never continues as if the same train changed line.
+ *
+ * A walk to another station is a step of its own, neutral and dashed, with both stations named.
  *
  * Each ride says what is needed on the platform, in the order it is needed: which line, metro or
  * tram, the destination shown on the train (set like a platform sign), the next stop to confirm
@@ -29,7 +33,7 @@ const explore = useExplore()
 
 const open = ref<Set<number>>(new Set())
 
-const legs = computed(() => {
+const steps = computed(() => {
   const data = network.data
   if (!data) return []
   const describe = (ride: RideOption) => ({
@@ -40,10 +44,24 @@ const legs = computed(() => {
     direction: rideDirection(ride, data),
   })
   return props.journey.legs.map((leg) => {
+    if (leg.kind === 'walk') {
+      const name = network.stationName(leg.to)
+      const { transfer } = leg
+      return {
+        kind: 'walk' as const,
+        leg,
+        name,
+        minutes: walkMinutes(transfer),
+        transfer,
+        color: undefined,
+        contour: undefined,
+      }
+    }
     const ride = mainRide(leg)
     const { line, direction } = describe(ride)
     const colours = lineColours(line)
     return {
+      kind: 'ride' as const,
       leg,
       ride,
       line,
@@ -60,6 +78,16 @@ const legs = computed(() => {
     }
   })
 })
+
+/** What to do at the station where step `i` starts (or, past the last one, at the destination). */
+function actionAt(i: number): string {
+  const before = steps.value[i - 1]
+  const after = steps.value[i]
+  if (!before) return t('planner.depart')
+  if (before.kind === 'walk') return t('planner.walkArrive')
+  return after?.kind === 'ride' ? t('planner.transferHere') : t('planner.alight')
+}
+
 const arrival = computed(() => item(props.journey.legs, -1).to)
 
 function toggle(i: number) {
@@ -78,27 +106,29 @@ const isCurrent = (id: string) => (explore.stationId === id ? 'true' : undefined
 
 <template>
   <ol class="diagram" :aria-label="t('planner.diagramLabel')">
-    <template v-for="(step, i) in legs" :key="i">
+    <template v-for="(step, i) in steps" :key="i">
       <!-- Boarding station: origin, or the transfer where the previous train is left. -->
       <li
         class="row row--station"
         :class="i === 0 ? 'row--origin' : 'row--transfer'"
         :style="{
-          '--in': legs[i - 1]?.color,
-          '--in-contour': legs[i - 1]?.contour,
+          '--in': steps[i - 1]?.color,
+          '--in-contour': steps[i - 1]?.contour,
           '--out': step.color,
           '--out-contour': step.contour,
         }"
       >
         <span class="gutter" aria-hidden="true">
-          <span v-if="i > 0" class="rail rail--in" />
-          <span class="rail rail--out" />
+          <span
+            v-if="i > 0"
+            class="rail rail--in"
+            :class="{ 'rail--walk': steps[i - 1]?.kind === 'walk' }"
+          />
+          <span class="rail rail--out" :class="{ 'rail--walk': step.kind === 'walk' }" />
           <span class="node node--key" />
         </span>
         <div class="row__body">
-          <p class="row__action">
-            {{ i === 0 ? t('planner.depart') : t('planner.transferHere') }}
-          </p>
+          <p class="row__action">{{ actionAt(i) }}</p>
           <button
             type="button"
             class="row__station"
@@ -110,8 +140,49 @@ const isCurrent = (id: string) => (explore.stationId === id ? 'true' : undefined
         </div>
       </li>
 
+      <!-- On foot to another station: no line, no colour, dashed like on the map. -->
+      <li v-if="step.kind === 'walk'" class="row row--walk">
+        <span class="gutter" aria-hidden="true">
+          <span class="rail rail--through rail--walk" />
+          <span class="walker"><WalkIcon /></span>
+        </span>
+        <div class="row__body walk">
+          <p class="walk__main">
+            {{
+              t(
+                step.transfer.setting === 'underground'
+                  ? 'planner.walkUnderground'
+                  : 'planner.walkStreet',
+                { name: step.name },
+              )
+            }}
+          </p>
+          <p class="walk__time">
+            {{ t('planner.walkTime', { min: step.minutes, m: step.transfer.meters }) }}
+          </p>
+          <p v-if="step.transfer.walkBasis === 'estimated'" class="ride__note">
+            {{ t('planner.walkEstimated') }}
+          </p>
+          <p
+            v-if="step.transfer.leavesNetwork && step.transfer.revalidateMinutes"
+            class="ride__note"
+          >
+            {{
+              t('planner.walkRevalidate', { name: step.name, min: step.transfer.revalidateMinutes })
+            }}
+          </p>
+          <p v-if="step.transfer.geometry === 'schematic'" class="ride__note">
+            {{ t('planner.walkSchematic') }}
+          </p>
+        </div>
+      </li>
+
       <!-- The ride: line and mode, direction, next stop, alternatives, length. -->
-      <li class="row row--ride" :style="{ '--out': step.color, '--out-contour': step.contour }">
+      <li
+        v-else
+        class="row row--ride"
+        :style="{ '--out': step.color, '--out-contour': step.contour }"
+      >
         <span class="gutter" aria-hidden="true"><span class="rail rail--through" /></span>
         <div class="row__body ride">
           <p class="ride__board">
@@ -187,7 +258,7 @@ const isCurrent = (id: string) => (explore.stationId === id ? 'true' : undefined
         </div>
       </li>
 
-      <template v-if="open.has(i)">
+      <template v-if="step.kind === 'ride' && open.has(i)">
         <li
           v-for="stop in step.between"
           :key="`${i}-${stop}`"
@@ -214,14 +285,14 @@ const isCurrent = (id: string) => (explore.stationId === id ? 'true' : undefined
 
     <li
       class="row row--station row--destination"
-      :style="{ '--in': legs.at(-1)?.color, '--in-contour': legs.at(-1)?.contour }"
+      :style="{ '--in': steps.at(-1)?.color, '--in-contour': steps.at(-1)?.contour }"
     >
       <span class="gutter" aria-hidden="true">
-        <span class="rail rail--in" />
+        <span class="rail rail--in" :class="{ 'rail--walk': steps.at(-1)?.kind === 'walk' }" />
         <span class="node node--key node--end" />
       </span>
       <div class="row__body">
-        <p class="row__action">{{ t('planner.alight') }}</p>
+        <p class="row__action">{{ actionAt(steps.length) }}</p>
         <button
           type="button"
           class="row__station"
@@ -289,6 +360,49 @@ const isCurrent = (id: string) => (explore.stationId === id ? 'true' : undefined
   box-shadow:
     -1px 0 var(--in-contour),
     1px 0 var(--in-contour);
+}
+
+// On foot: neutral dashes, thinner than any line. After the modifiers above, to override them.
+.rail--walk {
+  width: 0.1875rem;
+  background: repeating-linear-gradient(var(--ink-2) 0 0.3125rem, transparent 0.3125rem 0.5625rem);
+  box-shadow: none;
+}
+
+.walker {
+  position: absolute;
+  top: 1.125rem;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 1.625rem;
+  height: 1.625rem;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: var(--paper-raised);
+  color: var(--ink);
+
+  svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+}
+
+.walk {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-2) 0 var(--space-4);
+}
+
+.walk__main {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-wrap: pretty;
+}
+
+.walk__time {
+  color: var(--ink-2);
+  font-size: var(--text-sm);
 }
 
 .node {

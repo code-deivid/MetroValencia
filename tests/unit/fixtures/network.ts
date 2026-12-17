@@ -61,6 +61,7 @@ export function sampleNetwork(): NetworkData {
       ],
     ] as const satisfies ReadonlyArray<readonly [string, NetworkStation]>),
     variants: [],
+    transfers: [],
     lanes: {
       type: 'FeatureCollection',
       features: (['L1', 'L4'] as const).map((line, i) => ({

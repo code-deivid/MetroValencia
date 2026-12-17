@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { planJourneys, serviceComponents, type Journey } from '@/domain/planner'
+import { planJourneys, rideLegs, serviceComponents, type Journey } from '@/domain/planner'
 import { linesAt, lineDestinations, stationServices } from '@/domain/service'
 import type { NetworkVariant } from '@/data/network'
 import { published, publishedNetwork } from './published'
@@ -43,7 +43,7 @@ const toy = {
   ],
 }
 
-const lines = (j: Journey) => j.legs.map((l) => l.options.map((o) => o.line).join('/'))
+const lines = (j: Journey) => rideLegs(j).map((l) => l.options.map((o) => o.line).join('/'))
 
 describe('planJourneys (service graph)', () => {
   it('finds a direct ride and its time on board from the GTFS run times', () => {
@@ -52,12 +52,12 @@ describe('planJourneys (service graph)', () => {
     if (r.status !== 'ok') return
     expect(r.journeys[0]!.transfers).toBe(0)
     expect(r.journeys[0]!.seconds).toBe(180)
-    expect(r.journeys[0]!.legs[0]!.options[0]!.stops).toEqual(['A', 'B', 'C', 'D'])
+    expect(rideLegs(r.journeys[0]!)[0]!.options[0]!.stops).toEqual(['A', 'B', 'C', 'D'])
   })
 
   it('respects the direction of each variant', () => {
     const r = planJourneys('D', 'A', toy)
-    expect(r.status === 'ok' && r.journeys[0]!.legs[0]!.options[0]!.variant).toBe('X1')
+    expect(r.status === 'ok' && rideLegs(r.journeys[0]!)[0]!.options[0]!.variant).toBe('X1')
   })
 
   it('changes line only at a shared station', () => {
@@ -105,14 +105,16 @@ describe.skipIf(!published)('planJourneys on the published network', () => {
   it('Colón → Benimaclet: direct, on the trunk shared by L3 and L9', () => {
     const j = best('Colón', 'Benimaclet')
     expect(j.transfers).toBe(0)
-    expect(j.legs[0]!.options.filter((o) => !o.occasional).map((o) => o.line)).toEqual(
-      expect.arrayContaining(['L3', 'L9']),
-    )
+    expect(
+      rideLegs(j)[0]!
+        .options.filter((o) => !o.occasional)
+        .map((o) => o.line),
+    ).toEqual(expect.arrayContaining(['L3', 'L9']))
   })
 
   it('Benimaclet → Colón: the same trunk in the opposite direction', () => {
-    const there = best('Colón', 'Benimaclet').legs[0]!.options[0]!
-    const back = best('Benimaclet', 'Colón').legs[0]!.options[0]!
+    const there = rideLegs(best('Colón', 'Benimaclet'))[0]!.options[0]!
+    const back = rideLegs(best('Benimaclet', 'Colón'))[0]!.options[0]!
     expect(back.stops).toEqual([...there.stops].reverse())
     expect(back.variant).not.toBe(there.variant)
   })
@@ -121,18 +123,18 @@ describe.skipIf(!published)('planJourneys on the published network', () => {
     const j = best('Paterna', 'Aeroport')
     expect(j.transfers).toBe(1)
     expect(name(j.legs[0]!.to)).toBe('Àngel Guimerà')
-    expect(j.legs[1]!.options.map((o) => o.line)).toEqual(expect.arrayContaining(['L3', 'L5']))
+    expect(rideLegs(j)[1]!.options.map((o) => o.line)).toEqual(expect.arrayContaining(['L3', 'L5']))
   })
 
   it('Torrent → Marítim and Llíria → Rafelbunyol are found from the data', () => {
     expect(best('Torrent', 'Marítim').legs.length).toBeGreaterThanOrEqual(1)
     const j = best('Llíria', 'Rafelbunyol')
-    expect(j.legs[0]!.options[0]!.line).toBe('L2')
-    expect(j.legs.at(-1)!.options.map((o) => o.line)).toContain('L3')
-  })
-
-  it('Bétera → Alacant: no itinerary, because L10 shares no station with other lines', () => {
-    expect(plan('Bétera', 'Alacant')).toEqual({ status: 'none', reason: 'disconnected' })
+    expect(rideLegs(j)[0]!.options[0]!.line).toBe('L2')
+    expect(
+      rideLegs(j)
+        .at(-1)!
+        .options.map((o) => o.line),
+    ).toContain('L3')
   })
 
   it('offers one change per sequence of lines, not one per station of a shared trunk', () => {
@@ -154,7 +156,7 @@ describe.skipIf(!published)('planJourneys on the published network', () => {
       const r = plan(a, b)
       if (r.status !== 'ok') throw new Error(r.status)
       for (const j of r.journeys)
-        for (const leg of j.legs)
+        for (const leg of rideLegs(j))
           for (const o of leg.options) {
             const stops = byId.get(o.variant)!.stops
             const i = stops.indexOf(leg.from)

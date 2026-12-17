@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { mainRide, planJourneys } from '@/domain/planner'
+import { mainRide, planJourneys, rideLegs } from '@/domain/planner'
 import { FORMER_NAMES, formerName, rideDirection } from '@/domain/signage'
 import { contrast } from '@/map/style/color'
 import type { NetworkLine, NetworkStation, NetworkVariant } from '@/data/network'
@@ -37,7 +37,7 @@ function toy(trips: { e: number; d: number; c: number }) {
 function direction(from: string, to: string, network: Parameters<typeof rideDirection>[1]) {
   const plan = planJourneys(from, to, network)
   if (plan.status !== 'ok') throw new Error('no route')
-  return plan.journeys[0]!.legs.map((leg) => rideDirection(mainRide(leg), network))
+  return rideLegs(plan.journeys[0]!).map((leg) => rideDirection(mainRide(leg), network))
 }
 
 describe('direction of a ride', () => {

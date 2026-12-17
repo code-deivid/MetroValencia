@@ -1,0 +1,151 @@
+{
+  "$comment": "Registro de conexiones a pie entre estaciones distintas. El GTFS no incluye transfers.txt: aquí solo entran conexiones que FGV o la Generalitat reconocen como transbordo y que constan en servicio. Nunca por proximidad. Las estaciones siguen siendo entidades independientes. Ver SOURCES.md («Conexiones a pie») y docs/data/conexiones-peatonales.md.",
+  "walkingSpeed": {
+    "metersPerSecond": 1.2,
+    "note": "Criterio del proyecto para estimar el tiempo cuando FGV no publica ninguno: distancia / 1,2 m/s, redondeado al minuto superior. La conexión con tiempo oficial (260 m en unos 3 min) equivale a 1,4 m/s, así que la estimación es prudente."
+  },
+  "transferMargin": {
+    "seconds": 120,
+    "note": "Criterio del proyecto: margen para salir de un andén y llegar al otro. Se suma al tiempo caminando para obtener el tiempo mínimo de transbordo. No es un dato oficial ni se muestra como tal."
+  },
+  "transfers": [
+    {
+      "id": "xativa-alacant",
+      "stations": ["71", "190"],
+      "names": ["Xàtiva", "Alacant"],
+      "status": "operational",
+      "setting": "underground",
+      "leavesNetwork": false,
+      "revalidateMinutes": null,
+      "distance": { "meters": 260, "basis": "official" },
+      "walk": { "seconds": 180, "basis": "official" },
+      "osmWays": [1433332278],
+      "openedOn": "2025-12-18",
+      "confirmedOn": "2026-12-04",
+      "verifiedOn": "2026-12-17",
+      "knownClosures": [
+        {
+          "from": "2026-03-14",
+          "to": "2026-03-19",
+          "hours": "12:20–14:30",
+          "reason": "Mascletaes de Fallas 2026"
+        },
+        {
+          "from": "2026-03-17",
+          "to": "2026-03-18",
+          "hours": "22:00–02:00",
+          "reason": "Fallas 2026: evitar aglomeraciones en el tranvía"
+        }
+      ],
+      "sources": [
+        {
+          "publisher": "Metrovalencia (FGV)",
+          "date": "2025-12-18",
+          "title": "Pérez Llorca destaca la unión de las estaciones de Xàtiva y Alacant de Metrovalencia",
+          "url": "https://www.metrovalencia.es/es/perez-llorca-destaca-la-union-de-las-estaciones-de-xativa-y-alacant-de-metrovalencia-como-ejemplo-del-compromiso-del-consell-con-los-espacios-urbanos-de-valencia/",
+          "finding": "Apertura del cañón peatonal. Une las dos estaciones «en un trayecto de aproximadamente tres minutos andando»."
+        },
+        {
+          "publisher": "Metrovalencia (FGV)",
+          "date": "2026-05-02",
+          "title": "Los usuarios de Metrovalencia realizan trasbordos entre distintas líneas de metro y tranvía en el 19,2% de sus desplazamientos",
+          "url": "https://www.metrovalencia.es/es/los-usuarios-de-metrovalencia-realizan-trasbordos-entre-distintas-lineas-de-metro-y-tranvia-en-el-192-de-sus-desplazamientos/",
+          "finding": "Conexión «en subterráneo» entre el metro en Xàtiva y la L10 en Alacant. Cita las líneas 3, 5, 7 y 9; en el GTFS la L7 no para en Xàtiva y prevalece el GTFS."
+        },
+        {
+          "publisher": "Metrovalencia (FGV)",
+          "date": "2025-11-12",
+          "title": "Martínez Mus anuncia que la conexión subterránea entre las estaciones de Xàtiva y Alacant de Metrovalencia se abrirá en Navidad",
+          "url": "https://www.metrovalencia.es/es/martinez-mus-anuncia-que-la-conexion-subterranea-entre-las-estaciones-de-xativa-y-alacant-de-metrovalencia-se-abrira-en-navidad/",
+          "finding": "Cerca de 260 m, «algo más de tres minutos a pie», sin salir al exterior. Ascensor y escalera mecánica en Xàtiva; rampa en Alacant, pasada la línea de validación."
+        },
+        {
+          "publisher": "Metrovalencia (FGV)",
+          "date": "2026-12-04",
+          "title": "Metrovalencia adelanta su horario de apertura y refuerza el servicio con motivo del Maratón Valencia",
+          "url": "https://www.metrovalencia.es/es/metrovalencia-adelanta-su-horario-de-apertura-y-refuerza-el-servicio-con-motivo-del-maraton-valencia-trinidad-alfonso-el-proximo-domingo-6-de-diciembre/",
+          "finding": "En servicio: «el acceso inferior desde la estación de Xàtiva a la de Alacant permanecerá abierto, desde el inicio del servicio»."
+        },
+        {
+          "publisher": "Metrovalencia (FGV)",
+          "date": "2026-03-13",
+          "title": "Las estaciones de Xàtiva y Colón y el paso peatonal de Alacant permanecerán cerradas durante las mascletaes del 14 al 19 de marzo",
+          "url": "https://www.metrovalencia.es/es/las-estaciones-de-xativa-y-colon-y-el-paso-peatonal-de-alacant-permaneceran-cerradas-durante-las-mascletaes-del-14-al-19-de-marzo-para-evitar-aglomeraciones/",
+          "finding": "El paso puede cerrarse temporalmente durante Fallas, con aviso previo."
+        }
+      ]
+    },
+    {
+      "id": "bailen-alacant",
+      "stations": ["108", "190"],
+      "names": ["Bailén", "Alacant"],
+      "status": "operational",
+      "setting": "underground",
+      "leavesNetwork": true,
+      "revalidateMinutes": 20,
+      "distance": { "meters": 150, "basis": "official" },
+      "walk": null,
+      "osmWays": [265054659],
+      "openedOn": "2022-05-17",
+      "confirmedOn": "2026-02-18",
+      "verifiedOn": "2026-12-17",
+      "knownClosures": [],
+      "sources": [
+        {
+          "publisher": "Generalitat Valenciana",
+          "date": "2026-02-18",
+          "title": "Metrovalencia facilita el desplazamiento al Roig Arena con la Línea 10 de tranvía",
+          "url": "https://comunica.gva.es/es/detalle?id=402216898&site=373428693",
+          "finding": "Transbordo reconocido y gratuito entre Bailén (L7) y Alacant (L10), en ambos sentidos: se sale de la estación y se camina «por la calle o por el pasaje peatonal de Bailén». Hay 20 minutos para volver a validar."
+        },
+        {
+          "publisher": "FGV",
+          "date": "2021-09-30",
+          "title": "FGV conecta la estación de Bailén con el cañón peatonal de la Línea 10 de Metrovalencia",
+          "url": "https://www.fgv.es/fgv-conecta-la-estacion-de-bailen-con-el-canon-peatonal-de-la-linea-10-de-metrovalencia/",
+          "finding": "25 m subterráneos nuevos enlazados con un acceso peatonal de 125 m en la Gran Vía de les Germanies. No publica un tiempo a pie."
+        }
+      ]
+    },
+    {
+      "id": "plespanya-alacant",
+      "stations": ["24", "190"],
+      "names": ["Pl. Espanya", "Alacant"],
+      "status": "operational",
+      "setting": "street",
+      "leavesNetwork": true,
+      "revalidateMinutes": 20,
+      "distance": { "meters": 580, "basis": "measured" },
+      "walk": null,
+      "osmWays": null,
+      "openedOn": "2022-05-17",
+      "confirmedOn": "2026-02-18",
+      "verifiedOn": "2026-12-17",
+      "knownClosures": [],
+      "sources": [
+        {
+          "publisher": "Generalitat Valenciana",
+          "date": "2026-02-18",
+          "title": "Metrovalencia facilita el desplazamiento al Roig Arena con la Línea 10 de tranvía",
+          "url": "https://comunica.gva.es/es/detalle?id=402216898&site=373428693",
+          "finding": "Transbordo reconocido y gratuito entre Plaça Espanya (L1 y L2) y Alacant (L10), en ambos sentidos, caminando por la calle. Hay 20 minutos para volver a validar. No publica distancia ni tiempo."
+        },
+        {
+          "publisher": "OpenStreetMap",
+          "date": "2026-12-15",
+          "title": "Red peatonal del entorno",
+          "url": "https://www.openstreetmap.org/#map=17/39.46480/-0.37980",
+          "finding": "Distancia medida sobre calles y pasos entre la boca de la plaza y el acceso «Alacant»: 582 m. Solo se usa para estimar el tiempo; el recorrido no se publica porque ninguna fuente oficial lo fija."
+        }
+      ]
+    }
+  ],
+  "excluded": [
+    {
+      "names": ["Pl. Espanya", "Bailén"],
+      "status": "planned",
+      "reason": "El Plan 2030–2050 (14/12/2026) plantea unir Plaza de España y Bailén. No existe hoy ni hay un transbordo reconocido entre las dos estaciones.",
+      "url": "https://www.metrovalencia.es/es/perez-llorca-anuncia-una-inversion-de-9-000-millones-de-euros-hasta-2050-en-metrovalencia-para-construir-una-red-con-mas-conexiones-frecuencia-y-fiabilidad/"
+    }
+  ]
+}
