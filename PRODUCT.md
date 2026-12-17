@@ -75,6 +75,12 @@ No es una copia de la web oficial ni un mapa esquemático estático. Su mecanism
 
 **Orientación en el andén (17/12/2026):** el itinerario tiene que responder sin dudas a qué línea tomar, si es metro o tranvía, en qué dirección, cuál es la siguiente parada, dónde bajar y dónde hacer transbordo. La dirección es el destino del servicio concreto que llega a la estación del usuario; si varios destinos sirven, se muestran por separado. No se indican andenes, vías, lados ni accesos mientras no haya una fuente verificada. El modo oscuro se retiró por decisión del autor.
 
+**Horarios (17/12/2026):** cada ficha muestra las próximas salidas programadas, el horario de cualquier fecha publicada y el primer y último servicio. Es horario oficial del GTFS, nunca información en directo, y la ficha lo dice siempre. Cada hora es la de un viaje concreto. Si no hay servicio o la fecha no está publicada, se dice. Detalle: [docs/data/horarios.md](docs/data/horarios.md).
+
+**Vías y andenes (futuro):** se mostrarán solo con una fuente verificada (señalización fotografiada o publicación de FGV). No se deducen del sentido ni de OpenStreetMap. Sin prueba, se omiten. Modelo: [docs/data/vias-y-andenes.md](docs/data/vias-y-andenes.md).
+
+**Plano esquemático (futuro):** la red se podrá ver como mapa geográfico o como plano interactivo, con la misma selección y el mismo itinerario en las dos vistas. Tendrá identidad propia y se construirá con los datos actuales: el plano oficial es solo una referencia de composición. Diseño: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) §8 quinquies.
+
 **Abierto:**
 
 - _[abierto]_ Dominio y nombre definitivo en Vercel.

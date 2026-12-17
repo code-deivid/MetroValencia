@@ -30,16 +30,53 @@ La velocidad y el margen son **criterios del proyecto**, no datos oficiales.
 
 ## 3. Archivos
 
-| Archivo                      | Contenido                                                                                 | Licencia        |
-| ---------------------------- | ----------------------------------------------------------------------------------------- | --------------- |
-| `data/manual/transfers.json` | Registro: estaciones, estado, distancia, tiempos, fuentes, cierres conocidos, exclusiones | Propio          |
-| `service/transfers.json`     | Lo que usa la aplicación: solo conexiones con estado `operational`                        | Registro propio |
-| `geometry/transfers.geojson` | Una línea por conexión, con `geometry: mapped` o `schematic`                              | ODbL            |
+| Archivo                      | Contenido                                                                                       | Licencia        |
+| ---------------------------- | ----------------------------------------------------------------------------------------------- | --------------- |
+| `data/manual/transfers.json` | Registro: estaciones, estado, distancia, tiempos, fuentes, disponibilidad, tarifas, exclusiones | Propio          |
+| `service/transfers.json`     | Lo que usa la aplicación: solo conexiones con estado `operational`                              | Registro propio |
+| `geometry/transfers.geojson` | Una línea por conexión, con `geometry: mapped` o `schematic`                                    | ODbL            |
 
 - **`mapped`** (Xàtiva y Bailén): el pasillo tal como está en OpenStreetMap (vías 1433332278 y 265054659). Los enlaces entre el pasillo y el símbolo de cada estación son esquemáticos.
 - **`schematic`** (Pl. Espanya): una recta entre las dos estaciones. La interfaz avisa de que no es el recorrido exacto.
 
 La construcción falla si cambia el nombre de una estación, si falta una fuente o si el pasillo desaparece del extracto OSM.
+
+## 3 bis. Disponibilidad, para el planificador con horarios
+
+Cada conexión lleva `availability`, ya publicada en `service/transfers.json`:
+
+| Campo         | Contenido                                                            | Hoy                                         |
+| ------------- | -------------------------------------------------------------------- | ------------------------------------------- |
+| `hours`       | Horario propio de apertura; `null` si FGV no publica ninguno         | `null` en las tres                          |
+| `closures`    | Cierres anunciados, con fechas y horas                               | Xàtiva – Alacant: los dos de Fallas de 2026 |
+| `unconfirmed` | Días en los que es probable un cierre que todavía no se ha anunciado | Xàtiva – Alacant: del 14 al 19/03/2027      |
+
+`walkStatus(conexión, instante)` (`src/domain/walks.ts`) devuelve `open`, `closed` o `unconfirmed`, también con cierres que cruzan la medianoche. **El planificador actual no lo usa**, porque no tiene fecha ni hora. En la Entrega F:
+
+- `closed`: la conexión no se propone.
+- `unconfirmed`: tampoco se da por abierta. O se busca otra ruta o se avisa, y hay que revisar los avisos de FGV antes de Fallas de 2027.
+- El tiempo entre trenes tendrá que cubrir `minTransferSeconds`.
+- Si se sale de la red, la segunda validación tiene que caer dentro de `revalidateMinutes`.
+
+## 3 ter. Condiciones tarifarias
+
+Comprobadas el 17/12/2026 en las páginas oficiales. Están en `fareConditions`, dentro del registro, con sus enlaces.
+
+| Condición                                                                                                  | Fuente                                       |
+| ---------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| Bailén o Pl. Espanya ↔ Alacant: se vuelve a validar sin gastar otro viaje, en 20 min y en los dos sentidos | Generalitat, 18/02/2026; FGV, Expo del Ninot |
+| Xàtiva ↔ Alacant: transbordo normal, sin salir de la red                                                   | FGV, 12/11/2025                              |
+| Con SUMA, pasar entre metro y tranvía no cuenta como transbordo                                            | FGV, preguntas frecuentes                    |
+| Tiempo máximo del viaje con títulos propios: 90 min en una zona (A, B, B+) y 150 min en AB o AB+           | FGV, normas de viaje                         |
+| Tiempo máximo con títulos integrados: 90, 110, 130 y 140 min para una, dos, tres y cuatro zonas            | FGV, normas de viaje                         |
+| TuiN se valida al entrar y al salir; en el tranvía, solo al entrar                                         | FGV, normas de viaje                         |
+
+**Sin confirmar:**
+
+- Si los 20 minutos valen igual para todos los títulos. Las notas hablan del «título de transporte» sin distinguir.
+- Qué pasa con el título si el pasillo de Xàtiva está cerrado y hay que ir por la calle.
+
+Mientras no se aclaren, la aplicación no debe prometer que un transbordo concreto sea gratuito para un título concreto.
 
 ## 4. Cómo las usa el planificador
 
@@ -50,7 +87,7 @@ La construcción falla si cambia el nombre de una estación, si falta una fuente
 
 ## 5. Límites
 
-- **Cierres temporales.** FGV cerró el pasillo de Xàtiva durante las mascletaes de Fallas de 2026 y en dos noches. El registro los guarda (`knownClosures`), pero el planificador aún no usa fechas: no los tendrá en cuenta hasta la Entrega F.
+- **Cierres temporales.** FGV cerró el pasillo de Xàtiva durante las mascletaes de Fallas de 2026 y en dos noches. El registro los guarda (§3 bis), pero el planificador aún no usa fechas: no los tendrá en cuenta hasta la Entrega F.
 - **Horario de los pasillos.** No hay uno publicado aparte del servicio.
 - **Accesibilidad.** FGV cita ascensor y escalera mecánica en Xàtiva y rampa en Alacant. Está en el registro, pero no se muestra: falta saberlo de las otras conexiones.
 - **L7 en Xàtiva.** Una nota de FGV la cita, pero en el GTFS no para allí. Prevalece el GTFS.

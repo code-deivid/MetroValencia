@@ -90,6 +90,15 @@ export interface WalkTransfer {
   /** The rider leaves the network and validates the ticket again, for free within this time. */
   leavesNetwork: boolean
   revalidateMinutes: number | null
+  /**
+   * When the connection can be used, Europe/Madrid. `hours` is null when the operator publishes
+   * none; `unconfirmed` are days when a closure is likely but not announced yet.
+   */
+  availability: {
+    hours: [string, string] | null
+    closures: { from: string; to: string; start: string; end: string; reason: string }[]
+    unconfirmed: { from: string; to: string; reason: string }[]
+  }
   meters: number
   /** Walking time only. `estimated` when the operator publishes none. */
   walkSeconds: number

@@ -1,0 +1,4 @@
+{
+  "$comment": "Vías y andenes comprobados. Vacío a propósito: ninguna asignación tiene aún una fuente suficiente. No se deduce nada del sentido de circulación ni de OpenStreetMap. Modelo y criterios: docs/data/vias-y-andenes.md.",
+  "assignments": []
+}

@@ -5,6 +5,7 @@
 import { createHash } from 'node:crypto'
 import { PARALLEL_METERS, pointAt, type RenderPath, type RenderStation } from './render.ts'
 import { licenseOf } from './licenses.ts'
+import { rowMinutes, type StationTimetable, type TimetableIndex } from './timetable.ts'
 import type { TransferGeometry, TransferRecord } from './transfers.ts'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -40,7 +41,15 @@ export interface NetworkOutput {
     direction: number
     legSeconds: number[]
     trips: number
+    tripsByService: Record<string, number>
   }[]
+  calendar: {
+    validFrom: string
+    validTo: string
+    services: { id: string; dates: string[]; trips: number }[]
+  }
+  timetableIndex: TimetableIndex
+  timetables: StationTimetable[]
   segments: {
     type: string
     features: {
@@ -88,11 +97,15 @@ export const LINK_MAX = 200
 
 export function loadOutput(dir: string): NetworkOutput {
   const read = (name: string) => JSON.parse(readFileSync(join(dir, name), 'utf8'))
+  const timetableIndex = read('timetable/index.json') as TimetableIndex
   return {
     manifest: read('manifest.json'),
     lines: read('service/lines.json'),
     stations: read('service/stations.json'),
     variants: read('service/variants.json'),
+    calendar: read('service/calendar.json'),
+    timetableIndex,
+    timetables: Object.keys(timetableIndex.files).map((name) => read(name) as StationTimetable),
     segments: read('geometry/segments.geojson'),
     paths: read('geometry/variant-paths.json'),
     positions: read('geometry/station-positions.json'),
@@ -347,6 +360,8 @@ export function checkOutput(out: NetworkOutput): CheckResult {
   if (out.transferLines.features.length !== out.transfers.length)
     errors.push('Conexiones a pie y representaciones no coinciden')
 
+  errors.push(...checkTimetables(out))
+
   // Licencias: los archivos de servicio no llevan geometría derivada de OSM
   for (const [name, info] of Object.entries(out.manifest.files)) {
     const expected = licenseOf(name)
@@ -354,6 +369,58 @@ export function checkOutput(out: NetworkOutput): CheckResult {
       errors.push(`${name}: licencia ${info.license}, se esperaba ${expected}`)
   }
   return { errors, warnings }
+}
+
+/**
+ * Horarios: cada viaje del GTFS sale exactamente una vez de cada una de sus paradas menos la última,
+ * en orden y con un destino real. El recuento se contrasta con `tripsByService`, que se calcula aparte.
+ */
+export function checkTimetables(
+  out: Pick<NetworkOutput, 'stations' | 'variants' | 'calendar' | 'timetables'>,
+): string[] {
+  const errors: string[] = []
+  const variants = new Map(out.variants.map((v) => [v.id, v]))
+  const services = new Set(out.calendar.services.map((s) => s.id))
+  const published = new Set(out.timetables.map((t) => t.station))
+  for (const s of out.stations) if (!published.has(s.id)) errors.push(`${s.id}: sin horario`)
+  const dates = out.calendar.services.flatMap((s) => s.dates)
+  if (new Set(dates).size !== dates.length)
+    errors.push('Calendario: hay fechas con más de un servicio; revisa el tipo de día de la ficha')
+
+  const counted = new Map<string, number>()
+  for (const t of out.timetables) {
+    for (const [id, index] of t.calls) {
+      const v = variants.get(id)
+      if (!v) errors.push(`${t.station}: variante inexistente ${id}`)
+      else if (v.stops[index] !== t.station || index >= v.stops.length - 1)
+        errors.push(`${t.station}: ${id} no sale de aquí en la posición ${index}`)
+    }
+    for (const [service, rows] of Object.entries(t.services)) {
+      if (!services.has(service)) errors.push(`${t.station}: servicio inexistente ${service}`)
+      for (const row of rows) {
+        const call = t.calls[row[0]!]
+        const minutes = rowMinutes(row)
+        if (!call || !minutes.length) {
+          errors.push(`${t.station}: fila de horario vacía en el servicio ${service}`)
+          continue
+        }
+        if (minutes.some((m, i) => m < 0 || m >= 48 * 60 || (i > 0 && m < minutes[i - 1]!)))
+          errors.push(`${t.station}: horas desordenadas o fuera de rango en ${call[0]}`)
+        const key = `${call[0]}|${call[1]}|${service}`
+        counted.set(key, (counted.get(key) ?? 0) + minutes.length)
+      }
+    }
+  }
+  for (const v of out.variants)
+    for (const [service, trips] of Object.entries(v.tripsByService))
+      for (let i = 0; i < v.stops.length - 1; i++) {
+        const n = counted.get(`${v.id}|${i}|${service}`) ?? 0
+        if (n !== trips)
+          errors.push(
+            `${v.id}: ${n} salidas en ${v.stops[i]} (servicio ${service}), hay ${trips} viajes`,
+          )
+      }
+  return errors
 }
 
 // ── Línea base para detectar regresiones ────────────────────────────────────────────────────

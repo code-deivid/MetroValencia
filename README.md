@@ -6,15 +6,16 @@ Mapa interactivo de la red de metro y tranvía de Valencia y su área metropolit
 
 ## Estado (17/12/2026)
 
-| Parte                                                                                                | Situación                          |
-| ---------------------------------------------------------------------------------------------------- | ---------------------------------- |
-| Mapa 2D/3D, red completa (10 líneas, 143 estaciones), buscador, selección de líneas y estaciones     | Implementado                       |
-| Planificador de itinerarios teóricos: directos, transbordos, alternativas, instrucciones y animación | Implementado                       |
-| Conexiones a pie oficiales con la L10 ([Entrega D](docs/data/conexiones-peatonales.md))              | Implementado, pendiente de aprobar |
-| Horarios y próximas salidas programadas (Entrega E) · planificador por horarios (Entrega F)          | Futuro                             |
-| Fotografías de estaciones · Valencia del futuro                                                      | Futuro                             |
+| Parte                                                                                                   | Situación    |
+| ------------------------------------------------------------------------------------------------------- | ------------ |
+| Mapa 2D/3D, red completa (10 líneas, 143 estaciones), buscador, selección de líneas y estaciones        | Implementado |
+| Planificador de itinerarios teóricos: directos, transbordos, alternativas, instrucciones y animación    | Implementado |
+| Conexiones a pie oficiales con la L10 ([Entrega D](docs/data/conexiones-peatonales.md))                 | Implementado |
+| Horarios oficiales y próximas salidas programadas en cada estación ([Entrega E](docs/data/horarios.md)) | Implementado |
+| Planificador por horarios (Entrega F) · plano esquemático · vías y andenes                              | Futuro       |
+| Fotografías de estaciones · Valencia del futuro                                                         | Futuro       |
 
-El planificador todavía no usa horarios ni calendarios: lo dice la propia interfaz. No hay información en tiempo real. Detalle en [ROADMAP.md](ROADMAP.md).
+Las fichas de estación usan el horario oficial; el planificador todavía no, y lo dice la propia interfaz. No hay información en tiempo real. Detalle en [ROADMAP.md](ROADMAP.md).
 
 ## Requisitos
 
@@ -63,6 +64,8 @@ La aplicación lee la red ya publicada en `public/data/`; no necesita ejecutar e
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): arquitectura, dependencias y modelos de datos.
 - [docs/decisions/](docs/decisions/): decisiones técnicas.
 - [docs/data/conexiones-peatonales.md](docs/data/conexiones-peatonales.md): conexiones a pie, fuentes y límites.
+- [docs/data/horarios.md](docs/data/horarios.md): horarios por estación, calendario y comprobaciones.
+- [docs/data/vias-y-andenes.md](docs/data/vias-y-andenes.md): modelo y criterio para las vías.
 - [docs/revision-navegacion/](docs/revision-navegacion/README.md): revisión visual y de navegación, con capturas antes/después.
 - [docs/performance.md](docs/performance.md): mediciones reales.
 - [SOURCES.md](SOURCES.md): fuentes de datos, licencias y atribuciones.

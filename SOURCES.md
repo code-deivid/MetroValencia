@@ -161,6 +161,15 @@ Registro en `data/manual/transfers.json`; criterio y límites en [docs/data/cone
 | Bailén – Alacant      | [Generalitat Valenciana, 18/02/2026](https://comunica.gva.es/es/detalle?id=402216898&site=373428693) y [FGV, 30/09/2021](https://www.fgv.es/fgv-conecta-la-estacion-de-bailen-con-el-canon-peatonal-de-la-linea-10-de-metrovalencia/)                                                                                                                                                                                                                                          | Transbordo reconocido, 20 min para revalidar; 150 m. Sin tiempo a pie oficial      |
 | Pl. Espanya – Alacant | [Generalitat Valenciana, 18/02/2026](https://comunica.gva.es/es/detalle?id=402216898&site=373428693)                                                                                                                                                                                                                                                                                                                                                                           | Transbordo reconocido por la calle, 20 min para revalidar. Sin distancia ni tiempo |
 
+**Condiciones tarifarias y tiempos máximos** (consultados el 17/12/2026): Metrovalencia (FGV), [Normas de viaje](https://www.metrovalencia.es/es/normas-de-viaje/) y [Preguntas frecuentes](https://www.metrovalencia.es/es/preguntas-frecuentes/); [Exposición del Ninot](https://www.metrovalencia.es/es/metrovalencia-facilita-el-desplazamiento-a-la-exposicion-del-ninot-con-la-linea-10-de-tranvia-2/). **Cierres de Fallas de 2026:** [FGV, 13/03/2026](https://www.metrovalencia.es/es/las-estaciones-de-xativa-y-colon-y-el-paso-peatonal-de-alacant-permaneceran-cerradas-durante-las-mascletaes-del-14-al-19-de-marzo-para-evitar-aglomeraciones/). Los de 2027 no están publicados.
+
+## 7 quater. Horarios y festivos
+
+Los horarios salen solo del GTFS (§1); proceso en [docs/data/horarios.md](docs/data/horarios.md). Los festivos no se usan como dato. Se consultaron para comprobar que el calendario del GTFS cambia en esas fechas:
+
+- Autonómicos de 2027: Decreto 42/2026, de 20 de marzo, del Consell (DOGV núm. 10329), leído en un resumen de terceros, no en el DOGV.
+- Locales de 2027: [Ajuntament de València](https://www.valencia.es/es/-/fiestas-locales-val%C3%A8ncia-2027), 22 de enero y 5 de abril.
+
 ## 8. Cartografía base — OpenFreeMap
 
 | Campo                  | Valor                                                                                                                                                                             |

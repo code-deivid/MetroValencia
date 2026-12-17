@@ -1,6 +1,6 @@
 {
-  "version": "gb72fdd7b-o20261215-r3",
-  "generatedAt": "2026-12-17T16:34:51.178Z",
+  "version": "gb72fdd7b-o20261215-r4",
+  "generatedAt": "2026-12-17T17:30:02.991Z",
   "sources": {
     "gtfs": {
       "file": "metrovalencia.zip",
@@ -25,12 +25,14 @@
       "data/manual/lines.json",
       "data/manual/stations.json",
       "data/manual/transfers.json",
+      "data/manual/platforms.json",
       "data/manual/sources.json"
     ]
   },
   "licenses": {
     "service/*": "Derivado del GTFS de Metrovalencia publicado en el NAP (MITRAMS), con colores del registro manual. Sin datos de OSM.",
     "service/transfers.json": "Registro propio de conexiones a pie a partir de información pública de FGV y la Generalitat; cada registro cita sus fuentes. Sin datos del GTFS salvo identificadores.",
+    "timetable/*": "Derivado del GTFS de Metrovalencia publicado en el NAP (MITRAMS): salidas programadas por estación. timetable/index.json enumera los archivos. Sin datos de OSM.",
     "geometry/*": "Base de datos derivada de OpenStreetMap, ODbL 1.0. Contiene identificadores de estaciones y variantes del GTFS solo como claves de unión."
   },
   "files": {
@@ -55,9 +57,14 @@
       "license": "MITRAMS-NAP"
     },
     "service/transfers.json": {
-      "bytes": 3741,
-      "sha256": "3aaa7fb6eafde8a77557e3552b11ec2df28cb3135d921aa523e5cba73fabc843",
+      "bytes": 4341,
+      "sha256": "cb50ad40ef1607a928ad4a4ca1366b03bcd645a3889fd5724970681ff2bb6f72",
       "license": "registro-propio"
+    },
+    "timetable/index.json": {
+      "bytes": 16077,
+      "sha256": "813ac64dbe8af199d352e672600010febbe05be41e9bdeaba13995e97c56d31d",
+      "license": "MITRAMS-NAP"
     },
     "geometry/segments.geojson": {
       "bytes": 267600,

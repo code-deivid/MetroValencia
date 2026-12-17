@@ -204,3 +204,18 @@ Planificador en Node sobre las mismas 273 parejas de estaciones:
 | Antes, sin conexiones a pie               | 2,9 ms | 8 ms |  89 ms |
 | Con conexiones a pie, sin poda            | 7,7 ms | 19 ms | 259 ms |
 | Con conexiones a pie y poda (la actual)   | 2,2 ms | 5 ms |  26 ms |
+
+## Entrega E · 17/12/2026 — horarios por estación
+
+Mismo equipo, con el servidor de desarrollo y el navegador de Playwright. Son tiempos de CPU.
+
+| Prueba                                                            | Resultado                          |
+| ----------------------------------------------------------------- | ---------------------------------- |
+| Peticiones de horarios al abrir la aplicación                     | **0**                              |
+| Peticiones al abrir la primera ficha                              | 2: calendario y esa estación       |
+| Descarga por estación (gzip): mediana y máximo                    | 0,5 y 2,0 KiB; calendario, 0,7 KiB |
+| Descodificar Àngel Guimerà, la más grande (mediana y máximo)      | 0,3 y 0,6 ms                       |
+| Calcular sus próximas salidas (mediana y máximo)                  | 0,15 y 0,25 ms                     |
+| Trabajo con la ficha abierta                                      | Un cálculo por minuto              |
+
+Sin medir: móvil real y CPU ralentizada.

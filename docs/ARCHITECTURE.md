@@ -278,39 +278,23 @@ interface ServiceCalendar {
   services: Record<string, string[]> // serviceId → fechas activas (tras calendar_dates)
 }
 
-interface StationTimetable {
-  // timetables/<stationId>.json — se carga al abrir la ficha
-  stationId: string
-  departures: {
-    lineId: string
-    patternId: string
-    directionId: 0 | 1
-    headsign: string // destino del viaje (incluye destinos intermedios)
-    serviceId: string
-    times: number[] // segundos desde el inicio del día de servicio; admite > 86400
-  }[]
+// Horarios por estación (implementado): timetable/<stationId>.json, ver docs/data/horarios.md
+interface RawTimetable {
+  station: string
+  calls: [variant: string, index: number][] // línea, sentido y destino salen de la variante
+  services: Record<string, number[][]> // serviceId → [índice en calls, minuto, incrementos…]
 }
 
-// Próximas salidas (dominio) -----------------------------------------------------------
-type DepartureKind = 'scheduled' | 'estimated' | 'realtime'
-
+// Próximas salidas (src/domain/timetable.ts) --------------------------------------------
 interface Departure {
-  lineId: string
-  headsign: string
-  directionId: 0 | 1
-  departureTime: Date // instante absoluto
-  minutesAway: number
-  kind: DepartureKind // hoy siempre 'scheduled'
-  source: string // "GTFS FGV 14/12/2026"
-}
-
-interface DepartureProvider {
-  readonly kind: DepartureKind
-  next(
-    stationId: string,
-    at: Date,
-    opts?: { lineId?: string; directionId?: 0 | 1; limit?: number },
-  ): Promise<Departure[]>
+  key: string
+  at: number // instante absoluto de la salida programada de un viaje
+  serviceDate: string // día de servicio: el anterior si sale de madrugada
+  line: string
+  direction: 0 | 1
+  destination: string // última parada de ese viaje
+  variant: string
+  last: boolean
 }
 
 // Expansión futura -------------------------------------------------------------------
@@ -342,8 +326,8 @@ interface ExpansionProject {
 | `manifest.json`                                                        | Al arrancar                           |
 | `network.json` (líneas, patrones, estaciones sin horarios)             | Al arrancar                           |
 | `network-lines.geojson`, `stations.geojson`                            | Con el mapa                           |
-| `calendar.json`                                                        | Al abrir la primera ficha de estación |
-| `timetables/<stationId>.json`                                          | Al abrir esa estación                 |
+| `service/calendar.json`                                                | Al abrir la primera ficha de estación |
+| `timetable/<stationId>.json` (mediana de 0,5 KiB con gzip)             | Al abrir esa estación                 |
 | `trips/<lineId>.json` (tiempos por viaje, codificados por diferencias) | Solo simulación o planificador        |
 | `expansion/*.json`                                                     | Solo en «Valencia del futuro»         |
 
@@ -356,6 +340,14 @@ Los tamaños reales se medirán tras la primera importación.
 - Servicio activo en fecha D = (`calendar.txt` lo incluye por día de la semana y rango) **más** adiciones de `calendar_dates.txt` (tipo 1) **menos** supresiones (tipo 2). Si solo existe `calendar_dates.txt`, se usa solo ese.
 - Festivos: no se infieren; los marca el propio GTFS mediante `calendar_dates.txt`. Se verificará con fechas festivas conocidas del periodo de vigencia.
 - Fuera de la vigencia del GTFS: la aplicación lo indica y no muestra salidas.
+
+**Implementado en la Entrega E** ([data/horarios.md](data/horarios.md)):
+
+- `serviceTime.ts` (día de servicio, zona, cambio de hora) y `timetable.ts` (salidas, direcciones, tipo de día) son dominio puro.
+- `data/timetable.ts` descarga el calendario y el archivo de una estación, una vez por visita. Si falla, se puede reintentar.
+- `composables/useNow.ts` avanza con cada minuto mientras la ficha está en pantalla. Se para al cerrarla o al ocultar la pestaña, y se pone al día al volver.
+- La interfaz son `StationDepartures.vue` (filtros y estados), `DepartureBoard.vue` (próximas) y `DayTimetable.vue` (un día completo).
+- Si algún día hay tiempo real autorizado, será otra fuente con su propia etiqueta. Estos tipos solo describen horario programado.
 
 ## 8. Algoritmos
 
@@ -448,6 +440,39 @@ La geometría del grafo (`segments.geojson`, `variant-paths.json`) no cambia. La
 | `nextStop`, `alight`               | Siguiente parada en el sentido de la marcha y estación donde bajar                              |
 
 El texto anterior («hacia Marítim, Tarongers - Ernest Lluch») salía de unir los dos destinos más frecuentes de la variante. Los trenes a Tarongers son un servicio parcial de L6.
+
+## 8 quater. Vías y andenes (modelo preparado, sin datos)
+
+Registro independiente `data/manual/platforms.json`, validado al construir. Está vacío y no se publica. Modelo, criterio de prueba y uso previsto: [data/vias-y-andenes.md](data/vias-y-andenes.md). Es un dato del **servicio en la estación**, no de la geometría: no se enlaza con las vías de OSM ni se deduce de `direction`.
+
+## 8 quinquies. Plano esquemático interactivo (etapa 1: composición estática)
+
+Requisito del autor (17/12/2026): dos vistas de la misma red, **mapa geográfico** y **plano esquemático**.
+
+**Tecnología:** SVG con Vue 3, sin dependencias nuevas. Son 10 líneas y 143 estaciones, pocos cientos de elementos. SVG da texto nítido a cualquier zoom, foco de teclado y nombres accesibles por estación, y los estilos salen de los mismos tokens. MapLibre no aporta nada sin cartografía, y Canvas obligaría a rehacer la accesibilidad.
+
+**Datos.** Un archivo propio, `data/manual/schematic.json`, solo con la **disposición**: posición de cada estación en una rejilla, quiebros de cada tramo a 45°/90° y lado de la etiqueta. Todo lo demás (líneas, colores, nombres, orden de paradas, ramales, conexiones a pie) se lee de `service/*`. La validación comprobará que:
+
+- están las 143 estaciones, sin repetidas;
+- cada par de paradas consecutivas de las variantes completas tiene su tramo;
+- no hay nombres, estaciones ni líneas que no estén en los datos actuales.
+
+Estado: lo comprueba `tests/unit/domain/schematic.spec.ts`. `src/domain/schematic.ts` convierte la disposición en trazos (carriles paralelos, esquinas redondeadas) y símbolos; `SchematicPlan.vue` los dibuja. `plano.html` y `src/plano.ts` son la página de revisión: no entran en el build y se borrarán al integrar la vista. Pendiente para el itinerario: los pocos viajes `cross-track`, que circulan por la vía de otra línea.
+
+Así el plano no puede heredar información antigua de la imagen de referencia. La foto del plano solo orienta la composición: no es fondo, ni se calca, ni se copia su identidad gráfica.
+
+**Estado compartido.** Las dos vistas leen y escriben los mismos stores (`network`, `explore`): línea, estación, origen, destino, resultado, alternativa elegida y, desde la Entrega F, fecha y hora. La vista activa es una preferencia más.
+
+- Cambiar de vista no toca `explore`: ni borra ni recalcula el itinerario.
+- La cámara es de cada vista. Al cambiar, se encuadra la selección actual.
+- `useMapSync` traduce el estado al motor del mapa. El plano tendrá su equivalente declarativo, sin lógica de negocio.
+- El mapa no se destruye al pasar al plano: se oculta y se detiene su bucle de animación.
+
+**Dibujo:** trazos continuos paralelos con el color aprobado; nodos circulares y cápsulas con un punto por línea; conexiones a pie con guiones neutros; metro y tranvía con dos grosores, como en el mapa. El itinerario atenúa el resto y lleva flechas animadas con `stroke-dashoffset` o `offset-path`, quietas con movimiento reducido.
+
+**Interacción:** desplazamiento y zoom con `viewBox` o `transform` (rueda, pellizco, teclado, botones); selección por símbolo y por nombre, con la misma prioridad que en el mapa; etiquetas por nivel de zoom.
+
+**Orden de trabajo propuesto:** disposición y validación → dibujo estático → selección y estado compartido → itinerario y animación → móvil y accesibilidad.
 
 ## 9. Riesgos y limitaciones
 

@@ -20,6 +20,7 @@ const entry: ManualTransfer = {
   distance: { meters: 260, basis: 'official' },
   walk: { seconds: 180, basis: 'official' },
   osmWays: [7],
+  availability: { hours: null, closures: [], unconfirmed: [] },
   openedOn: '2025-12-18',
   confirmedOn: '2026-12-04',
   verifiedOn: '2026-12-17',

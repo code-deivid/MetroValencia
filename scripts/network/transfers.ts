@@ -11,6 +11,22 @@
  */
 import { meters, type LonLat } from '../lib/geo.ts'
 
+/**
+ * Cuándo se puede usar la conexión, según avisos oficiales. Es lo que necesita el planificador con
+ * horarios para no recomendar un paso cerrado. Las fechas y horas son de Europe/Madrid.
+ */
+export interface TransferAvailability {
+  /** Horario propio publicado, [apertura, cierre] en HH:MM; null: FGV no publica ninguno. */
+  hours: [string, string] | null
+  /** Cierres anunciados: cada día de `from` a `to`, entre `start` y `end` (si end < start, cruza la medianoche). */
+  closures: { from: string; to: string; start: string; end: string; reason: string }[]
+  /**
+   * Días en los que es probable un cierre todavía sin anunciar: la conexión no se puede dar por
+   * abierta hasta consultar el aviso oficial de ese año.
+   */
+  unconfirmed: { from: string; to: string; reason: string }[]
+}
+
 export interface ManualTransfer {
   id: string
   stations: [string, string]
@@ -24,6 +40,8 @@ export interface ManualTransfer {
   walk: { seconds: number; basis: 'official' } | null
   osmWays: number[] | null
   openedOn: string
+  /** Disponibilidad conocida. Ver `TransferAvailability`. */
+  availability: TransferAvailability
   /** Última fuente oficial que la da por abierta. */
   confirmedOn: string
   /** Última vez que el proyecto revisó las fuentes. */
@@ -51,6 +69,7 @@ export interface TransferRecord {
   setting: 'underground' | 'street'
   leavesNetwork: boolean
   revalidateMinutes: number | null
+  availability: TransferAvailability
   meters: number
   metersBasis: 'official' | 'measured'
   walkSeconds: number
@@ -119,6 +138,7 @@ export function buildTransfers(
       setting: t.setting,
       leavesNetwork: t.leavesNetwork,
       revalidateMinutes: t.revalidateMinutes,
+      availability: t.availability,
       meters: t.distance.meters,
       metersBasis: t.distance.basis,
       walkSeconds,

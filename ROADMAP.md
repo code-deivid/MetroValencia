@@ -53,7 +53,7 @@ Detalle y resultados: [docs/data/red-ferroviaria.md](docs/data/red-ferroviaria.m
 - [x] Estaciones compartidas, intercambiadores y bifurcaciones según el GTFS
 - [x] Archivos versionados en `data/build/web/<versión>/` con licencias separadas por origen del dato (MITRAMS / ODbL)
 - [x] Validación con línea base para detectar regresiones (`npm run data:validate`) y pruebas automatizadas
-- [ ] Horarios por estación (se traslada a la Fase 3, que los muestra)
+- [x] Horarios por estación → Entrega E
 
 ### Fase 2.2 — Representación cartográfica de líneas y estaciones ✅ (entregada; revisada en 2.2-R)
 
@@ -115,7 +115,7 @@ Capturas antes/después, soluciones y resultados: [docs/revision-navegacion/](do
 - [ ] Confirmar en el andén qué carteles conservan nombres antiguos (SOURCES.md §7 bis)
 - [ ] Medir el coste de las capas nuevas en un móvil real
 
-### Entrega D — Conexiones a pie (17/12/2026) 🟡 (entregada, pendiente de aprobación)
+### Entrega D — Conexiones a pie ✅ (aprobada el 17/12/2026)
 
 Datos, fuentes y criterio: [docs/data/conexiones-peatonales.md](docs/data/conexiones-peatonales.md). Capturas y resultados en `docs/entrega-d/` (carpeta local, no versionada).
 
@@ -123,28 +123,41 @@ Datos, fuentes y criterio: [docs/data/conexiones-peatonales.md](docs/data/conexi
 - [x] Xàtiva – Alacant (tiempo oficial), Bailén – Alacant y Pl. Espanya – Alacant (tiempo estimado)
 - [x] Planificador con tramos a pie: la L10 deja de estar aislada
 - [x] Mapa, diagrama, ficha de estación, vista de línea y leyenda; animación distinta de la del tren
-- [ ] **Aprobación del autor**
-- [ ] Cierres temporales (Fallas): necesitan el calendario de la Entrega F
+- [x] **Aprobación del autor**
+- [x] Cierres, horario y condiciones tarifarias preparados como datos (Entrega E); se aplican en la Entrega F
 
 ### Fase 2.4 — Diagramas ferroviarios
 
 - [x] Primera versión del diagrama vertical por línea (carril, nodos, ramales como grupos, correspondencias); pulsar una estación la encuadra
 - [ ] Ramificaciones dibujadas como bifurcaciones del carril
-- [ ] _Futuro:_ vista esquemática alternativa al mapa geográfico (plano tipo Mini Metro generado desde los mismos datos)
+- [ ] _Futuro:_ plano esquemático interactivo (ver más abajo)
 
 ### Fase 2.5 — Auditoría de la red
 
 - [ ] Validación de datos, rendimiento (incluido el coste de la red a zoom amplio, ver performance.md), accesibilidad, diseño y pruebas
 
-## Fase 3 — Información operativa (Entrega E, no empezada)
+## Fase 3 — Información operativa
 
-1. Calendario (calendar + calendar_dates), día de servicio, horas > 24:00, Europe/Madrid, cambios de hora — con pruebas unitarias exhaustivas.
-2. Horarios oficiales por estación; primer y último servicio.
-3. `ScheduledDepartureProvider`; próximas salidas programadas por línea y sentido, siempre con la etiqueta «Programado».
-4. Ficha de estación en el panel derecho: nombre, líneas, correspondencias, información, destinos, horarios, próximas salidas y acciones de origen/destino.
-5. Fotografías reales de Wikimedia Commons con licencia compatible y registro de autoría; estado sin foto.
-6. Resolución sobre el servicio «salidas-metro» según la investigación pendiente.
-7. Validación de destinos intermedios y variantes contra los horarios oficiales.
+### Entrega E — Horarios y próximas salidas (17/12/2026) ✅ (aprobada)
+
+Datos, reglas y comprobaciones: [docs/data/horarios.md](docs/data/horarios.md). Capturas y resultados en `docs/entrega-e/` (carpeta local, no versionada).
+
+- [x] Importación de `trips`, `stop_times` y `calendar_dates`: un archivo por estación (datos `r4`), descargado al abrir su ficha
+- [x] Día de servicio, horas > 24:00, Europe/Madrid y cambio de hora
+- [x] Próximas salidas en las 143 estaciones: línea, modo, destino real del viaje, hora y minutos restantes, que se actualizan con la ficha abierta
+- [x] Filtros por línea y dirección; horario de otra fecha; primer y último servicio
+- [x] Estados: sin más salidas, sin servicio, fuera de vigencia, carga y error con reintento
+- [x] Contraste con el GTFS original, salida a salida, en 10 estaciones y 13 fechas
+- [x] Disponibilidad y condiciones tarifarias de las conexiones a pie, listas para la Entrega F
+- [x] Modelo de vías y andenes, sin datos ([docs/data/vias-y-andenes.md](docs/data/vias-y-andenes.md))
+- [ ] **Aprobación del autor**
+
+### Resto de la fase
+
+- [ ] Fotografías reales de Wikimedia Commons con licencia compatible y registro de autoría
+- [ ] Resolución sobre el servicio «salidas-metro» según la investigación pendiente
+- [ ] Avisos de estación cerrada (Fallas: Xàtiva y Colón), que el GTFS no recoge
+- [ ] **Vías y andenes.** Empezar por Alboraia Palmaret con las fotos del autor. Solo asignaciones verificadas
 
 ## Fase 3.5 — Planificador y navegación animada (Entrega F, no empezada; el dibujo del trayecto ya existe)
 
@@ -154,12 +167,23 @@ Diseño técnico: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) («Planificador y
 2. Origen y destino entre las 143 estaciones desde el mapa, el buscador, el diagrama de línea, la ficha de estación y el panel del planificador; intercambio.
 3. Itinerarios dependientes de fecha y hora; alternativas (más rápido, menos transbordos, otras razonables); casos sin servicio, misma estación, servicios nocturnos y destinos parciales.
 4. Mapa del trayecto: solo el tramo recorrido, con el color de cada línea, contorno, chevrones animados que avanzan sobre la geometría real en el sentido del viaje (se invierten al intercambiar), nodos de las estaciones recorridas, origen y destino diferenciados, resto atenuado.
-5. Transbordos: estación destacada, número de la siguiente línea y su destino; diferencia entre ir a bordo y cambiar de servicio. Transbordos a pie: hechos en la Entrega D; falta aplicar el mínimo de transbordo y los cierres a los horarios.
+5. Transbordos: estación destacada, número de la siguiente línea y su destino; diferencia entre ir a bordo y cambiar de servicio. Transbordos a pie: hechos en la Entrega D; falta aplicar el mínimo de transbordo, los 20 min de revalidación y los cierres (`walkStatus`) a los horarios.
 6. Panel de resultados: resumen (salida, llegada, duración, transbordos, paradas, líneas, esperas, destino de cada tren) y diagrama vertical del itinerario; estaciones intermedias plegables; pulsar una estación la encuadra. Horarios siempre «programados».
 7. Cámara: encuadre suave del itinerario, sin mover la cámara después; vista previa voluntaria que recorre el trayecto (no es seguimiento de un tren).
 8. Rendimiento de la animación medido antes de elegir implementación; reposo sin animación; parada al cerrar, al ocultar la página, sin capa visible o en modo ligero; flechas estáticas con `prefers-reduced-motion`.
 9. Móvil: buscador accesible, selección sencilla de origen y destino, hoja inferior con resultados y diagrama.
 10. Pruebas con rutas reales.
+
+## Plano esquemático interactivo (en curso)
+
+Segunda vista de la red junto al mapa geográfico. Diseño técnico: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) §8 quinquies. **Prioridad del autor (17/12/2026):** va antes que la Entrega F. Entrega E aprobada el 17/12/2026. **Etapa 1 hecha, pendiente de su aprobación:** la composición estática (puntos 1 y 2), en `plano.html`, una página que solo existe en desarrollo. Los puntos 3 a 6 no han empezado.
+
+1. Disposición propia de las 143 estaciones (`data/manual/schematic.json`), validada contra los datos actuales.
+2. Plano vectorial en SVG + Vue 3: 10 líneas, ramales, correspondencias y conexiones a pie.
+3. Zoom, desplazamiento, selección por símbolo y por nombre.
+4. Estado compartido con el mapa: cambiar de vista no borra ni recalcula el itinerario.
+5. Itinerario destacado con flechas de dirección animadas.
+6. Móvil, teclado y lector de pantalla.
 
 ## Fase 4 — Valencia del futuro
 
@@ -185,4 +209,4 @@ Diseño técnico: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) («Planificador y
 
 ## Después (arquitectura preparada, no comprometido)
 
-Plano esquemático independiente · histórico de ampliaciones · incidencias oficiales (si hay fuente) · proveedor de tiempo real (si hay acceso autorizado).
+Histórico de ampliaciones · incidencias oficiales (si hay fuente) · proveedor de tiempo real (si hay acceso autorizado).

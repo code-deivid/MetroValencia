@@ -37,6 +37,8 @@ import {
   type OsmStopNode,
   type RouteRelation,
 } from './stations.ts'
+import { checkPlatforms, type PlatformRegister } from './platforms.ts'
+import { buildTimetables, type TimetableIndex } from './timetable.ts'
 import { buildTransfers, type FootWay, type ManualTransfers } from './transfers.ts'
 
 const started = performance.now()
@@ -110,6 +112,12 @@ const { variants, ownStations } = buildVariants(gtfs, lines, gtfsPositions)
 const stationIds = [...gtfs.stops.keys()].sort((a, b) => Number(a) - Number(b))
 const stationClass = classifyStations(variants, stationIds)
 const calendar = buildCalendar(gtfs)
+const platformErrors = checkPlatforms(readJson<PlatformRegister>('data/manual/platforms.json'), {
+  stations: new Set(stationIds.map((id) => `S${id}`)),
+  variants: variants.map((v) => ({ ...v, stops: v.stops.map((s) => `S${s}`) })),
+})
+if (platformErrors.length)
+  throw new Error(`Registro de vías no válido:\n${platformErrors.join('\n')}`)
 
 // ── Estaciones ↔ OSM ────────────────────────────────────────────────────────────────────────
 const linesOfStation = new Map<string, Set<string>>()
@@ -374,10 +382,10 @@ for (const s of segments) {
 // ── Salidas ─────────────────────────────────────────────────────────────────────────────────
 const osmDate = (osm.dataTimestamp ?? osm.extractedAt).slice(0, 10).replace(/-/g, '')
 /**
- * Formato de los archivos (r3: conexiones a pie). Los archivos publicados son inmutables (caché de un
+ * Formato de los archivos (r4: horarios por estación). Los archivos publicados son inmutables (caché de un
  * año): si cambia su forma sin cambiar las fuentes, la versión tiene que cambiar también.
  */
-const RENDER_FORMAT = 'r3'
+const RENDER_FORMAT = 'r4'
 const version = `g${gtfs.sha256.slice(0, 8)}-o${osmDate}-${RENDER_FORMAT}`
 const outDir = join(OUT_ROOT, version)
 rmSync(outDir, { recursive: true, force: true })
@@ -586,13 +594,28 @@ Object.assign(geometryFiles, {
   },
 })
 
+// ── Horarios por estación ───────────────────────────────────────────────────────────────────
+// Su índice va aparte: el manifiesto se descarga al abrir la aplicación y los horarios, no.
+const timetableIndex: TimetableIndex = { files: {} }
+for (const [station, timetable] of buildTimetables(gtfs)) {
+  const name = `timetable/${station}.json`
+  writeJson(join(outDir, name), timetable, false)
+  const buffer = readFileSync(join(outDir, name))
+  timetableIndex.files[name] = {
+    bytes: buffer.length,
+    sha256: createHash('sha256').update(buffer).digest('hex'),
+  }
+}
+
 const serviceFiles = {
   'service/lines.json': service.lines,
   'service/stations.json': service.stations,
   'service/variants.json': service.variants,
   'service/calendar.json': service.calendar,
   'service/transfers.json': transfers.records,
+  'timetable/index.json': timetableIndex,
 }
+
 const fileInfo: Record<string, { bytes: number; sha256: string; license: string }> = {}
 for (const [name, data] of Object.entries({ ...serviceFiles, ...geometryFiles })) {
   const path = join(outDir, name)
@@ -632,6 +655,7 @@ const manifest = {
       'data/manual/lines.json',
       'data/manual/stations.json',
       'data/manual/transfers.json',
+      'data/manual/platforms.json',
       'data/manual/sources.json',
     ],
   },
@@ -640,6 +664,8 @@ const manifest = {
       'Derivado del GTFS de Metrovalencia publicado en el NAP (MITRAMS), con colores del registro manual. Sin datos de OSM.',
     'service/transfers.json':
       'Registro propio de conexiones a pie a partir de información pública de FGV y la Generalitat; cada registro cita sus fuentes. Sin datos del GTFS salvo identificadores.',
+    'timetable/*':
+      'Derivado del GTFS de Metrovalencia publicado en el NAP (MITRAMS): salidas programadas por estación. timetable/index.json enumera los archivos. Sin datos de OSM.',
     'geometry/*':
       'Base de datos derivada de OpenStreetMap, ODbL 1.0. Contiene identificadores de estaciones y variantes del GTFS solo como claves de unión.',
   },
@@ -709,6 +735,10 @@ const summary = {
     ),
   },
   coverage: { bbox: [Math.min(...lons), Math.min(...lats), Math.max(...lons), Math.max(...lats)] },
+  timetables: {
+    files: Object.keys(timetableIndex.files).length,
+    bytes: Object.values(timetableIndex.files).reduce((s, f) => s + f.bytes, 0),
+  },
   outputs: Object.fromEntries(Object.entries(fileInfo).map(([k, v]) => [k, v.bytes])),
 }
 function count(values: string[]): Record<string, number> {

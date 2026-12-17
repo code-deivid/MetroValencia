@@ -8,6 +8,46 @@
     "seconds": 120,
     "note": "Criterio del proyecto: margen para salir de un andén y llegar al otro. Se suma al tiempo caminando para obtener el tiempo mínimo de transbordo. No es un dato oficial ni se muestra como tal."
   },
+  "fareConditions": {
+    "verifiedOn": "2026-12-17",
+    "note": "Condiciones comunes a todo viaje con transbordo. No deciden si una conexión existe, pero limitan el itinerario completo. No se publican todavía en la aplicación; las usará el planificador con horarios.",
+    "maxJourneyMinutes": {
+      "ownTickets": { "oneZone": 90, "moreZones": 150 },
+      "integratedTickets": { "1": 90, "2": 110, "3": 130, "4": 140 }
+    },
+    "findings": [
+      "El tiempo máximo cuenta desde la validación e incluye los transbordos. «Una zona» son las combinaciones A, B y B+; el resto son AB y AB+.",
+      "Con SUMA, el paso entre metro y tranvía no computa como transbordo.",
+      "TuiN se valida a la entrada y a la salida, salvo en las líneas de tranvía, donde solo se valida a la entrada.",
+      "Las conexiones de Bailén y Pl. Espanya con Alacant no descuentan un viaje adicional si se vuelve a validar en 20 minutos, en ambos sentidos."
+    ],
+    "unresolved": [
+      "Ninguna fuente detalla si los 20 minutos se aplican igual a todos los títulos (billete sencillo, TuiN, SUMA, abonos).",
+      "Ninguna fuente dice qué ocurre con el título si el paso de Xàtiva–Alacant está cerrado y hay que hacer el trayecto por la calle."
+    ],
+    "sources": [
+      {
+        "publisher": "Metrovalencia (FGV)",
+        "title": "Preguntas frecuentes",
+        "url": "https://www.metrovalencia.es/es/preguntas-frecuentes/"
+      },
+      {
+        "publisher": "Metrovalencia (FGV)",
+        "title": "Normas de viaje",
+        "url": "https://www.metrovalencia.es/es/normas-de-viaje/"
+      },
+      {
+        "publisher": "Metrovalencia (FGV)",
+        "title": "Metrovalencia facilita el desplazamiento a la Exposición del Ninot con la Línea 10 de tranvía",
+        "url": "https://www.metrovalencia.es/es/metrovalencia-facilita-el-desplazamiento-a-la-exposicion-del-ninot-con-la-linea-10-de-tranvia-2/"
+      },
+      {
+        "publisher": "Generalitat Valenciana",
+        "title": "Metrovalencia facilita el desplazamiento al Roig Arena con la Línea 10 de tranvía",
+        "url": "https://comunica.gva.es/es/detalle?id=402216898&site=373428693"
+      }
+    ]
+  },
   "transfers": [
     {
       "id": "xativa-alacant",
@@ -23,20 +63,32 @@
       "openedOn": "2025-12-18",
       "confirmedOn": "2026-12-04",
       "verifiedOn": "2026-12-17",
-      "knownClosures": [
-        {
-          "from": "2026-03-14",
-          "to": "2026-03-19",
-          "hours": "12:20–14:30",
-          "reason": "Mascletaes de Fallas 2026"
-        },
-        {
-          "from": "2026-03-17",
-          "to": "2026-03-18",
-          "hours": "22:00–02:00",
-          "reason": "Fallas 2026: evitar aglomeraciones en el tranvía"
-        }
-      ],
+      "availability": {
+        "hours": null,
+        "closures": [
+          {
+            "from": "2026-03-14",
+            "to": "2026-03-19",
+            "start": "12:20",
+            "end": "14:30",
+            "reason": "Mascletaes de Fallas 2026"
+          },
+          {
+            "from": "2026-03-17",
+            "to": "2026-03-18",
+            "start": "22:00",
+            "end": "02:00",
+            "reason": "Fallas 2026: evitar aglomeraciones en el tranvía"
+          }
+        ],
+        "unconfirmed": [
+          {
+            "from": "2027-03-14",
+            "to": "2027-03-19",
+            "reason": "Fallas 2027: en las mismas fechas de 2026 el paso cerró al mediodía y dos noches. FGV aún no ha anunciado los cierres de 2027."
+          }
+        ]
+      },
       "sources": [
         {
           "publisher": "Metrovalencia (FGV)",
@@ -89,7 +141,7 @@
       "openedOn": "2022-05-17",
       "confirmedOn": "2026-02-18",
       "verifiedOn": "2026-12-17",
-      "knownClosures": [],
+      "availability": { "hours": null, "closures": [], "unconfirmed": [] },
       "sources": [
         {
           "publisher": "Generalitat Valenciana",
@@ -121,7 +173,7 @@
       "openedOn": "2022-05-17",
       "confirmedOn": "2026-02-18",
       "verifiedOn": "2026-12-17",
-      "knownClosures": [],
+      "availability": { "hours": null, "closures": [], "unconfirmed": [] },
       "sources": [
         {
           "publisher": "Generalitat Valenciana",

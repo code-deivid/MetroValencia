@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { X, CornerDownRight, Flag, Clock, ImageOff } from 'lucide-vue-next'
+import { X, CornerDownRight, Flag, ImageOff } from 'lucide-vue-next'
 import { useI18n, type MessageKey } from '@/i18n'
 import { useNetwork } from '@/stores/network'
 import { useExplore } from '@/stores/explore'
@@ -11,11 +11,12 @@ import type { NetworkLine } from '@/data/network'
 import IconButton from '@/components/ui/IconButton.vue'
 import LinePlate from '@/components/network/LinePlate.vue'
 import WalkIcon from '@/components/ui/WalkIcon.vue'
+import StationDepartures from './StationDepartures.vue'
 
 /**
  * Station card (right panel on desktop, bottom sheet on mobile). Facts come from the GTFS:
- * official name, lines, departures by direction with their destinations, interchanges. Photos and
- * timetables have their place reserved and say plainly that they are not there yet.
+ * official name, lines, scheduled departures, destinations by direction, interchanges. Photos have
+ * their place reserved and say plainly that they are not there yet.
  */
 const props = withDefaults(defineProps<{ stationId: string; variant?: 'panel' | 'sheet' }>(), {
   variant: 'panel',
@@ -110,6 +111,8 @@ function names(ids: { station: string }[]) {
       </button>
     </div>
 
+    <StationDepartures class="card__section" :station-id="stationId" />
+
     <section class="card__section">
       <h3 class="card__section-title">{{ t('station.servicesTitle') }}</h3>
       <ul class="services">
@@ -185,13 +188,6 @@ function names(ids: { station: string }[]) {
           </p>
         </li>
       </ul>
-    </section>
-
-    <section class="card__section card__section--pending">
-      <h3 class="card__section-title">
-        <Clock aria-hidden="true" />{{ t('station.scheduleTitle') }}
-      </h3>
-      <p class="card__muted">{{ t('station.schedulePending') }}</p>
     </section>
 
     <section class="card__section card__section--pending">

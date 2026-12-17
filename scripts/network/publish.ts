@@ -27,8 +27,12 @@ if (result.errors.length)
 const manifest = readJson<{ files: Record<string, { sha256: string }> }>(join(dir, 'manifest.json'))
 const target = join(TARGET_ROOT, version)
 rmSync(target, { recursive: true, force: true })
+const timetables = readJson<{ files: Record<string, { sha256: string }> }>(
+  join(dir, 'timetable/index.json'),
+)
 const files: Record<string, { sha256: string } | null> = {
   ...manifest.files,
+  ...timetables.files,
   'manifest.json': null,
 }
 for (const [name, info] of Object.entries(files)) {
@@ -44,6 +48,4 @@ for (const entry of existsSync(TARGET_ROOT) ? readdirSync(TARGET_ROOT) : [])
   if (entry !== version && entry !== 'latest.json')
     rmSync(join(TARGET_ROOT, entry), { recursive: true, force: true })
 writeJson(join(TARGET_ROOT, 'latest.json'), { version })
-console.log(
-  `Publicada ${version} en ${target} (${Object.keys(manifest.files).length + 1} archivos)`,
-)
+console.log(`Publicada ${version} en ${target} (${Object.keys(files).length} archivos)`)

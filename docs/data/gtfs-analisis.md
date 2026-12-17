@@ -111,6 +111,8 @@ El detalle de los 108 patrones (origen, destino, número de paradas, viajes y sh
 
 **Servicio nocturno:** los servicios 2695, 3076, 3080, 3395 y 3421 tienen unos 104–107 viajes con salida posterior a las 24:00 (hasta las 27:31). Los horarios usan la notación GTFS de más de 24 h, que pertenecen al día de servicio anterior: la aplicación debe convertirlos respetando la zona `Europe/Madrid` y los cambios de hora (28/03/2027).
 
+**Uso en la aplicación:** [horarios.md](horarios.md).
+
 **Primeras salidas en laborable:** L1 04:40, L4 04:44, L3 04:52, L2 05:00, L9 05:14, L6 05:19, L5 05:25, L10 05:41, L7 05:48, L8 07:30.
 
 **Calidad de horarios:** 0 viajes sin horarios, 0 viajes con una sola parada, 0 tiempos decrecientes, 0 llegadas posteriores a la salida, 0 paradas repetidas en un viaje, 0 saltos en `stop_sequence`. Todos los `timepoint = 1` (horas exactas, no estimadas).

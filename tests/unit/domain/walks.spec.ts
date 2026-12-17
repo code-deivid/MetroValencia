@@ -3,7 +3,7 @@ import type { NetworkVariant, WalkTransfer } from '@/data/network'
 import { mainRide, planJourneys, rideLegs, walkLegs, type Journey } from '@/domain/planner'
 import { distance } from '@/domain/routeGeometry'
 import { rideDirection } from '@/domain/signage'
-import { walkMinutes, walkPath, walksFrom } from '@/domain/walks'
+import { walkMinutes, walkPath, walksFrom, walkStatus } from '@/domain/walks'
 import { routeDrawing } from '@/map/route'
 import { published, publishedNetwork, publishedTrack } from './published'
 
@@ -216,5 +216,42 @@ describe.skipIf(!published)('official connections on the published network', () 
       'origin',
       'destination',
     ])
+  })
+})
+
+describe('availability of a connection', () => {
+  const availability = {
+    hours: null,
+    closures: [
+      { from: '2026-03-14', to: '2026-03-19', start: '12:20', end: '14:30', reason: '' },
+      { from: '2026-03-17', to: '2026-03-18', start: '22:00', end: '02:00', reason: '' },
+    ],
+    unconfirmed: [{ from: '2027-03-14', to: '2027-03-19', reason: '' }],
+  }
+  const status = (iso: string, a: WalkTransfer['availability'] = availability) =>
+    walkStatus({ availability: a }, Date.parse(iso))
+
+  it('is closed only within the announced hours', () => {
+    expect(status('2026-03-14T12:19:00+01:00')).toBe('open')
+    expect(status('2026-03-14T12:20:00+01:00')).toBe('closed')
+    expect(status('2026-03-19T14:30:00+01:00')).toBe('open')
+    expect(status('2026-03-20T13:00:00+01:00')).toBe('open')
+  })
+
+  it('a closure past midnight belongs to the night it started', () => {
+    expect(status('2026-03-17T01:00:00+01:00')).toBe('open')
+    expect(status('2026-03-17T23:00:00+01:00')).toBe('closed')
+    expect(status('2026-03-19T01:59:00+01:00')).toBe('closed')
+    expect(status('2026-03-19T02:00:00+01:00')).toBe('open')
+  })
+
+  it('never takes likely, unannounced closures for open', () => {
+    expect(status('2027-03-15T13:00:00+01:00')).toBe('unconfirmed')
+  })
+
+  it('respects opening hours when the operator publishes them', () => {
+    const limited = { hours: ['05:00', '01:00'] as [string, string], closures: [], unconfirmed: [] }
+    expect(status('2026-12-17T03:00:00+01:00', limited)).toBe('closed')
+    expect(status('2026-12-17T00:30:00+01:00', limited)).toBe('open')
   })
 })

@@ -397,6 +397,20 @@ En el panel, cada trayecto dice lo que hace falta en el andén, en el orden en q
 
 Avisos en tinta segunda solo cuando aportan: nombre antiguo que puede seguir en los carteles, servicio parcial que termina antes del final de la línea, servicio ocasional. «Itinerario teórico» está siempre visible. Nunca se indican andén, vía, lado ni acceso: no hay fuente verificada.
 
+### Departure Board
+
+Las próximas salidas de una estación son un **panel de tinta** dentro de la ficha blanca: la única superficie oscura de la aplicación. Toma la estructura de los teleindicadores de andén (línea, destino, espera), no su estética de puntos luminosos ni la marca de FGV. No es un modo oscuro: es un objeto con fondo propio.
+
+- **Cabecera:** «Hora programada» y la hora de València. Si hoy no circula el horario habitual, una línea lo dice.
+- **Fila (56 px):** bloque del color de la línea con número e icono de metro o tranvía; destino en 15 px / 600 y hora programada debajo; a la derecha, los minutos en Barlow Condensed 700 de 34 px, el elemento de más peso. Más de una hora: «1 h 07 min» en 24 px. El último de cada línea y sentido se marca.
+- **Final del día:** menos filas y la primera salida del siguiente día con servicio.
+- **Filtros:** placas de línea con aro de tinta en la elegida y un selector nativo de dirección. Las direcciones se nombran por sus destinos, nunca por una vía.
+- **Por día:** fecha con selector nativo, tipo de horario, primero y último por dirección y una fila plegable por hora. Las horas pasada la medianoche llevan su rótulo.
+- **Pie:** fecha de publicación y «No es información en directo».
+- **Movimiento:** una vez por minuto como mucho. El tren que sale se desvanece en 180 ms y el resto sube en 280 ms, solo con `transform` y `opacity`. Los minutos cambian sin animación y los filtros también: son datos que se están leyendo. Con movimiento reducido, nada se desplaza.
+
+**The Una Sola Tinta Rule.** El fondo de tinta es exclusivo de este panel. Si otra cosa pide peso, se resuelve con tamaño o posición.
+
 ### Line List
 
 Las 10 líneas en dos grupos con encabezado e icono Lucide: **Metro** (TrainFrontTunnel; 1, 2, 3, 5, 7, 9) y **Tranvía** (TramFront; 4, 6, 8, 10). El modo se dice una vez, en el encabezado, y no se repite en cada fila (sí en su nombre accesible). Cada fila es un botón que selecciona la línea (`aria-pressed`): placa y terminales en Label 600 («Bétera – Castelló»; los ramales se separan con « / »). Filas de 36 px con puntero fino y 44 px con el dedo, sin filetes. Debajo, la leyenda «Cómo se lee la red», plegable y cerrada por defecto. Si los datos fallan, estado vacío con botón de reintento.
@@ -443,7 +457,9 @@ Todo movimiento programado de cámara usa salida exponencial: 2D⇄3D 700 ms, en
 - **Don't** colorear controles, brújula, iconos o estados vacíos.
 - **Don't** mostrar controles que aún no funcionan ni fotos, horarios o datos ilustrativos como si fueran reales.
 - **Don't** añadir árboles, edificios o monumentos que no estén en los datos.
-- **Don't** usar Barlow Condensed fuera de las placas de línea.
+- **Don't** usar Barlow Condensed fuera de las placas de línea, los minutos del panel de salidas y las horas del horario por día.
+- **Don't** presentar un horario programado como si fuera información en directo, ni usar puntos parpadeantes, «en vivo» o segundos.
+- **Don't** mostrar una vía o un andén sin fuente verificada.
 - **Don't** alterar el color aprobado de una línea para ganar contraste: se gana con contorno y halo.
 - **Don't** dibujar segmentos rectos entre estaciones como si fueran vía.
 - **Don't** usar el logotipo ni la marca gráfica oficial de Metrovalencia/FGV.
@@ -453,3 +469,7 @@ Todo movimiento programado de cámara usa salida exponencial: 2D⇄3D 700 ms, en
 - **Don't** presentar como correspondencia una estación que solo comparten varias líneas, ni escribir una dirección que no sea el destino de un servicio concreto.
 - **Don't** añadir estilos condicionados a `prefers-color-scheme`.
 - **Don't** animar la pintura de los edificios por fotograma ni hacer saltar los edificios: crecen con el zoom.
+
+## Futuro: plano esquemático
+
+Sin implementar. Segunda vista de la red con esta misma gramática, no otra identidad: trazos continuos con el color aprobado, a 45° y 90°, nodos circulares, cápsulas con un punto por línea, guiones neutros para ir a pie y nombres siempre en horizontal. Fondo de papel, sin cartografía. El plano oficial orienta la composición; no se copian su tipografía, sus pictogramas ni su marca. Diseño técnico: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) §8 quinquies.

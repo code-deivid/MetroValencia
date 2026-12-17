@@ -174,6 +174,8 @@ Los 14 intercambiadores son Torrent, Jesús, Àngel Guimerà, Empalme, Alboraia 
 | `service/stations.json`            | 143 estaciones: nombre, zona, coordenada GTFS original, tipo, líneas           | MITRAMS  |  24,3 KiB |  4,5 KiB |
 | `service/variants.json`            | 108 variantes con sentido, papel, viajes por servicio y tiempos                | MITRAMS  |  59,6 KiB |  6,9 KiB |
 | `service/calendar.json`            | 8 servicios con sus fechas y su distribución por día de la semana              | MITRAMS  |   2,7 KiB |  0,7 KiB |
+| `timetable/<estación>.json`        | 143 archivos con las salidas programadas ([horarios.md](horarios.md))          | MITRAMS  |   705 KiB |   80 KiB |
+| `timetable/index.json`             | Tamaño y SHA-256 de esos 143 archivos                                          | MITRAMS  |  15,7 KiB |  5,9 KiB |
 | `geometry/segments.geojson`        | 604 tramos (LineString) con líneas, calidad, túnel/puente, corredor y vías OSM | ODbL     | 261,3 KiB | 48,5 KiB |
 | `geometry/variant-paths.json`      | Variante → lista de tramos con sentido (`-T…` = inverso)                       | ODbL     |  62,5 KiB |  6,3 KiB |
 | `geometry/station-positions.json`  | Posición sobre la vía de cada estación, general y por línea                    | ODbL     |  17,9 KiB |  2,6 KiB |

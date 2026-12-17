@@ -57,8 +57,9 @@ test.describe('search and selection', () => {
     const card = page.getByRole('complementary', { name: 'Ficha de estación' })
     await expect(card.getByRole('heading', { name: 'Xàtiva' })).toBeVisible()
     await expect(card.getByRole('button', { name: 'Salir desde aquí' })).toBeVisible()
-    // Timetables and photos are announced as pending, never invented.
-    await expect(card.getByText('Horarios y próximas salidas')).toBeVisible()
+    await expect(card.getByRole('region', { name: 'Salidas' })).toBeVisible()
+    // Photos are announced as pending, never invented.
+    await expect(card.getByText(/^Sin fotografía/)).toBeVisible()
     await page.keyboard.press('Escape')
     await expect(card).toBeHidden()
     expect(errors).toEqual([])
