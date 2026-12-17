@@ -9,7 +9,6 @@ import {
 import { PALETTES } from '@/map/style/palettes'
 import {
   LANE_SCALE,
-  NETWORK_XRAY_LAYER,
   lineColours,
   parseStationImageName,
   stationFeatures,
@@ -94,26 +93,25 @@ describe('buildStyle', () => {
       expect(errors.map((e) => e.message)).toEqual([])
     })
 
-    it('draws lanes over flat buildings and under the 3D city, stations on top', () => {
+    it('draws lanes once, over the 3D city and street names, with stations on top', () => {
       const order = ids(buildStyle({ ...base, network }))
       const at = (id: string) => order.indexOf(id)
-      expect(at('network-lane')).toBeGreaterThan(at(BUILDING_2D_LAYER))
-      expect(at('network-lane')).toBeLessThan(at(BUILDING_3D_LAYER))
-      // The x-ray copy keeps routes legible through buildings.
-      expect(at(NETWORK_XRAY_LAYER)).toBeGreaterThan(at(BUILDING_3D_LAYER))
+      expect(at('network-lane')).toBeGreaterThan(at(BUILDING_3D_LAYER))
+      expect(at('network-lane')).toBeGreaterThan(at('label-road-minor'))
+      // A single drawing of each lane: no translucent copy that could read as a doubled line.
+      expect(order.filter((id) => id.startsWith('network-') && id.includes('xray'))).toEqual([])
       expect(at('network-station-node')).toBeGreaterThan(at('label-city'))
       expect(at('network-station-label')).toBeGreaterThan(at('label-city'))
     })
 
-    it('shows the x-ray lanes only in 3D', () => {
-      const vis = (dimension: '2d' | '3d') =>
-        (
-          layer(buildStyle({ ...base, dimension, network }), NETWORK_XRAY_LAYER).layout as {
-            visibility: string
-          }
-        ).visibility
-      expect(vis('3d')).toBe('visible')
-      expect(vis('2d')).toBe('none')
+    it('only uses extrusion properties the MapLibre runtime implements', () => {
+      // The standalone style-spec package declares roof colours and ambient occlusion that
+      // maplibre-gl 6.22 does not implement; using them makes the runtime reject the style.
+      const paint = layer(buildStyle({ ...base, network }), BUILDING_3D_LAYER).paint as Record<
+        string,
+        unknown
+      >
+      expect(Object.keys(paint).filter((k) => /roof|ambient-occlusion/.test(k))).toEqual([])
     })
 
     it('adds nothing until the network is loaded', () => {
@@ -162,7 +160,9 @@ describe('buildStyle', () => {
     })
 
     it('round-trips station image names, including negative lane centres', () => {
-      const spec = { theme: 'dark' as const, strong: true, span: 1.5, center: -0.25 }
+      const spec = { theme: 'dark' as const, strong: true, ring: null, span: 1.5, center: -0.25 }
+      const ringed = { ...spec, strong: false, ring: 'fec601' }
+      expect(parseStationImageName(stationImageName(ringed))).toEqual(ringed)
       expect(parseStationImageName(stationImageName(spec))).toEqual(spec)
       expect(parseStationImageName('other-image')).toBeNull()
     })

@@ -1,0 +1,40 @@
+import { existsSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import type { NetworkLine, NetworkStation, NetworkVariant, TrackGeometry } from '@/data/network'
+
+/** The network version published in public/data (what the app serves), for tests on real data. */
+const root = join(__dirname, '../../../public/data')
+const latest = join(root, 'latest.json')
+export const published = existsSync(latest)
+  ? join(root, (JSON.parse(readFileSync(latest, 'utf8')) as { version: string }).version)
+  : null
+
+const read = <T>(file: string) => JSON.parse(readFileSync(join(published!, file), 'utf8')) as T
+
+export function publishedNetwork() {
+  const stations =
+    read<(Omit<NetworkStation, 'position'> & { lon: number; lat: number })[]>(
+      'service/stations.json',
+    )
+  const lines = read<(NetworkLine & { destinations: string[][] })[]>('service/lines.json').map(
+    (l) => ({ ...l, destinations: l.destinations.map((d) => d.map((id) => `S${id}`)) }),
+  ) as NetworkLine[]
+  return {
+    lines,
+    variants: read<NetworkVariant[]>('service/variants.json'),
+    stations: new Map(
+      stations.map((s) => [s.id, { ...s, position: [s.lon, s.lat] as [number, number] }]),
+    ),
+  }
+}
+
+export function publishedTrack(): TrackGeometry {
+  const segments = read<{
+    features: { properties: { id: string }; geometry: { coordinates: [number, number][] } }[]
+  }>('geometry/segments.geojson')
+  return {
+    paths: read('geometry/variant-paths.json'),
+    segments: new Map(segments.features.map((f) => [f.properties.id, f.geometry.coordinates])),
+    anchors: read('geometry/station-positions.json'),
+  }
+}

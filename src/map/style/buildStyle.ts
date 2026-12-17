@@ -2,13 +2,25 @@ import type { ExpressionSpecification, LayerSpecification, StyleSpecification } 
 import type { Locale } from '@/i18n'
 import type { Dimension } from '../camera'
 import type { NetworkData } from '@/data/network'
-import { laneLayers, networkSources, stationLayers, xrayLayer } from './network'
+import { laneLayers, networkSources, stationLayers } from './network'
+import {
+  EMPTY_ROUTE,
+  NO_FOCUS,
+  focusSources,
+  focusState,
+  routeLineLayers,
+  routeStopLayers,
+  selectedLayers,
+  type MapFocus,
+  type RouteFeatures,
+} from './focus'
 import { PALETTES, type ThemeName } from './palettes'
 
 /**
  * MetroVLC Explorer basemap, written against the OpenMapTiles schema served by OpenFreeMap.
- * Deliberately sparse: no POI icons, no shields, faint rails; the railway network drawn in
- * Phase 2 must be the only saturated element on the map.
+ * Deliberately sparse: no POI icons, no shields, faint rails. Revision 2.2-R moves it toward the
+ * reference render: a white model city with lit roofs and ambient occlusion, natural greens, a
+ * luminous sea, and the railway network drawn over everything except the labels that name it.
  */
 
 export const OPENFREEMAP_TILEJSON = 'https://tiles.openfreemap.org/planet'
@@ -29,8 +41,13 @@ export const FONT_ITALIC = ['Noto Sans Italic']
 export const BUILDING_3D_LAYER = 'building-3d'
 export const BUILDING_2D_LAYER = 'building-2d'
 
-export const BUILDING_3D_MINZOOM = 13.3
-export const BUILDING_OPACITY = 0.94
+/**
+ * OpenFreeMap's z13 tiles carry almost no buildings (8 features over the centre, against 477 at
+ * z14): the city can only stand up from z14. Buildings rise between z14 and z14.4.
+ */
+export const BUILDING_3D_MINZOOM = 14
+export const BUILDING_FULL_ZOOM = 14.4
+export const BUILDING_OPACITY = 1
 
 export interface StyleOptions {
   theme: ThemeName
@@ -40,6 +57,12 @@ export interface StyleOptions {
   userLocation?: { lng: number; lat: number; accuracy: number } | null
   /** Railway network, once loaded. */
   network?: NetworkData | null
+  /** Selected line or itinerary: what stays at full strength. */
+  focus?: MapFocus
+  /** Itinerary drawing (legs and stations), if any. */
+  route?: RouteFeatures
+  /** Position of the selected station, if any. */
+  selected?: [number, number] | null
 }
 
 const LOCALE_NAME_FIELD: Record<Locale, string> = {
@@ -143,13 +166,14 @@ export function buildStyle(opts: StyleOptions): StyleSpecification {
       filter: classIn('industrial', 'commercial', 'retail', 'railway', 'garages'),
       paint: { 'fill-color': p.industrial },
     },
+    // Parks are the ground of the green; lawns inside them sit a step lighter, woods a step darker.
     {
-      id: 'landcover-grass',
+      id: 'park',
       type: 'fill',
       source: BASEMAP_SOURCE,
-      'source-layer': 'landcover',
-      filter: ['==', ['get', 'class'], 'grass'],
-      paint: { 'fill-color': p.park, 'fill-opacity': 0.95 },
+      'source-layer': 'park',
+      filter: isPolygon,
+      paint: { 'fill-color': p.park },
     },
     {
       id: 'landuse-green',
@@ -157,15 +181,15 @@ export function buildStyle(opts: StyleOptions): StyleSpecification {
       source: BASEMAP_SOURCE,
       'source-layer': 'landuse',
       filter: classIn('cemetery', 'pitch', 'stadium', 'playground', 'zoo', 'theme_park'),
-      paint: { 'fill-color': p.park, 'fill-opacity': 0.7 },
+      paint: { 'fill-color': p.park, 'fill-opacity': 0.75 },
     },
     {
-      id: 'park',
+      id: 'landcover-grass',
       type: 'fill',
       source: BASEMAP_SOURCE,
-      'source-layer': 'park',
-      filter: isPolygon,
-      paint: { 'fill-color': p.park, 'fill-opacity': 0.85 },
+      'source-layer': 'landcover',
+      filter: ['==', ['get', 'class'], 'grass'],
+      paint: { 'fill-color': p.grass },
     },
 
     // Water ------------------------------------------------------------------------------------
@@ -176,6 +200,19 @@ export function buildStyle(opts: StyleOptions): StyleSpecification {
       'source-layer': 'water',
       filter: notTunnel,
       paint: { 'fill-color': p.water },
+    },
+    // A shore line gives the coast, the port basins and the river mouth a drawn edge.
+    {
+      id: 'water-edge',
+      type: 'line',
+      source: BASEMAP_SOURCE,
+      'source-layer': 'water',
+      filter: notTunnel,
+      minzoom: 10,
+      paint: {
+        'line-color': p.waterEdge,
+        'line-width': ['interpolate', ['linear'], ['zoom'], 10, 0.5, 14, 1.1, 18, 2],
+      },
     },
     {
       id: 'waterway',
@@ -243,7 +280,7 @@ export function buildStyle(opts: StyleOptions): StyleSpecification {
       source: BASEMAP_SOURCE,
       'source-layer': 'transportation',
       filter: ['all', isLine, notTunnel, classIn('minor', 'service', 'track')],
-      minzoom: 13.5,
+      minzoom: 14,
       layout: { 'line-cap': 'round', 'line-join': 'round' },
       paint: {
         'line-color': p.roadMinorCasing,
@@ -283,7 +320,7 @@ export function buildStyle(opts: StyleOptions): StyleSpecification {
       source: BASEMAP_SOURCE,
       'source-layer': 'transportation',
       filter: ['all', isLine, notTunnel, classIn('minor', 'service', 'track')],
-      minzoom: 13.5,
+      minzoom: 14,
       layout: { 'line-cap': 'round', 'line-join': 'round' },
       paint: {
         'line-color': p.roadMinor,
@@ -365,8 +402,6 @@ export function buildStyle(opts: StyleOptions): StyleSpecification {
         'fill-opacity': ['interpolate', ['linear'], ['zoom'], 13, 0, 14, 1],
       },
     },
-    // Railway lanes lie on the ground: over flat buildings, under the 3D city.
-    ...(net ? laneLayers(net) : []),
     {
       id: BUILDING_3D_LAYER,
       type: 'fill-extrusion',
@@ -376,7 +411,7 @@ export function buildStyle(opts: StyleOptions): StyleSpecification {
       filter: ['!', ['has', 'hide_3d']],
       layout: { visibility: show3d ? 'visible' : 'none' },
       paint: {
-        // Taller buildings catch more light: ivory at street level, near-white at the top.
+        // Near-white blocks; taller ones a touch brighter. The light, not the colour, gives depth.
         'fill-extrusion-color': [
           'interpolate',
           ['linear'],
@@ -386,14 +421,14 @@ export function buildStyle(opts: StyleOptions): StyleSpecification {
           60,
           p.buildingHigh,
         ],
-        // Buildings rise out of the ground between z13.3 and z14 instead of popping in.
+        // Buildings rise out of the ground between z14 and z14.4 instead of popping in.
         'fill-extrusion-height': [
           'interpolate',
           ['linear'],
           ['zoom'],
           BUILDING_3D_MINZOOM,
           0,
-          14,
+          BUILDING_FULL_ZOOM,
           ['coalesce', ['get', 'render_height'], 6],
         ],
         'fill-extrusion-base': [
@@ -402,15 +437,15 @@ export function buildStyle(opts: StyleOptions): StyleSpecification {
           ['zoom'],
           BUILDING_3D_MINZOOM,
           0,
-          14,
+          BUILDING_FULL_ZOOM,
           ['coalesce', ['get', 'render_min_height'], 0],
         ],
         'fill-extrusion-opacity': show3d ? BUILDING_OPACITY : 0,
+        // MapLibre 6.22 lights roofs fully and shades walls by orientation; the vertical gradient
+        // darkens wall bases (its stand-in for ambient occlusion, which this runtime lacks).
         'fill-extrusion-vertical-gradient': true,
       },
     },
-
-    ...(net ? [xrayLayer(net)] : []),
 
     // Labels --------------------------------------------------------------------------------------
     {
@@ -501,6 +536,12 @@ export function buildStyle(opts: StyleOptions): StyleSpecification {
       },
       paint: { 'text-color': p.labelRoad, 'text-halo-color': p.labelHalo, 'text-halo-width': 1.4 },
     },
+
+    // Railway lanes are drawn over the city, 3D buildings included, and over street names: the
+    // network has priority. One drawing only (no x-ray copy), so there is never a doubled line.
+    ...(net ? laneLayers(net) : []),
+    ...(net ? routeLineLayers(p) : []),
+
     {
       // Landmarks only (museums, attractions, stadiums, monuments), so the city stays readable.
       id: 'label-landmark',
@@ -509,14 +550,14 @@ export function buildStyle(opts: StyleOptions): StyleSpecification {
       'source-layer': 'poi',
       filter: [
         'all',
-        classIn('attraction', 'museum', 'stadium', 'castle', 'monument', 'theatre', 'art_gallery'),
-        ['<=', ['get', 'rank'], 6],
+        classIn('attraction', 'museum', 'stadium', 'castle', 'monument'),
+        ['<=', ['get', 'rank'], 3],
       ],
-      minzoom: 14.5,
+      minzoom: 14.8,
       layout: {
         'text-field': placeName(opts.locale),
-        'text-font': FONT_REGULAR,
-        'text-size': 11.5,
+        'text-font': FONT_ITALIC,
+        'text-size': ['interpolate', ['linear'], ['zoom'], 14, 11.5, 17, 13.5],
         'text-max-width': 9,
         'text-padding': 6,
         'symbol-sort-key': ['get', 'rank'],
@@ -530,16 +571,19 @@ export function buildStyle(opts: StyleOptions): StyleSpecification {
       'source-layer': 'place',
       filter: classIn('suburb', 'quarter'),
       minzoom: 11.5,
-      maxzoom: 15.5,
+      maxzoom: 16,
       layout: {
         'text-field': placeName(opts.locale),
         'text-font': FONT_REGULAR,
-        'text-size': ['interpolate', ['linear'], ['zoom'], 12, 10.5, 15, 12.5],
-        'text-transform': 'uppercase',
-        'text-letter-spacing': 0.1,
+        'text-size': ['interpolate', ['linear'], ['zoom'], 12, 12, 15, 16],
         'text-max-width': 7,
+        'text-padding': 8,
       },
-      paint: { 'text-color': p.labelPoi, 'text-halo-color': p.labelHalo, 'text-halo-width': 1.4 },
+      paint: {
+        'text-color': p.labelDistrict,
+        'text-halo-color': p.labelHalo,
+        'text-halo-width': 1.6,
+      },
     },
     {
       id: 'label-village',
@@ -582,14 +626,18 @@ export function buildStyle(opts: StyleOptions): StyleSpecification {
       layout: {
         'text-field': placeName(opts.locale),
         'text-font': FONT_BOLD,
-        'text-size': ['interpolate', ['linear'], ['zoom'], 8, 14, 12, 19],
-        'text-letter-spacing': 0.04,
+        'text-size': ['interpolate', ['linear'], ['zoom'], 8, 14, 12, 21],
+        // Spaced capitals: the city name is a title over the model, not a label on a street.
+        'text-transform': 'uppercase',
+        'text-letter-spacing': ['interpolate', ['linear'], ['zoom'], 8, 0.08, 12, 0.32],
       },
       paint: { 'text-color': p.labelPlace, 'text-halo-color': p.labelHalo, 'text-halo-width': 1.8 },
     },
 
     // Stations sit above the city and the basemap labels; their labels win placement.
+    ...(net ? selectedLayers(p) : []),
     ...(net ? stationLayers(net) : []),
+    ...(net ? routeStopLayers(p, opts.theme) : []),
 
     // User location (only drawn after an explicit request) -----------------------------------------
     {
@@ -631,6 +679,7 @@ export function buildStyle(opts: StyleOptions): StyleSpecification {
     sources: {
       [BASEMAP_SOURCE]: { type: 'vector', url: OPENFREEMAP_TILEJSON, attribution: ATTRIBUTION },
       ...(opts.network ? networkSources(opts.network) : {}),
+      ...(opts.network ? focusSources(opts.route ?? EMPTY_ROUTE, opts.selected ?? null) : {}),
       [USER_LOCATION_SOURCE]: {
         type: 'geojson',
         data: {
@@ -649,7 +698,7 @@ export function buildStyle(opts: StyleOptions): StyleSpecification {
     },
     light: {
       anchor: 'map',
-      position: [1.4, 210, 38],
+      position: [1.5, 215, 52],
       color: p.lightColor,
       intensity: p.lightIntensity,
     },
@@ -662,6 +711,10 @@ export function buildStyle(opts: StyleOptions): StyleSpecification {
       'fog-ground-blend': 0.85,
       'atmosphere-blend': 0,
     },
+    // Focus lives in the global state, so changing it is a paint update, not a style rebuild.
+    state: Object.fromEntries(
+      Object.entries(focusState(opts.focus ?? NO_FOCUS)).map(([k, v]) => [k, { default: v }]),
+    ),
     transition: { duration: 300, delay: 0 },
     layers,
   }

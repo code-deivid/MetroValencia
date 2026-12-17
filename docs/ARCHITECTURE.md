@@ -163,7 +163,7 @@ Los scripts se ejecutan con Node 24 (eliminación nativa de tipos), sin `tsx`.
 | Medida                   | Aplicación                                                                                                                                                                                                   |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Teselas vectoriales      | OpenFreeMap; nunca modelos 3D completos                                                                                                                                                                      |
-| Edificios progresivos    | `fill-extrusion` desde zoom 13,3; altura interpolada de 0 a `render_height` entre z 13,3 y 14 (ajustado tras la revisión visual: la pose inicial está en z 14,05); degradado vertical y luz anclada al mapa  |
+| Edificios progresivos    | `fill-extrusion` desde z 14 (OpenFreeMap solo trae edificios desde z 14); altura de 0 a `render_height` entre z 14 y 14,4; pose inicial z 14,6; degradado vertical y luz anclada al mapa (2.2-R)             |
 | Red ferroviaria en WebGL | Una fuente GeoJSON por tipo (corredores, estaciones); capas `line` y `circle`/`symbol`. Cero marcadores DOM                                                                                                  |
 | Tramos compartidos       | `line-offset` precalculado por segmento de corredor en la importación (no en el cliente)                                                                                                                     |
 | Etiquetas                | Prioridad por importancia (intercambiadores primero), aparición por zoom, colisiones nativas de MapLibre                                                                                                     |
@@ -359,25 +359,79 @@ Los tamaños reales se medirán tras la primera importación.
 ## 8. Algoritmos
 
 - **Tramos compartidos:** en la importación se proyectan todas las `shapes` sobre un grafo de corredores (se fusionan tramos casi coincidentes con tolerancia de pocos metros); cada corredor recibe la lista ordenada de líneas; el orden de carril se elige para minimizar cruces entre corredores contiguos. En el cliente, `line-offset` = (índice − (n−1)/2) × ancho.
-- **Planificador:** RAPTOR (Delling et al., 2012) por rondas = número de transbordos, con `transfers.txt` si existe o caminando entre estaciones del mismo intercambiador. Devuelve el frente de Pareto (llegada más temprana × transbordos). La red (143 estaciones, ~12.000 viajes) cabe en el cliente; se medirá antes de decidir si usa un Worker.
+- **Planificador:** RAPTOR (Delling et al., 2012) por rondas = número de transbordos, con `transfers.txt` si existe o entre andenes de la misma estación. Devuelve el frente de Pareto (llegada más temprana × transbordos). La red (143 estaciones, ~12.000 viajes) cabe en el cliente; se medirá antes de decidir si usa un Worker. Detalle en §8 bis.
 - **Simulación:** para cada viaje activo, la posición es la interpolación lineal en distancia a lo largo de la `shape` entre la salida de la parada anterior y la llegada a la siguiente; detenido durante el tiempo de parada. Siempre con leyenda «Simulación a partir de horarios programados».
+
+## 8 bis. Planificador y navegación animada (Fase 3.5, diseño)
+
+Requisitos del autor (17/12/2026).
+
+### Implementado (v1, 17/12/2026)
+
+- **Dominio puro** (`src/domain/`, sin Vue ni MapLibre):
+  - `search.ts`: índice normalizado (NFD, sin marcas, `l·l` → `ll`) con puntuación por exacto, prefijo y prefijo de palabra.
+  - `service.ts`: llamadas por estación, destinos por sentido, servicios ocasionales (menos del 5 % de los viajes de la línea).
+  - `planner.ts`: búsqueda en profundidad con profundización iterativa sobre las variantes (máximo 4 trayectos a bordo), transbordo solo en la misma estación.
+    - Se agrupan opciones por tramo (líneas que hacen ese recorrido) y se descartan los transbordos innecesarios.
+    - Se seleccionan alternativas y se deduplican por secuencia de líneas.
+    - El tiempo es la suma de medianas GTFS a bordo y se presenta como tal: sin esperas ni horarios.
+  - `routeGeometry.ts`: recorte de la geometría OSM de la variante entre las estaciones (proyección monótona). Si falla, no se dibuja nada (nunca una recta).
+- **Estado** en `stores/explore.ts` (estación, línea, origen, destino, resultado, petición de cámara). `composables/useMapSync.ts` lo traduce al motor del mapa.
+- **Atenuación** con `global-state` de MapLibre (`mvlcLines`, `mvlcNodes`, `mvlcLabels`): `setGlobalStateProperty` cambia la opacidad sin reconstruir capas ni fuentes.
+- **Itinerario** en las fuentes `mvlc-route` / `mvlc-selected` (`map/route.ts`, `map/style/focus.ts`).
+- **Chevrones**: capa WebGL personalizada (`map/chevrons.ts`, opción 3 abajo).
+  - Una cinta por tramo con su distancia acumulada; por fotograma solo cambian dos uniformes.
+  - Bucle limitado a 30 fps, solo con itinerario, página visible y sin movimiento reducido (entonces quedan estáticas).
+  - Las capas personalizadas no forman parte del documento de estilo: se vuelven a añadir tras cada carga completa (`style.load`), justo encima de la línea del itinerario.
+- **Pendiente del diseño de abajo**: RAPTOR con horarios y calendarios (Fase 3), estado en la URL y vista previa del recorrido.
+
+### Diseño completo (horarios, Fase 3.5)
+
+**Principio:** los itinerarios se calculan sobre el **servicio** (GTFS: viajes, variantes, horarios, calendarios y correspondencias), nunca sobre la infraestructura. La geometría OSM solo dibuja el resultado. Así, una ruta no puede seguir una vía que ningún tren recorre ni proponer un cambio que no existe.
+
+**Entradas de origen y destino:** pulsar una estación en el mapa, el buscador global, el diagrama de línea, la ficha de estación («Salir desde aquí» / «Ir hasta aquí») y el panel del planificador. Las 143 estaciones son válidas. Intercambio de origen y destino. El estado vive en la URL (`/planificar?de=…&a=…&fecha=…&hora=…`).
+
+**Motor:**
+
+1. Índices precalculados en la importación: rutas RAPTOR (secuencias de paradas idénticas por variante), viajes ordenados por salida, servicio activo por fecha.
+2. Consulta: rondas ≤ 4; frente de Pareto (llegada × transbordos). Alternativas: más rápida, menos transbordos y otras razonables sin dominancia estricta.
+3. Transbordos: solo dentro de la misma estación (o con `transfers.txt`). Los transbordos a pie entre estaciones distintas, solo con datos fiables.
+4. Casos límite: sin servicio en la fecha, origen igual a destino, servicios después de las 24:00, trenes que terminan antes del destino (destino parcial), fuera de la vigencia del GTFS.
+
+**Geometría del itinerario:** para cada tramo a bordo, la subcadena de la variante entre la parada de subida y la de bajada (las variantes ya tienen geometría continua con su posición de parada). Se calcula una vez por resultado, no por fotograma.
+
+**Dibujo:**
+
+- Una fuente GeoJSON `route` con los tramos, el color de cada línea, el contorno y los nodos recorridos. Origen y destino diferenciados; transbordos con su estación destacada y el número de la línea siguiente.
+- El resto de la red se atenúa con `*-layer-opacity` (sin reconstruir capas).
+- **Chevrones direccionales** sobre la geometría real, en el sentido del viaje (al intercambiar, la geometría se invierte y las flechas cambian de sentido). Candidatas, a medir antes de elegir:
+  1. Capa `symbol` con `symbol-placement: line` y una imagen de chevrón, desplazada animando `icon-offset` o el patrón (pocas actualizaciones de pintura por fotograma).
+  2. `line-pattern` con la imagen del chevrón y un desfase animado.
+  3. Capa WebGL personalizada (`CustomLayerInterface`) que dibuja los chevrones en un shader con el tiempo como uniforme: cero trabajo en la CPU por fotograma. Es la opción preferente si las dos anteriores cuestan más de ~1 ms por fotograma con la CPU ralentizada.
+- **Reglas de la animación:** sin flechas en el DOM; sin recalcular geometría por fotograma; `requestAnimationFrame` solo mientras haya ruta visible, pestaña visible y mapa en vista; se detiene al cerrar el resultado, al ocultar la página o en modo ligero; con `prefers-reduced-motion`, chevrones estáticos.
+
+**Cámara:** al calcular, un único encuadre suave del itinerario descontando los paneles; después la cámara no se mueve sola. Vista previa opcional, a petición del usuario, que recorre el trayecto (no es el seguimiento de un tren real).
+
+**Panel de resultados:** resumen (salida, llegada, duración, transbordos, paradas, líneas, esperas, destino de cada tren) y diagrama vertical del itinerario con la gramática de los diagramas de línea (Fase 2.4); estaciones intermedias plegables; pulsar una estación la encuadra. Todos los horarios llevan la etiqueta «Programado». En móvil, hoja inferior con el resumen arriba y el diagrama al desplegar.
 
 ## 9. Riesgos y limitaciones
 
-| Riesgo                                           | Impacto                    | Mitigación                                                                                                 |
-| ------------------------------------------------ | -------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| GTFS solo con sesión en el NAP                   | Bloquea Fase 2             | El autor lo aporta; documentar el procedimiento de actualización manual                                    |
-| `shapes.txt` ausente o de baja calidad           | Sin trazado real           | Si falta, alternativa OSM (ODbL) documentada; **nunca** rectas entre estaciones presentadas como recorrido |
-| 153 rutas GTFS ≠ líneas comerciales              | Agrupación errónea         | Agrupar por `route_short_name`/color; revisión manual registrada en `lines.overrides.json`                 |
-| Festivos y servicios especiales                  | Salidas erróneas           | Pruebas con fechas concretas del periodo de vigencia                                                       |
-| Caducidad del GTFS (30/06/2027)                  | Horarios obsoletos         | Aviso de vigencia en la interfaz; proceso de actualización en un comando                                   |
-| Sin tiempo real autorizado                       | Solo programado            | Etiquetado explícito; interfaz de proveedor lista                                                          |
-| OpenFreeMap sin SLA                              | Mapa caído                 | Plan de contingencia PMTiles autoalojado                                                                   |
-| Alturas de edificios OSM incompletas en Valencia | 3D irregular               | Altura mínima por defecto discreta; el 3D es contexto, no dato                                             |
-| Subterráneo vs superficie sin dato oficial       | Distinción imposible       | Solo con datos OSM verificados; si no, sin distinguir                                                      |
-| Proyectos futuros sin geometría                  | Mapa vacío para ellos      | Ficha sin geometría; trazados aproximados solo a partir de cartografía oficial y etiquetados               |
-| Accesos solo en València ciudad                  | Fichas incompletas         | Mostrar «sin datos de accesos» en vez de omitir en silencio                                                |
-| Peso de MapLibre (~ cientos de KB)               | Primera carga              | Chunk diferido; la cabecera y el buscador se pintan antes                                                  |
-| GPU débil en móviles                             | Fps bajos                  | Modo bajo rendimiento y 2D por defecto en móvil                                                            |
-| Licencias de fotos CC BY-SA                      | Obligaciones de atribución | Manifiesto por foto y créditos visibles junto a la imagen                                                  |
-| Marca y logotipos de FGV                         | Riesgo legal               | No se usan; aviso «no oficial» permanente                                                                  |
+| Riesgo                                                                   | Impacto                    | Mitigación                                                                                                 |
+| ------------------------------------------------------------------------ | -------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| GTFS solo con sesión en el NAP                                           | Bloquea Fase 2             | El autor lo aporta; documentar el procedimiento de actualización manual                                    |
+| `shapes.txt` ausente o de baja calidad                                   | Sin trazado real           | Si falta, alternativa OSM (ODbL) documentada; **nunca** rectas entre estaciones presentadas como recorrido |
+| 153 rutas GTFS ≠ líneas comerciales                                      | Agrupación errónea         | Agrupar por `route_short_name`/color; revisión manual registrada en `lines.overrides.json`                 |
+| Festivos y servicios especiales                                          | Salidas erróneas           | Pruebas con fechas concretas del periodo de vigencia                                                       |
+| Caducidad del GTFS (30/06/2027)                                          | Horarios obsoletos         | Aviso de vigencia en la interfaz; proceso de actualización en un comando                                   |
+| Sin tiempo real autorizado                                               | Solo programado            | Etiquetado explícito; interfaz de proveedor lista                                                          |
+| OpenFreeMap sin SLA                                                      | Mapa caído                 | Plan de contingencia PMTiles autoalojado                                                                   |
+| Edificios de OpenFreeMap solo desde z 14                                 | Sin vista amplia en 3D     | Pose 3D en z 14,6; alternativa de teselas propias documentada en docs/revision-2-2R §4                     |
+| Color de cubierta y oclusión ambiental no implementados en MapLibre 6.22 | Maqueta menos rica         | Luz y degradado vertical; adoptarlos cuando el motor los implemente (prueba que impide usarlos antes)      |
+| Alturas de edificios OSM incompletas en Valencia                         | 3D irregular               | Altura mínima por defecto discreta; el 3D es contexto, no dato                                             |
+| Subterráneo vs superficie sin dato oficial                               | Distinción imposible       | Solo con datos OSM verificados; si no, sin distinguir                                                      |
+| Proyectos futuros sin geometría                                          | Mapa vacío para ellos      | Ficha sin geometría; trazados aproximados solo a partir de cartografía oficial y etiquetados               |
+| Accesos solo en València ciudad                                          | Fichas incompletas         | Mostrar «sin datos de accesos» en vez de omitir en silencio                                                |
+| Peso de MapLibre (~ cientos de KB)                                       | Primera carga              | Chunk diferido; la cabecera y el buscador se pintan antes                                                  |
+| GPU débil en móviles                                                     | Fps bajos                  | Modo bajo rendimiento y 2D por defecto en móvil                                                            |
+| Licencias de fotos CC BY-SA                                              | Obligaciones de atribución | Manifiesto por foto y créditos visibles junto a la imagen                                                  |
+| Marca y logotipos de FGV                                                 | Riesgo legal               | No se usan; aviso «no oficial» permanente                                                                  |

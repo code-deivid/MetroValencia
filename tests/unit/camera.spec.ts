@@ -6,6 +6,7 @@ import {
   POSE_CITY_3D,
   cameraDuration,
   defaultDimension,
+  DEFAULT_3D_ON_DESKTOP,
   initialPose,
   isInside,
   normalizeBearing,
@@ -13,11 +14,9 @@ import {
 } from '@/map/camera'
 
 describe('camera presets', () => {
-  it('opens in 3D on desktop and 2D on tablets and phones', () => {
-    expect(defaultDimension(1440, false)).toBe('3d')
-    expect(defaultDimension(1024, false)).toBe('3d')
-    expect(defaultDimension(1023, false)).toBe('2d')
-    expect(defaultDimension(390, false)).toBe('2d')
+  it('opens in 2D everywhere while 3D is off by default (kept, one switch away)', () => {
+    expect(DEFAULT_3D_ON_DESKTOP).toBe(false)
+    for (const width of [1920, 1440, 1024, 390]) expect(defaultDimension(width, false)).toBe('2d')
   })
 
   it('never opens in 3D on low-power devices', () => {

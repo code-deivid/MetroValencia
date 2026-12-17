@@ -559,6 +559,7 @@ const renderFiles = {
           span: n.span,
           lines: n.lines,
           primary: n.primary,
+          ...(n.scale ? { scale: n.scale } : {}),
         },
         geometry: { type: 'Point', coordinates: round([n.coords], PRECISION)[0] },
       })),

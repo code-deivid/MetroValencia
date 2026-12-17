@@ -24,7 +24,7 @@ defineProps<{ side: 'left' | 'right'; open: boolean; label: string }>()
   display: flex;
   flex-direction: column;
   background: var(--paper);
-  overflow: hidden;
+  overflow: clip;
   transition:
     transform var(--dur-panel) var(--ease-out),
     visibility 0s linear var(--dur-panel);
@@ -41,16 +41,15 @@ defineProps<{ side: 'left' | 'right'; open: boolean; label: string }>()
   &--left {
     left: 0;
     width: var(--panel-left-w);
-    border-right: var(--rule) solid var(--rule-color);
     transform: translateX(-100%);
-    box-shadow: 1px 0 0 rgb(0 0 0 / 0.02);
+    box-shadow: var(--shadow-panel);
   }
 
   &--right {
     right: 0;
     width: var(--panel-right-w);
-    border-left: var(--rule) solid var(--rule-color);
     transform: translateX(100%);
+    box-shadow: var(--shadow-panel);
   }
 }
 </style>

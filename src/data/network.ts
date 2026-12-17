@@ -26,6 +26,26 @@ export interface NetworkStation {
   name: string
   kind: StationKind
   lines: string[]
+  /** Official position of the stop (GTFS), [lon, lat]. */
+  position: [number, number]
+}
+
+export type VariantRole = 'full' | 'partial' | 'skip-stop' | 'cross-track'
+
+/** A distinct stop sequence of a line (GTFS), in one direction. See docs/data/red-ferroviaria.md §7. */
+export interface NetworkVariant {
+  id: string
+  line: string
+  stops: string[]
+  origin: string
+  destination: string
+  headsigns: string[]
+  direction: 0 | 1
+  role: VariantRole
+  /** Scheduled trips over the whole validity period. */
+  trips: number
+  /** Median scheduled time between consecutive stops (s), from stop_times. */
+  legSeconds: number[]
 }
 
 export interface LaneProperties {
@@ -43,6 +63,8 @@ export interface StationNodeProperties {
   span: number
   lines: string[]
   primary: boolean
+  /** Near-contiguous platforms: one capsule in the overview, each platform when zoomed in. */
+  scale?: 'overview' | 'detail'
 }
 
 export interface StationLinkProperties {
@@ -72,6 +94,7 @@ export interface NetworkData {
   manifest: NetworkManifest
   lines: NetworkLine[]
   stations: Map<string, NetworkStation>
+  variants: NetworkVariant[]
   lanes: FeatureCollection<LineString, LaneProperties>
   stationGeometry: FeatureCollection<
     Point | LineString,
@@ -89,6 +112,8 @@ interface RawStation {
   name: string
   kind: StationKind
   lines: string[]
+  lon: number
+  lat: number
 }
 
 async function getJson<T>(url: string, fetcher: typeof fetch): Promise<T> {
@@ -106,10 +131,11 @@ export async function loadNetwork(
     fetcher(url, { cache: 'no-cache' }),
   )
   const baseUrl = `${root}${version}/`
-  const [manifest, rawLines, rawStations, lanes, stationGeometry] = await Promise.all([
+  const [manifest, rawLines, rawStations, rawVariants, lanes, stationGeometry] = await Promise.all([
     getJson<NetworkManifest>(`${baseUrl}manifest.json`, fetcher),
     getJson<RawLine[]>(`${baseUrl}service/lines.json`, fetcher),
     getJson<RawStation[]>(`${baseUrl}service/stations.json`, fetcher),
+    getJson<NetworkVariant[]>(`${baseUrl}service/variants.json`, fetcher),
     getJson<NetworkData['lanes']>(`${baseUrl}geometry/render-lanes.geojson`, fetcher),
     getJson<NetworkData['stationGeometry']>(`${baseUrl}geometry/render-stations.geojson`, fetcher),
   ])
@@ -118,8 +144,56 @@ export async function loadNetwork(
     ...line,
     destinations: destinations.map((side) => side.map((id) => `S${id}`)) as [string[], string[]],
   }))
-  const stations = new Map(
-    rawStations.map((s) => [s.id, { id: s.id, name: s.name, kind: s.kind, lines: s.lines }]),
+  const stations = new Map<string, NetworkStation>(
+    rawStations.map((s) => [
+      s.id,
+      { id: s.id, name: s.name, kind: s.kind, lines: s.lines, position: [s.lon, s.lat] },
+    ]),
   )
-  return { version, baseUrl, manifest, lines, stations, lanes, stationGeometry }
+  // Only what the app uses: the files also carry per-service counts and departure ranges.
+  const variants = rawVariants.map(
+    ({ id, line, stops, origin, destination, headsigns, direction, role, trips, legSeconds }) => ({
+      id,
+      line,
+      stops,
+      origin,
+      destination,
+      headsigns,
+      direction,
+      role,
+      trips,
+      legSeconds,
+    }),
+  )
+  return { version, baseUrl, manifest, lines, stations, variants, lanes, stationGeometry }
+}
+
+/** Track geometry of every variant (ODbL), loaded on demand to draw itineraries. */
+export interface TrackGeometry {
+  /** Variant id → segment ids in travel order; a leading "-" means the segment runs reversed. */
+  paths: Record<string, string[]>
+  segments: Map<string, [number, number][]>
+  /** Station id → its anchor on the track, per line where they differ. */
+  anchors: Record<string, { position: [number, number]; byLine?: Record<string, [number, number]> }>
+}
+
+export async function loadTrackGeometry(
+  baseUrl: string,
+  fetcher: typeof fetch = globalThis.fetch.bind(globalThis),
+): Promise<TrackGeometry> {
+  const [paths, segments, anchors] = await Promise.all([
+    getJson<TrackGeometry['paths']>(`${baseUrl}geometry/variant-paths.json`, fetcher),
+    getJson<FeatureCollection<LineString, { id: string }>>(
+      `${baseUrl}geometry/segments.geojson`,
+      fetcher,
+    ),
+    getJson<TrackGeometry['anchors']>(`${baseUrl}geometry/station-positions.json`, fetcher),
+  ])
+  return {
+    paths,
+    segments: new Map(
+      segments.features.map((f) => [f.properties.id, f.geometry.coordinates as [number, number][]]),
+    ),
+    anchors,
+  }
 }

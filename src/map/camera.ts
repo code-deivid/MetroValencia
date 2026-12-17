@@ -29,17 +29,18 @@ export const MAX_BOUNDS: Bounds = [
 export const MIN_ZOOM = 8.5
 export const MAX_ZOOM = 19
 export const MAX_PITCH_3D = 70
-export const PITCH_3D = 54
+export const PITCH_3D = 58
 
 /**
- * Desktop opening shot: from above Ciutat Vella, looking east along the Turia gardens toward
- * the City of Arts and Sciences, the port and the Mediterranean on the horizon.
+ * Desktop opening shot (revision 2.2-R, after the reference render): north-north-east over
+ * Ciutat Vella, with the Turia gardens crossing the frame and the shared trunk Xàtiva – Colón –
+ * Alameda in the middle. z14.6 because OpenFreeMap only carries buildings from z14.
  */
 export const POSE_CITY_3D: CameraPose = {
-  center: [-0.3625, 39.4668],
-  zoom: 14.05,
+  center: [-0.369, 39.4692],
+  zoom: 14.6,
   pitch: PITCH_3D,
-  bearing: 106,
+  bearing: 16,
 }
 
 /** Mobile opening shot: flat, north-up, whole city with the inner metropolitan ring. */
@@ -55,9 +56,15 @@ export function initialPose(dimension: Dimension): CameraPose {
   return { ...pose, center: [pose.center[0], pose.center[1]] }
 }
 
-/** Default view dimension for a viewport, before any user choice. */
+/**
+ * Default view dimension, before any user choice. Since 17/12/2026 the author prioritises the 2D
+ * geographic map everywhere; the 3D view stays one tap away (2D/3D switch) and fully working.
+ * To restore 3D on desktop: `viewportWidth >= 1024 && !lowPower ? '3d' : '2d'`.
+ */
+export const DEFAULT_3D_ON_DESKTOP = false
+
 export function defaultDimension(viewportWidth: number, lowPower: boolean): Dimension {
-  if (lowPower) return '2d'
+  if (lowPower || !DEFAULT_3D_ON_DESKTOP) return '2d'
   return viewportWidth >= 1024 ? '3d' : '2d'
 }
 

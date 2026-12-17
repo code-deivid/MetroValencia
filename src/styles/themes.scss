@@ -23,8 +23,9 @@
 
   /* Shape */
   --radius-plate: 3px;
-  --radius-control: 6px;
-  --radius-panel: 10px;
+  --radius-control: 8px;
+  --radius-panel: 14px;
+  --radius-pill: 999px;
   --rule: 1px;
 
   /* Layout */
@@ -45,26 +46,28 @@
   color-scheme: light;
 
   /* Light theme */
-  --paper: #fbfaf7;
+  --paper: #ffffff;
   --paper-raised: #ffffff;
-  --paper-sunk: #f3f0e8;
-  --ink: #1a1c1f;
-  --ink-2: #57544e;
-  --ink-3: #6c6861;
-  --rule-color: #e3dfd6;
-  --rule-strong: #cfc9bd;
+  --paper-sunk: #f4f4f1;
+  --ink: #17181a;
+  --ink-2: #55565a;
+  --ink-3: #6b6c70;
+  --rule-color: #e8e7e3;
+  --rule-strong: #d5d4cf;
   --hover-wash: rgb(26 28 31 / 0.05);
   --press-wash: rgb(26 28 31 / 0.09);
   --selected-wash: rgb(26 28 31 / 0.07);
   --focus-ring: #1a1c1f;
-  --focus-gap: #fbfaf7;
-  --shadow-raised: 0 1px 2px rgb(40 34 22 / 0.08), 0 4px 14px rgb(40 34 22 / 0.08);
-  --shadow-sheet: 0 -2px 6px rgb(40 34 22 / 0.06), 0 -10px 30px rgb(40 34 22 / 0.1);
+  --focus-gap: #ffffff;
+  --shadow-raised: 0 1px 2px rgb(20 24 30 / 0.06), 0 6px 20px rgb(20 24 30 / 0.1);
+  /* Panels attached to the map edge: a soft cast onto the map, no hard border. */
+  --shadow-panel: 0 0 1px rgb(20 24 30 / 0.12), 0 8px 28px rgb(20 24 30 / 0.08);
+  --shadow-sheet: 0 -2px 6px rgb(20 24 30 / 0.05), 0 -10px 30px rgb(20 24 30 / 0.09);
   --warn: #8a5b0b;
   --warn-wash: #f6ecd7;
   --danger: #a3271c;
   --selection: rgb(26 28 31 / 0.14);
-  --map-ground: #eeebe3;
+  --map-ground: #f2f1ed;
 }
 
 :root[data-theme='dark'] {
@@ -84,6 +87,7 @@
   --focus-ring: #edeae3;
   --focus-gap: #1b1e22;
   --shadow-raised: 0 1px 2px rgb(0 0 0 / 0.3), 0 6px 18px rgb(0 0 0 / 0.32);
+  --shadow-panel: 0 0 1px rgb(0 0 0 / 0.5), 0 8px 28px rgb(0 0 0 / 0.3);
   --shadow-sheet: 0 -2px 6px rgb(0 0 0 / 0.25), 0 -10px 30px rgb(0 0 0 / 0.35);
   --warn: #e2b45e;
   --warn-wash: #33291a;

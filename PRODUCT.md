@@ -3,7 +3,7 @@
 <!-- impeccable:product-schema 1 -->
 
 > Proyecto independiente y **no oficial**. No está afiliado a FGV ni a Metrovalencia.
-> Estado: Fase 0 (planificación). Hechos confirmados por el autor el 16/12/2026; lo no confirmado se marca como _[abierto]_.
+> Estado: Fase 2.2-R (revisión artística). Hechos confirmados por el autor el 16/12/2026 y el 17/12/2026; lo no confirmado se marca como _[abierto]_.
 
 ## Platform
 
@@ -54,7 +54,7 @@ No es una copia de la web oficial ni un mapa esquemático estático. Su mecanism
 - Panel de líneas con filtros, selección y diagrama vertical tipo Git Graph.
 - Ficha de estación: datos oficiales, correspondencias, accesibilidad, accesos, horarios, próximas salidas programadas, fotografía con licencia compatible.
 - Sección «Valencia del futuro» con selector Red actual / 2030 / 2050.
-- Planificador de trayectos dependiente de horarios (RAPTOR).
+- Planificador de trayectos dependiente de horarios (RAPTOR sobre el servicio GTFS; la geometría OSM solo dibuja el resultado), entre cualquiera de las 143 estaciones. Origen y destino desde el mapa, el buscador, el diagrama de línea, la ficha de estación («Salir desde aquí» / «Ir hasta aquí») y el panel del planificador, con intercambio. Resultado en el mapa (solo el tramo recorrido, chevrones animados en el sentido del viaje, transbordos destacados, resto atenuado) y en un panel con resumen, alternativas y diagrama vertical del itinerario; en móvil, hoja inferior. Diseño técnico: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) §8 bis.
 - Simulación opcional de trenes interpolados desde horarios, siempre etiquetada como estimación.
 - Idiomas: castellano (por defecto), valenciano, inglés.
 
@@ -66,6 +66,12 @@ No es una copia de la web oficial ni un mapa esquemático estático. Su mecanism
 - Fotografías: **solo Wikimedia Commons** con licencia compatible, registro de autor, licencia y origen. Sin imágenes generadas por IA presentadas como reales.
 - El GTFS se descarga manualmente (el NAP exige sesión). El autor lo proporcionará.
 - Sin commits ni despliegues sin autorización explícita del autor.
+
+**Dirección artística (17/12/2026):** la referencia principal es [docs/references/metrovlc-referencia-visual.webp](docs/references/metrovlc-referencia-visual.webp): maqueta urbana blanca y luminosa, verdes naturales, Mediterráneo claro, líneas gruesas con casco blanco por encima de la ciudad, estaciones con anillo del color de la línea y nombres en placas, interfaz blanca con paneles flotantes. Es una referencia de estilo, no de datos: su trazado, sus horarios, su logotipo y su fotografía no se copian. Auditoría y límites del motor: [docs/revision-2-2R/](docs/revision-2-2R/README.md).
+
+**Navegación (17/12/2026):** cabecera con identidad propia, secciones Mapa / Planificador / Valencia del futuro, buscador global de estaciones, idioma, tema e información. Panel izquierdo para la red (las 10 líneas con visibilidad y selección; diagrama vertical de la línea elegida). Panel derecho para la estación o el trayecto. Controles flotantes discretos (2D/3D, horizonte, zoom, brújula, ubicación, encuadre inicial, pantalla completa). Lo que aún no funciona se oculta o se marca como pendiente; nunca se muestran fotos, horarios ni datos ficticios como reales.
+
+**Prioridad funcional (17/12/2026):** antes que más estética, el mapa 2D, la búsqueda, la selección y los itinerarios. El 3D se mantiene, reversible, pero desactivado por defecto. El planificador v1 calcula itinerarios teóricos sobre las secuencias de paradas del GTFS (sin horarios ni calendarios). La interfaz los etiqueta así y solo muestra el tiempo a bordo de las medianas programadas, sin esperas ni disponibilidad de trenes. La L10 no comparte estación con el resto de la red y el GTFS no declara transbordos a pie: hasta tener una fuente oficial, esos trayectos se muestran como «sin itinerario». Vista esquemática alternativa: documentada como futuro (ROADMAP, Fase 2.4).
 
 **Abierto:**
 

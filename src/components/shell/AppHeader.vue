@@ -46,11 +46,11 @@ const ThemeIcon = computed(() =>
       <BrandMark :with-wordmark="!mobile" />
     </RouterLink>
 
+    <NavTabs v-if="!mobile" class="header__nav" />
+
     <div class="header__search">
       <SearchBox />
     </div>
-
-    <NavTabs v-if="!mobile" class="header__nav" />
 
     <div class="header__tools">
       <template v-if="!mobile">
@@ -63,7 +63,7 @@ const ThemeIcon = computed(() =>
         <IconButton
           :label="t('prefs.info')"
           :pressed="ui.contextPanel === 'about'"
-          @click="ui.openContext('about')"
+          @click="ui.toggleContext('about')"
         >
           <Info aria-hidden="true" />
         </IconButton>
@@ -72,7 +72,7 @@ const ThemeIcon = computed(() =>
         v-else
         :label="t('prefs.menu')"
         :pressed="ui.contextPanel === 'about'"
-        @click="ui.openContext('about')"
+        @click="ui.toggleContext('about')"
       >
         <MoreHorizontal aria-hidden="true" />
       </IconButton>
@@ -87,7 +87,9 @@ const ThemeIcon = computed(() =>
   position: relative;
   z-index: 40;
   display: grid;
-  grid-template-columns: auto minmax(12rem, 26rem) 1fr auto;
+  // Brand | sections | (air) search | tools: the reference's reading order, search on the right.
+  grid-template-columns: auto auto minmax(14rem, 26rem) auto;
+  justify-content: space-between;
   align-items: center;
   gap: var(--space-4);
   height: var(--header-h);
@@ -99,16 +101,34 @@ const ThemeIcon = computed(() =>
 }
 
 .header__brand {
+  position: relative;
   display: inline-flex;
   align-items: center;
   height: 100%;
-  padding-right: var(--space-2);
+  padding-right: var(--space-5);
   text-decoration: none;
   border-radius: var(--radius-control);
 }
 
+// A hairline between the identity and the sections, as in the reference.
+.header__brand::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 50%;
+  height: 1.5rem;
+  border-right: var(--rule) solid var(--rule-color);
+  transform: translateY(-50%);
+}
+
 .header__nav {
   justify-self: start;
+  margin-right: auto;
+}
+
+.header__search {
+  justify-self: end;
+  width: 100%;
 }
 
 .header__tools {
@@ -119,15 +139,24 @@ const ThemeIcon = computed(() =>
 
 @include below(desktop) {
   .header {
-    grid-template-columns: auto minmax(10rem, 1fr) auto auto;
+    grid-template-columns: auto auto minmax(10rem, 1fr) auto;
     gap: var(--space-3);
   }
 }
 
 .header--mobile {
   grid-template-columns: auto 1fr auto;
+  justify-content: stretch;
   gap: var(--space-2);
   padding: 0 var(--space-2) 0 var(--space-3);
   padding-top: env(safe-area-inset-top);
+
+  .header__brand {
+    padding-right: var(--space-2);
+
+    &::after {
+      display: none;
+    }
+  }
 }
 </style>

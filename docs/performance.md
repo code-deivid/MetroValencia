@@ -107,3 +107,59 @@ Las imágenes de estación (círculos y cápsulas) se dibujan en un lienzo bajo 
 | `NetworkPanel`                         |    ~3 kB |   5,1 kB |     1,8 kB |
 
 Nueva fuente: Barlow Condensed 700 para las placas (22 kB en woff2, subconjunto latino).
+
+## Fase 2.2-R · 17/12/2026 — revisión artística
+
+Mismo equipo, navegador y servidor de desarrollo, 1440×900. Pose inicial nueva (zoom 14,6, inclinación 58°, rumbo 16°). Red: 409 piezas de carril, 150 nodos, 5 enlaces; carriles por encima de los edificios 3D, placas de nombre.
+
+### Resultados
+
+| Prueba                                               | Resultado                                            |
+| ---------------------------------------------------- | ---------------------------------------------------- |
+| Mapa en reposo (3 s), antes y después de las pruebas | **0 fotogramas pintados**                            |
+| Rotación 3D de 90° en 2,8 s                          | 234 fotogramas/s, fotograma medio 4,2 ms, p95 5,0 ms |
+| Desplazamiento 3D de 600×200 px en 3 s               | 240 fotogramas/s, p95 4,8 ms                         |
+| Rotación 3D con CPU 6× más lenta                     | 26 fotogramas/s, fotograma medio 38 ms, p95 54 ms    |
+| Montón JS tras las pruebas                           | 220 MB (varias recargas en la misma pestaña)         |
+
+**Coste de la red, aislado.** Zoom hasta 11 en 3 s con la CPU 6× más lenta, recargando en cada pasada. Se mide desde la pose de la Fase 2.2 (z14,05, 54°, rumbo 106°) para comparar, y desde la pose nueva:
+
+| Pose              | Red          | Fotogramas/s | Fotograma medio |        p95 |
+| ----------------- | ------------ | -----------: | --------------: | ---------: |
+| Fase 2.2 (z14,05) | sin red      |        31–35 |    28,8–31,8 ms |   50–57 ms |
+| Fase 2.2 (z14,05) | red completa |        20–23 |    44,0–49,1 ms | 110–113 ms |
+| 2.2-R (z14,6)     | sin red      |           23 |         43,6 ms |      85 ms |
+| 2.2-R (z14,6)     | red completa |           14 |         71,7 ms |     177 ms |
+
+Lectura honesta:
+
+- **Hay una regresión con la CPU muy ralentizada**, no a velocidad real (rotación y desplazamiento siguen a 234–240 fps con p95 ≤ 5 ms). La red pasa de ~8 ms a ~15–28 ms por fotograma en un zoom amplio con CPU 6× más lenta, y el estilo base sin red pasa de ~15 a ~30 ms desde la misma pose.
+- **Causas probables:** la red dibujada por encima de los edificios 3D sale de la pasada de extrusiones y se compone aparte; las placas de nombre (icono estirable + texto) y los carriles más anchos; en el estilo base, edificios opacos, el borde del agua y los rótulos de barrio y monumentos más grandes. La pose nueva está más cerca y más inclinada: más teselas con edificios en pantalla.
+- Probado sin efecto apreciable: cortar las fuentes GeoJSON de la red en z14 (se conserva: no empeora y evita recortar en cada zoom), quitar la clave de orden del casco.
+- Se repartió el coste ocultando grupos: ninguna capa de la red explica por sí sola la diferencia (nombres −4 ms, nodos −7 ms, carriles −13 ms).
+- **Pendiente para la Fase 2.5:** perfilar con el panel de rendimiento de Chrome en un equipo modesto real y decidir con datos (opciones: menos rótulos base a zoom medio, carriles con una capa menos en 3D, `lowPower` sin placas).
+
+### Datos de la red
+
+| Archivo                            |    Tamaño |     gzip |
+| ---------------------------------- | --------: | -------: |
+| `geometry/render-lanes.geojson`    | 129,6 KiB | 18,7 KiB |
+| `geometry/render-stations.geojson` |  29,7 KiB |  2,8 KiB |
+
+Sin cambios apreciables en el resto. Imágenes de estación: además de círculos y cápsulas, una placa de nombre estirable por tema y círculos con anillo del color de cada línea (como máximo 10 colores más por tema), todas dibujadas bajo demanda.
+
+## Entregas A–C · 17/12/2026 — interacción, planificador y chevrones
+
+Chrome (Playwright, 1440×900, servidor de desarrollo), itinerario Mas del Rosari → Neptú (3 tramos), métricas de CDP durante 4 s con el mapa quieto:
+
+| Estado                             | Repintados del mapa por s | CPU del hilo principal |
+| ---------------------------------- | ------------------------: | ---------------------: |
+| Sin itinerario                     |                       0,3 |                  0,2 % |
+| Itinerario con chevrones animados  |                      19,3 |                  2,7 % |
+| Itinerario con movimiento reducido |                         0 |                  0,1 % |
+
+- El bucle de los chevrones está limitado a 30 fps (temporizador más `triggerRepaint`) y se detiene solo: sin itinerario no hay repintados; con la pestaña oculta MapLibre no pinta y el bucle no se reprograma.
+- La geometría de los chevrones se construye una vez por itinerario; por fotograma solo cambian dos uniformes. No hay elementos en el DOM por flecha.
+- Planificador sobre datos reales: de 1 a 6 ms por consulta en los trayectos habituales y 21 ms en el peor caso probado (Mas del Rosari → Neptú, 3 transbordos explorados).
+- Atenuación de la red con `setGlobalStateProperty`: transición de pintura, sin recargar fuentes ni capas.
+- Pendiente: repetir la medida con la CPU ralentizada ×6 y en un móvil real.

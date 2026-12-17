@@ -7,7 +7,7 @@ test.describe('mobile', () => {
     await page.goto('/')
     await waitForMap(page)
     await expect(page.getByRole('radio', { name: '2D' })).toHaveAttribute('aria-checked', 'true')
-    await expect(page.getByRole('link', { name: 'Planificar', exact: true })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Planificador', exact: true })).toBeVisible()
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
     expect(overflow).toBeLessThanOrEqual(0)
     expect(errors).toEqual([])

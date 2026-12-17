@@ -1,20 +1,28 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
+import { Map as MapIcon, Route, Clock } from 'lucide-vue-next'
 import { useI18n } from '@/i18n'
 
 defineProps<{ compact?: boolean }>()
 const { t } = useI18n()
 const items = [
-  { to: { name: 'map' }, key: 'nav.map' },
-  { to: { name: 'planner' }, key: 'nav.planner' },
-  { to: { name: 'future' }, key: 'nav.future' },
+  { to: { name: 'map' }, key: 'nav.map', short: 'nav.map', icon: MapIcon },
+  { to: { name: 'planner' }, key: 'nav.planner', short: 'nav.planner', icon: Route },
+  { to: { name: 'future' }, key: 'nav.future', short: 'nav.futureShort', icon: Clock },
 ] as const
 </script>
 
 <template>
   <nav class="tabs" :class="{ 'tabs--compact': compact }" :aria-label="t('nav.label')">
-    <RouterLink v-for="item in items" :key="item.key" :to="item.to" class="tabs__link">
-      {{ t(item.key) }}
+    <RouterLink
+      v-for="item in items"
+      :key="item.key"
+      :to="item.to"
+      class="tabs__link"
+      :title="compact ? undefined : t(item.key)"
+    >
+      <component :is="item.icon" v-if="!compact" class="tabs__icon" aria-hidden="true" />
+      <span class="tabs__label">{{ t(compact ? item.short : item.key) }}</span>
     </RouterLink>
   </nav>
 </template>
@@ -24,51 +32,68 @@ const items = [
 
 .tabs {
   display: flex;
-  align-items: stretch;
+  align-items: center;
   gap: var(--space-1);
   height: 100%;
 }
 
+// Sections as quiet pills; the current one sits on an ink wash (the interface accent is ink).
 .tabs__link {
-  position: relative;
   display: inline-flex;
   align-items: center;
+  gap: var(--space-2);
+  height: 2.25rem;
   padding: 0 var(--space-3);
+  border-radius: var(--radius-control);
   color: var(--ink-2);
   font-weight: 500;
   font-size: var(--text-md);
   text-decoration: none;
   white-space: nowrap;
-  transition: color var(--dur-fast) ease;
-
-  &::after {
-    content: '';
-    position: absolute;
-    left: var(--space-3);
-    right: var(--space-3);
-    bottom: -1px;
-    height: 2px;
-    background: var(--ink);
-    transform: scaleX(0);
-    transition: transform var(--dur-panel) var(--ease-out);
-  }
+  transition:
+    color var(--dur-fast) ease,
+    background-color var(--dur-fast) ease;
 
   @include hover {
     color: var(--ink);
+    background: var(--hover-wash);
   }
 
   &.router-link-exact-active {
     color: var(--ink);
     font-weight: 600;
-
-    &::after {
-      transform: scaleX(1);
-    }
+    background: var(--selected-wash);
   }
 
   &:focus-visible {
-    outline-offset: -4px;
-    border-radius: var(--radius-control);
+    outline-offset: 2px;
+  }
+}
+
+.tabs__icon {
+  width: 1.125rem;
+  height: 1.125rem;
+  stroke-width: 1.75;
+}
+
+// Narrow desktops and tablets: icons only (the label stays for assistive technology and as a
+// tooltip-free accessible name), so the search keeps its width and the tools stay visible.
+@media (max-width: 1199.98px) {
+  .tabs:not(.tabs--compact) {
+    .tabs__link {
+      padding: 0 var(--space-2);
+      width: 2.5rem;
+      justify-content: center;
+    }
+
+    .tabs__label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
   }
 }
 

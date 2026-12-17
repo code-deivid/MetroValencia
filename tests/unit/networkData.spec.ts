@@ -26,7 +26,32 @@ const files = {
     },
   ],
   'v1/service/stations.json': [
-    { id: 'S1', gtfsStopId: '1', name: 'Castelló', kind: 'single', lines: ['L1'] },
+    {
+      id: 'S1',
+      gtfsStopId: '1',
+      name: 'Castelló',
+      kind: 'single',
+      lines: ['L1'],
+      lon: -0.5,
+      lat: 39,
+    },
+  ],
+  'v1/service/variants.json': [
+    {
+      id: 'L1-1-39-abc',
+      line: 'L1',
+      stops: ['S1', 'S39'],
+      origin: 'S1',
+      destination: 'S39',
+      headsigns: ['Bétera'],
+      direction: 1,
+      role: 'full',
+      trips: 10,
+      legSeconds: [120],
+      tripsByService: { '1': 10 },
+      firstDeparture: 0,
+      lastDeparture: 1,
+    },
   ],
   'v1/geometry/render-lanes.geojson': { type: 'FeatureCollection', features: [] },
   'v1/geometry/render-stations.geojson': { type: 'FeatureCollection', features: [] },
@@ -40,6 +65,10 @@ describe('loadNetwork', () => {
     // GTFS stop ids become station ids (S…).
     expect(network.lines[0]!.destinations).toEqual([['S39'], ['S1']])
     expect(network.stations.get('S1')!.name).toBe('Castelló')
+    expect(network.stations.get('S1')!.position).toEqual([-0.5, 39])
+    // Only the fields the app uses are kept.
+    expect(network.variants[0]).not.toHaveProperty('tripsByService')
+    expect(network.variants[0]!.legSeconds).toEqual([120])
   })
 
   it('fails loudly when a file is missing', async () => {

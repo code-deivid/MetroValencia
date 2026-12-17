@@ -66,8 +66,30 @@ class FakeMap {
   setMaxPitch(v: number) {
     this.maxPitch = v
   }
-  getLayer() {
-    return {}
+  custom = new Map<string, unknown>()
+  styleLoaded = true
+  getLayer(id: string) {
+    return id === 'route-chevrons' ? this.custom.get(id) : {}
+  }
+  addLayer(layer: { id: string }, before?: string) {
+    this.custom.set(layer.id, { layer, before })
+  }
+  getLayersOrder() {
+    return ['route-casing', 'route-contour', 'route-line', 'label-landmark', 'route-stop']
+  }
+  isStyleLoaded() {
+    return this.styleLoaded
+  }
+  once(type: string, fn: (e: unknown) => void) {
+    const wrapped = (e: unknown) => {
+      this.off(type, wrapped)
+      fn(e)
+    }
+    return this.on(type, wrapped)
+  }
+  triggerRepaint() {}
+  isMoving() {
+    return false
   }
   setLayoutProperty(id: string, _p: string, v: string) {
     this.layout[id] = v
@@ -201,7 +223,7 @@ describe('MapEngine', () => {
     const map = latestMap()
     map.zoom = 12
     engine.setDimension('3d')
-    expect(map.easeCalls.at(-1)).toMatchObject({ zoom: 15 })
+    expect(map.easeCalls.at(-1)).toMatchObject({ zoom: 14.6 })
     expect(map.layout['building-3d']).toBe('visible')
     engine.destroy()
   })
@@ -240,6 +262,16 @@ describe('MapEngine', () => {
     const style = map.styles.at(-1) as { layers: { id: string }[] }
     expect(style.layers.some((l) => l.id === 'network-lane')).toBe(true)
     engine.destroy()
+  })
+
+  it('puts the direction chevrons back after a full style load, over the route line', () => {
+    new MapEngine(document.createElement('div'), init)
+    const map = latestMap()
+    map.fire('style.load')
+    expect(map.custom.get('route-chevrons')).toMatchObject({ before: 'label-landmark' })
+    map.custom.clear() // a full reload (retry) drops custom layers
+    map.fire('style.load')
+    expect(map.custom.has('route-chevrons')).toBe(true)
   })
 
   it('resolves station images on demand and ignores unknown ones', () => {

@@ -47,6 +47,8 @@
 
 .panel-footer__link {
   margin-left: auto;
+  flex-shrink: 0;
+  white-space: nowrap;
   padding: var(--space-1) 0;
   border: 0;
   background: none;

@@ -1,31 +1,404 @@
 <script setup lang="ts">
-import { PanelLeftClose, CalendarClock } from 'lucide-vue-next'
+import { computed } from 'vue'
+import { PanelLeftClose, ArrowUpDown, Route, Info, Ban, X } from 'lucide-vue-next'
 import { useI18n } from '@/i18n'
 import { useUi } from '@/stores/ui'
+import { useNetwork } from '@/stores/network'
+import { useExplore } from '@/stores/explore'
+import type { SearchResult } from '@/domain/search'
+import type { Journey } from '@/domain/planner'
 import PanelHeader from '@/components/ui/PanelHeader.vue'
 import IconButton from '@/components/ui/IconButton.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
+import StationCombobox from '@/components/search/StationCombobox.vue'
+import LinePlate from '@/components/network/LinePlate.vue'
+import JourneyDiagram from './JourneyDiagram.vue'
 
+/**
+ * Journey planner, first version: origin and destination among the 143 stations, itineraries
+ * from the GTFS stop sequences (theoretical: no timetable check yet), a diagram of the chosen
+ * one, and the itinerary drawn on the map.
+ */
 defineProps<{ variant?: 'panel' | 'sheet' }>()
 const { t } = useI18n()
 const ui = useUi()
+const network = useNetwork()
+const explore = useExplore()
+
+const originName = computed(() => (explore.origin ? network.stationName(explore.origin) : ''))
+const destinationName = computed(() =>
+  explore.destination ? network.stationName(explore.destination) : '',
+)
+
+const journeys = computed<Journey[]>(() =>
+  explore.result?.status === 'ok' ? explore.result.journeys : [],
+)
+
+function pick(set: (id: string | null) => void) {
+  return (result: SearchResult) => {
+    if (result.kind === 'station') set(result.station.id)
+  }
+}
+
+const lineById = (id: string) => network.data?.lines.find((l) => l.id === id)
+const minutes = (j: Journey) => Math.max(1, Math.round(j.seconds / 60))
+const transfers = (j: Journey) =>
+  j.transfers === 0
+    ? t('planner.direct')
+    : j.transfers === 1
+      ? t('planner.transfersOne')
+      : t('planner.transfersMany', { n: j.transfers })
 </script>
 
 <template>
   <div class="panel-body">
     <PanelHeader v-if="variant !== 'sheet'" :title="t('planner.title')">
+      <template #icon><Route /></template>
       <IconButton :label="t('panel.collapse')" @click="ui.toggleLeftPanel(false)">
         <PanelLeftClose aria-hidden="true" />
       </IconButton>
     </PanelHeader>
+
     <div class="panel-section">
-      <EmptyState :title="t('planner.pendingTitle')" :body="t('planner.pendingBody')">
-        <template #icon><CalendarClock /></template>
+      <div class="form">
+        <div class="form__rail" aria-hidden="true">
+          <span class="form__node form__node--origin" />
+          <span class="form__line" />
+          <span class="form__node form__node--destination" />
+        </div>
+        <div class="form__fields">
+          <StationCombobox
+            variant="field"
+            :label="t('planner.originLabel')"
+            :placeholder="t('planner.originPlaceholder')"
+            :value="originName"
+            @select="pick(explore.setOrigin)($event)"
+            @clear="explore.setOrigin(null)"
+          />
+          <StationCombobox
+            variant="field"
+            :label="t('planner.destinationLabel')"
+            :placeholder="t('planner.destinationPlaceholder')"
+            :value="destinationName"
+            @select="pick(explore.setDestination)($event)"
+            @clear="explore.setDestination(null)"
+          />
+        </div>
+        <IconButton
+          class="form__swap"
+          :label="t('planner.swap')"
+          :disabled="!explore.origin && !explore.destination"
+          @click="explore.swap()"
+        >
+          <ArrowUpDown aria-hidden="true" />
+        </IconButton>
+      </div>
+      <div class="form__foot">
+        <p class="form__hint">{{ t('planner.mapHint') }}</p>
+        <button
+          v-if="explore.origin || explore.destination"
+          type="button"
+          class="form__clear"
+          @click="explore.clearPlan()"
+        >
+          <X aria-hidden="true" />{{ t('planner.clear') }}
+        </button>
+      </div>
+    </div>
+
+    <div class="panel-section panel-section--ruled results" aria-live="polite">
+      <EmptyState
+        v-if="!explore.result"
+        :title="t('planner.emptyTitle')"
+        :body="t('planner.emptyBody')"
+      >
+        <template #icon><Route /></template>
       </EmptyState>
+
+      <p v-else-if="explore.result.status === 'same'" class="results__message">
+        {{ t('planner.same') }}
+      </p>
+
+      <EmptyState
+        v-else-if="explore.result.status === 'none' || explore.result.status === 'unknown'"
+        :title="t('planner.noneTitle')"
+        :body="
+          explore.result.status === 'none' && explore.result.reason === 'disconnected'
+            ? t('planner.noneDisconnected')
+            : t('planner.noneRoute')
+        "
+      >
+        <template #icon><Ban /></template>
+      </EmptyState>
+
+      <template v-else>
+        <div class="notice" role="note">
+          <Info aria-hidden="true" />
+          <p>
+            <strong>{{ t('planner.theoretical') }}.</strong> {{ t('planner.theoreticalBody') }}
+          </p>
+        </div>
+
+        <div
+          v-if="journeys.length > 1"
+          class="options"
+          role="radiogroup"
+          :aria-label="t('planner.optionsLabel')"
+        >
+          <button
+            v-for="(j, i) in journeys"
+            :key="i"
+            type="button"
+            class="option"
+            role="radio"
+            :aria-checked="explore.activeJourney === i"
+            @click="explore.chooseJourney(i)"
+          >
+            <span class="option__plates" aria-hidden="true">
+              <template v-for="(leg, k) in j.legs" :key="k">
+                <span v-if="k" class="option__sep">›</span>
+                <LinePlate
+                  v-if="lineById(leg.options[0]!.line)"
+                  size="sm"
+                  :ref-label="lineById(leg.options[0]!.line)!.ref"
+                  :color="lineById(leg.options[0]!.line)!.color"
+                  :text-color="lineById(leg.options[0]!.line)!.textColor"
+                />
+              </template>
+            </span>
+            <span class="option__meta">
+              {{ transfers(j) }} · {{ t('planner.minutes', { n: minutes(j) }) }}
+            </span>
+            <span class="visually-hidden">{{ t('planner.option', { n: i + 1 }) }}</span>
+          </button>
+        </div>
+
+        <div v-if="explore.journey" class="summary">
+          <p class="summary__main">
+            <strong :title="t('planner.minutesHint')">{{
+              t('planner.minutes', { n: minutes(explore.journey) })
+            }}</strong>
+            <span>{{ transfers(explore.journey) }}</span>
+            <span>{{ t('planner.stops', { n: explore.journey.stops }) }}</span>
+          </p>
+          <p class="summary__hint">{{ t('planner.minutesHint') }}</p>
+          <p v-if="explore.journey.occasional" class="summary__hint">
+            {{ t('planner.occasional') }}
+          </p>
+        </div>
+
+        <JourneyDiagram v-if="explore.journey" :journey="explore.journey" />
+
+        <p v-if="explore.trackStatus === 'loading'" class="results__message" role="status">
+          {{ t('planner.loadingTrack') }}
+        </p>
+        <p v-else-if="explore.trackStatus === 'error'" class="results__message" role="alert">
+          {{ t('planner.trackError') }}
+        </p>
+      </template>
     </div>
   </div>
 </template>
 
 <style scoped lang="scss">
 @use '@/styles/panel' as *;
+@use '@/styles/tokens' as *;
+
+.form {
+  display: grid;
+  grid-template-columns: 1rem 1fr auto;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.form__rail {
+  display: grid;
+  justify-items: center;
+  align-self: stretch;
+  grid-template-rows: 2.375rem 1fr 2.375rem;
+  padding: 0;
+}
+
+.form__node {
+  align-self: center;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+
+  &--origin {
+    box-shadow: inset 0 0 0 3px var(--ink);
+  }
+
+  &--destination {
+    background: var(--ink);
+  }
+}
+
+.form__line {
+  width: 2px;
+  margin: -0.25rem 0;
+  background: repeating-linear-gradient(var(--ink-3) 0 3px, transparent 3px 6px);
+}
+
+.form__fields {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.form__foot {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.form__hint {
+  color: var(--ink-2);
+  font-size: var(--text-xs);
+  text-wrap: pretty;
+}
+
+.form__clear {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--ink);
+  font-size: var(--text-xs);
+  font-weight: 600;
+
+  svg {
+    width: 0.875rem;
+    height: 0.875rem;
+    stroke-width: 2;
+  }
+
+  @include hover {
+    background: var(--hover-wash);
+  }
+}
+
+.results {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-content: start;
+}
+
+.results__message {
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+}
+
+.notice {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-control);
+  background: var(--paper-sunk);
+  color: var(--ink-2);
+  font-size: var(--text-xs);
+  text-wrap: pretty;
+
+  svg {
+    width: 0.9375rem;
+    height: 0.9375rem;
+    margin-top: 0.0625rem;
+    stroke-width: 2;
+  }
+
+  strong {
+    color: var(--ink);
+  }
+}
+
+.options {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.option {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+  min-height: 2.5rem;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  box-shadow: inset 0 0 0 var(--rule) var(--rule-color);
+  color: var(--ink);
+  text-align: left;
+
+  @include hover {
+    box-shadow: inset 0 0 0 var(--rule) var(--rule-strong);
+  }
+
+  &[aria-checked='true'] {
+    background: var(--selected-wash);
+    box-shadow: inset 0 0 0 1.5px var(--ink);
+  }
+}
+
+.option__plates {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.option__sep {
+  color: var(--ink-3);
+  font-weight: 600;
+}
+
+.option__meta {
+  color: var(--ink-2);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+
+.summary {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.summary__main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+  font-weight: 600;
+
+  strong {
+    color: var(--ink);
+    font-size: var(--text-lg);
+    font-weight: 700;
+  }
+}
+
+.summary__hint {
+  color: var(--ink-3);
+  font-size: var(--text-xs);
+  text-wrap: pretty;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 </style>

@@ -25,9 +25,18 @@ import {
   type StyleOptions,
 } from './style/buildStyle'
 import type { ThemeName } from './style/palettes'
-import { NETWORK_XRAY_LAYER } from './style/network'
 import { STATION_IMAGE_RATIO, stationImageFor } from './stationImages'
 import type { NetworkData } from '@/data/network'
+import { CHEVRON_LAYER, ChevronLayer, type ChevronLeg } from './chevrons'
+import {
+  EMPTY_ROUTE,
+  NO_FOCUS,
+  ROUTE_SOURCE,
+  SELECTED_SOURCE,
+  focusState,
+  type MapFocus,
+  type RouteFeatures,
+} from './style/focus'
 
 /**
  * Owns the MapLibre instance and every listener attached to it. Vue never sees the instance:
@@ -42,6 +51,24 @@ export type MapEngineEvent =
   | { type: 'error'; kind: MapErrorKind }
   | { type: 'recovered' }
   | { type: 'dimension'; dimension: Dimension }
+  /** The user clicked (or tapped) a station, a line or empty map. */
+  | { type: 'pick'; target: MapPick }
+
+export type MapPick =
+  { kind: 'station'; id: string } | { kind: 'line'; id: string } | { kind: 'none' }
+
+/** Layers that answer a click, most specific first. */
+const STATION_LAYERS = [
+  'route-key-stop',
+  'route-stop',
+  'network-station-node-detail',
+  'network-station-node',
+  'network-station-node-major',
+  'network-station-link',
+]
+const LINE_LAYERS = ['network-lane', 'network-contour']
+/** Fingers and mice miss thin lanes: picks search a small box around the pointer. */
+const PICK_RADIUS_PX = 8
 
 export interface CameraState {
   bearing: number
@@ -84,7 +111,12 @@ export class MapEngine {
   private readonly listeners = new Set<(event: MapEngineEvent) => void>()
   private readonly cameraListeners = new Set<(camera: CameraState) => void>()
   private readonly detach: Unsubscribe[] = []
-  private state: StyleOptions & { reducedMotion: boolean }
+  private state: StyleOptions & {
+    reducedMotion: boolean
+    focus: MapFocus
+    route: RouteFeatures
+    selected: [number, number] | null
+  }
   private padding: Padding
   private frame = 0
   private loadTimer: ReturnType<typeof setTimeout> | undefined
@@ -93,6 +125,9 @@ export class MapEngine {
   private errored = false
   private destroyed = false
   private readonly loadTimeoutMs: number
+  /** Direction marks over the itinerary (a custom WebGL layer, outside the style document). */
+  private readonly chevrons = new ChevronLayer()
+  private lastMove: (() => void) | null = null
   private retrying = false
 
   constructor(container: HTMLElement, init: EngineInit) {
@@ -104,7 +139,11 @@ export class MapEngine {
       reducedMotion: init.reducedMotion,
       userLocation: null,
       network: init.network ?? null,
+      focus: NO_FOCUS,
+      route: EMPTY_ROUTE,
+      selected: null,
     }
+    this.chevrons.setStill(init.reducedMotion)
     this.padding = init.padding ?? NO_PADDING
     this.loadTimeoutMs = init.loadTimeoutMs ?? 15000
     const pose = initialPose(this.state.dimension)
@@ -133,11 +172,16 @@ export class MapEngine {
       locale: { 'Map.Title': init.title },
     })
     this.map.setPadding(this.padding)
-    // Station nodes and capsules are drawn on demand, once per shape and theme.
+    // Station nodes, capsules and name plates are drawn on demand, once per shape and theme.
     this.map.setMissingStyleImageResolver((id) => {
       if (this.map.hasImage(id)) return
       const image = stationImageFor(id)
-      if (image) this.map.addImage(id, image, { pixelRatio: STATION_IMAGE_RATIO })
+      if (!image) return
+      const { stretchX, stretchY, content, ...pixels } = image
+      this.map.addImage(id, pixels, {
+        pixelRatio: STATION_IMAGE_RATIO,
+        ...(stretchX ? { stretchX, stretchY, content } : {}),
+      })
     })
     // Development-only handle for diagnostics and performance measurement; stripped from builds.
     if (import.meta.env.DEV) (globalThis as { __mvlcMap?: MapLibreMap }).__mvlcMap = this.map
@@ -188,8 +232,96 @@ export class MapEngine {
     this.applyStyle()
   }
 
+  /** Lines, nodes and names kept at full strength; the rest of the network is dimmed. */
+  setFocus(focus: MapFocus): void {
+    this.state.focus = focus
+    this.whenStyleReady(() => {
+      for (const [key, value] of Object.entries(focusState(focus)))
+        this.map.setGlobalStateProperty(key, value)
+    })
+  }
+
+  /** Draws an itinerary (or clears it with null). */
+  setRoute(route: RouteFeatures | null): void {
+    this.state.route = route ?? EMPTY_ROUTE
+    this.setSourceData(ROUTE_SOURCE, this.state.route)
+  }
+
+  /** Direction chevrons along the itinerary's rides, in travel order (or none with null). */
+  setArrows(legs: ChevronLeg[] | null): void {
+    this.chevrons.setLegs(legs)
+    this.whenStyleReady(() => this.ensureChevrons())
+  }
+
+  /** Marks the selected station on the map (or clears it with null). */
+  setSelected(position: [number, number] | null): void {
+    this.state.selected = position
+    this.setSourceData(SELECTED_SOURCE, {
+      type: 'FeatureCollection',
+      features: position
+        ? [{ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: position } }]
+        : [],
+    })
+  }
+
+  /** Brings a point into view, zooming in to at least `minZoom`. */
+  focusPoint(center: [number, number], minZoom = 14.5): void {
+    const zoom = Math.max(this.map.getZoom(), minZoom)
+    this.move(() =>
+      this.map.easeTo({
+        center,
+        zoom,
+        padding: this.padding,
+        duration: cameraDuration(CAMERA_MOVE_MS, this.state.reducedMotion),
+        easing: easeOutExpo,
+      }),
+    )
+  }
+
+  /** Frames a set of coordinates inside the visible area (panels excluded). */
+  fitTo(coordinates: [number, number][], maxZoom = 15.5): void {
+    if (!coordinates.length) return
+    let [w, s, e, n] = [Infinity, Infinity, -Infinity, -Infinity]
+    for (const [x, y] of coordinates) {
+      w = Math.min(w, x)
+      e = Math.max(e, x)
+      s = Math.min(s, y)
+      n = Math.max(n, y)
+    }
+    // Room for the station names at the ends, and for the map controls on the right.
+    const margin = { top: 56, bottom: 56, left: 64, right: 96 }
+    this.move(() =>
+      this.map.fitBounds(
+        [
+          [w, s],
+          [e, n],
+        ],
+        {
+          // Added to the map padding (the panels), which MapLibre already applies.
+          padding: margin,
+          maxZoom,
+          bearing: this.map.getBearing(),
+          pitch: this.map.getPitch(),
+          duration: cameraDuration(900, this.state.reducedMotion),
+          easing: easeOutExpo,
+        },
+      ),
+    )
+  }
+
+  /**
+   * Starts a programmed camera move and remembers it: if a panel opens meanwhile (the mobile
+   * sheet does, right after a selection), the move is restarted with the new padding instead of
+   * being cancelled by it.
+   */
+  private move(run: () => void): void {
+    this.lastMove = run
+    run()
+  }
+
   setReducedMotion(reducedMotion: boolean): void {
     this.state.reducedMotion = reducedMotion
+    this.chevrons.setStill(reducedMotion)
   }
 
   setLowPower(lowPower: boolean): void {
@@ -214,13 +346,12 @@ export class MapEngine {
       map.setMaxPitch(MAX_PITCH_3D)
       this.setLayerVisibility(BUILDING_3D_LAYER, true)
       this.setLayerVisibility(BUILDING_2D_LAYER, false)
-      this.setLayerVisibility(NETWORK_XRAY_LAYER, true)
       // Buildings stay solid: the tilt itself raises them, and when entering from far away the
       // zoom-interpolated height grows them from the ground. Rewriting the data-driven height
       // per frame would force MapLibre to re-lay out every tile, so it is deliberately avoided.
       map.setPaintProperty(BUILDING_3D_LAYER, 'fill-extrusion-opacity', BUILDING_OPACITY)
       // Below z14 there are no buildings to see: bring the city into range together with the tilt.
-      const zoom = map.getZoom() < 14 ? 15 : map.getZoom()
+      const zoom = map.getZoom() < 14.2 ? 14.6 : map.getZoom()
       map.easeTo({ pitch: pitchFor('3d', map.getPitch()), zoom, duration, easing: easeOutExpo })
     } else {
       // Flattening the camera lays the buildings down; the flat layer takes over once it is overhead.
@@ -230,7 +361,6 @@ export class MapEngine {
         map.setMaxPitch(0)
         this.setLayerVisibility(BUILDING_3D_LAYER, false)
         this.setLayerVisibility(BUILDING_2D_LAYER, true)
-        this.setLayerVisibility(NETWORK_XRAY_LAYER, false)
       }, duration + 50)
     }
     this.emit({ type: 'dimension', dimension })
@@ -257,6 +387,11 @@ export class MapEngine {
 
   setPadding(padding: Padding, animate = true): void {
     this.padding = padding
+    if (this.lastMove && this.map.isMoving()) {
+      this.map.setPadding(padding)
+      this.lastMove()
+      return
+    }
     this.map.easeTo({
       padding,
       duration: animate ? cameraDuration(320, this.state.reducedMotion) : 0,
@@ -324,6 +459,55 @@ export class MapEngine {
   private applyStyle(): void {
     // diff: true turns theme and locale changes into paint/layout updates without reloading tiles.
     this.map.setStyle(buildStyle(this.state), { diff: true })
+    this.whenStyleReady(() => this.ensureChevrons())
+  }
+
+  /**
+   * Custom layers are not part of the style document: a full style load drops them, so the
+   * layer is (re)added after every load, just over the itinerary's line.
+   */
+  private ensureChevrons(): void {
+    if (this.destroyed || this.map.getLayer(CHEVRON_LAYER)) return
+    if (!this.map.getLayer('route-line')) return
+    // Right over the itinerary's line: under every label, node and station marker.
+    const ids = this.map.getLayersOrder()
+    const before = ids[ids.indexOf('route-line') + 1]
+    this.map.addLayer(this.chevrons, before)
+  }
+
+  private setSourceData(id: string, data: GeoJSON.GeoJSON): void {
+    const source = this.map.getSource(id)
+    if (source && 'setData' in source && typeof source.setData === 'function') source.setData(data)
+  }
+
+  /** Runs `fn` now if the style can take changes, or once it has loaded. */
+  private whenStyleReady(fn: () => void): void {
+    if (this.map.isStyleLoaded()) fn()
+    else this.map.once('idle', () => !this.destroyed && fn())
+  }
+
+  /** The station or line under a point of the canvas, stations first. */
+  pickAt(point: { x: number; y: number }): MapPick {
+    const box: [[number, number], [number, number]] = [
+      [point.x - PICK_RADIUS_PX, point.y - PICK_RADIUS_PX],
+      [point.x + PICK_RADIUS_PX, point.y + PICK_RADIUS_PX],
+    ]
+    const present = (ids: string[]) => ids.filter((id) => this.map.getLayer(id))
+    const stations = present(STATION_LAYERS)
+    if (stations.length) {
+      const hit = this.map.queryRenderedFeatures(box, { layers: stations })[0]
+      const id = hit?.properties?.station as string | undefined
+      if (id) return { kind: 'station', id }
+    }
+    // During an itinerary (no line in focus) the network lanes do not answer; with a line
+    // selected, any lane does, so another line can be chosen straight from the map.
+    const lines = present(LINE_LAYERS)
+    if (lines.length && this.state.focus.lines?.length !== 0) {
+      const hit = this.map.queryRenderedFeatures(box, { layers: lines })[0]
+      const id = hit?.properties?.line as string | undefined
+      if (id) return { kind: 'line', id }
+    }
+    return { kind: 'none' }
   }
 
   private setLayerVisibility(id: string, visible: boolean): void {
@@ -345,6 +529,8 @@ export class MapEngine {
   private bindEvents(): void {
     // MapLibre also fires `load` when the basemap source failed (nothing left to wait for):
     // in that case the error state must stand until tiles really arrive.
+    // A full style load (first load, retry) drops custom layers: put the chevrons back.
+    this.listen('style.load', () => this.ensureChevrons())
     this.listen('load', () => {
       if (!this.errored) this.emit({ type: 'ready' })
     })
@@ -375,6 +561,26 @@ export class MapEngine {
       if (!this.basemapLoaded) this.fail('tiles')
       if (import.meta.env.DEV) console.warn('[map]', event.error?.message ?? event)
     })
+
+    this.listen('click', (event: { point: { x: number; y: number } }) => {
+      this.emit({ type: 'pick', target: this.pickAt(event.point) })
+    })
+
+    // Pointer cursor over anything clickable, checked at most once per frame.
+    let hoverFrame = 0
+    let hoverPoint: { x: number; y: number } | null = null
+    this.listen('mousemove', (event: { point: { x: number; y: number } }) => {
+      hoverPoint = event.point
+      if (hoverFrame) return
+      hoverFrame = requestAnimationFrame(() => {
+        hoverFrame = 0
+        // Not while the camera moves: a drag would query the map on every frame for nothing.
+        if (!hoverPoint || this.destroyed || this.map.isMoving()) return
+        const pick = this.pickAt(hoverPoint)
+        this.map.getCanvas().style.cursor = pick.kind === 'none' ? '' : 'pointer'
+      })
+    })
+    this.detach.push(() => cancelAnimationFrame(hoverFrame))
 
     this.listen('webglcontextlost', () => this.fail('webgl-lost'))
     this.listen('webglcontextrestored', () => {

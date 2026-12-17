@@ -1,12 +1,18 @@
 <script setup lang="ts">
 /** Line plate: the line number on its approved colour, in Barlow Condensed (DESIGN.md, plate). */
-defineProps<{ refLabel: string; color: string; textColor: string }>()
+withDefaults(
+  defineProps<{ refLabel: string; color: string; textColor: string; size?: 'md' | 'sm' }>(),
+  { size: 'md' },
+)
 </script>
 
 <template>
-  <span class="plate tabular" :style="{ '--plate-bg': color, '--plate-fg': textColor }">{{
-    refLabel
-  }}</span>
+  <span
+    class="plate tabular"
+    :class="`plate--${size}`"
+    :style="{ '--plate-bg': color, '--plate-fg': textColor }"
+    >{{ refLabel }}</span
+  >
 </template>
 
 <style scoped lang="scss">
@@ -26,5 +32,13 @@ defineProps<{ refLabel: string; color: string; textColor: string }>()
   font-weight: 700;
   line-height: 1;
   letter-spacing: 0.01em;
+}
+
+// Inline plates: search results, station cards, itinerary steps.
+.plate--sm {
+  min-width: 1.375rem;
+  height: 1.125rem;
+  padding: 0 0.25rem;
+  font-size: 0.8125rem;
 }
 </style>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ChevronDown } from 'lucide-vue-next'
 import { useI18n } from '@/i18n'
 
 /**
@@ -9,8 +10,12 @@ const { t } = useI18n()
 </script>
 
 <template>
-  <section class="legend" aria-labelledby="legend-title">
-    <h3 id="legend-title" class="legend__title">{{ t('network.legendTitle') }}</h3>
+  <!-- Folded by default: the map explains itself; the grammar is there for whoever asks. -->
+  <details class="legend">
+    <summary class="legend__title">
+      {{ t('network.legendTitle') }}
+      <ChevronDown class="legend__chevron" aria-hidden="true" />
+    </summary>
     <ul class="legend__list">
       <li class="legend__item">
         <svg viewBox="0 0 56 24" aria-hidden="true">
@@ -56,20 +61,51 @@ const { t } = useI18n()
         <span>{{ t('network.legendTunnel') }}</span>
       </li>
     </ul>
-  </section>
+  </details>
 </template>
 
 <style scoped lang="scss">
 .legend__title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 2.25rem;
+  margin: 0 calc(-1 * var(--space-2));
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-control);
   font-size: var(--text-sm);
   font-weight: 600;
   color: var(--ink);
+  list-style: none;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) ease;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      background: var(--hover-wash);
+    }
+  }
+}
+
+.legend__chevron {
+  width: 1rem;
+  height: 1rem;
+  color: var(--ink-2);
+  transition: transform var(--dur-fast) var(--ease-out);
+
+  .legend[open] & {
+    transform: rotate(180deg);
+  }
 }
 
 .legend__list {
   display: grid;
   gap: var(--space-1);
-  margin: var(--space-3) 0 0;
+  margin: var(--space-2) 0 0;
   padding: 0;
   list-style: none;
 }

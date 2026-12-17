@@ -73,6 +73,16 @@ async function locate() {
 </script>
 
 <template>
+  <!-- Desktop: the view switch floats at the top-left of the map, as in the reference. -->
+  <SegmentedControl
+    v-if="!compact"
+    v-model="ui.dimension"
+    class="view-switch"
+    :class="{ 'view-switch--after-reveal': !ui.leftPanelOpen }"
+    :label="t('map.dimensionLabel')"
+    :options="dimensionOptions"
+    tone="contrast"
+  />
   <div
     class="controls"
     :class="{ 'controls--compact': compact }"
@@ -80,6 +90,7 @@ async function locate() {
     :aria-label="t('map.controlsLabel')"
   >
     <SegmentedControl
+      v-if="compact"
       v-model="ui.dimension"
       class="controls__dimension"
       :label="t('map.dimensionLabel')"
@@ -179,6 +190,19 @@ async function locate() {
     bottom var(--dur-sheet) var(--ease-drawer);
 }
 
+.view-switch {
+  position: absolute;
+  top: var(--space-3);
+  left: calc(var(--inset-left) + var(--space-3));
+  z-index: 10;
+  transition: left var(--dur-panel) var(--ease-out);
+}
+
+// With the network panel hidden, its reveal button takes the corner: the switch sits beside it.
+.view-switch--after-reveal {
+  left: calc(var(--inset-left) + var(--space-3) * 2 + var(--control-size) - var(--space-1));
+}
+
 .controls--compact {
   top: var(--space-3);
   bottom: auto;
@@ -194,7 +218,7 @@ async function locate() {
 .controls__group {
   display: flex;
   flex-direction: column;
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-panel);
   background: var(--paper-raised);
   box-shadow:
     0 0 0 var(--rule) var(--rule-color),

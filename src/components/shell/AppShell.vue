@@ -16,6 +16,8 @@ import MapStage from '@/components/map/MapStage.vue'
 import SidePanel from '@/components/ui/SidePanel.vue'
 import BottomSheet from '@/components/ui/BottomSheet.vue'
 import AboutPanel from '@/components/about/AboutPanel.vue'
+import StationCard from '@/components/station/StationCard.vue'
+import { useExplore } from '@/stores/explore'
 
 const PANEL_LEFT_PX = 320
 const PANEL_RIGHT_PX = 380
@@ -24,6 +26,10 @@ const { t } = useI18n()
 const ui = useUi()
 usePreferences()
 const route = useRoute()
+const explore = useExplore()
+const contextLabel = computed(() =>
+  ui.contextPanel === 'station' ? t('station.label') : t('about.title'),
+)
 const { mode, isMobile } = useLayout()
 provideMapHandle()
 
@@ -113,9 +119,14 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKey))
           </button>
         </Transition>
 
-        <SidePanel side="right" :open="ui.contextPanel === 'about'" :label="t('about.title')">
+        <SidePanel side="right" :open="ui.contextPanel !== null" :label="contextLabel">
           <div class="scroll">
-            <AboutPanel :show-preferences="false" />
+            <StationCard
+              v-if="ui.contextPanel === 'station' && explore.stationId"
+              :key="explore.stationId"
+              :station-id="explore.stationId"
+            />
+            <AboutPanel v-else-if="ui.contextPanel === 'about'" :show-preferences="false" />
           </div>
         </SidePanel>
       </template>
@@ -123,7 +134,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKey))
       <BottomSheet
         v-else
         v-model:snap="ui.sheetSnap"
-        :label="ui.contextPanel ? t('about.title') : t('network.title')"
+        :label="ui.contextPanel ? contextLabel : t('network.title')"
         :handle-label="t('sheet.handle')"
         :expand-label="t('sheet.expand')"
         :collapse-label="t('sheet.collapse')"
@@ -141,7 +152,13 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKey))
             /><span class="tabular">{{ dataStatus.label.value }}</span>
           </p>
         </template>
-        <AboutPanel v-if="ui.contextPanel === 'about'" :show-preferences="true" />
+        <StationCard
+          v-if="ui.contextPanel === 'station' && explore.stationId"
+          :key="explore.stationId"
+          :station-id="explore.stationId"
+          variant="sheet"
+        />
+        <AboutPanel v-else-if="ui.contextPanel === 'about'" :show-preferences="true" />
         <RouterView v-else v-slot="{ Component }">
           <component :is="Component" variant="sheet" />
         </RouterView>
@@ -162,11 +179,13 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKey))
   position: relative;
   flex: 1;
   min-height: 0;
-  overflow: hidden;
+  // clip, not hidden: a focused field near an edge must never scroll the whole stage sideways.
+  overflow: clip;
 }
 
 .scroll {
   height: 100%;
+  overflow-x: clip;
   overflow-y: auto;
   overscroll-behavior: contain;
 }

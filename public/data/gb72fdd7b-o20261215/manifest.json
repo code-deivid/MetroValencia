@@ -1,6 +1,6 @@
 {
   "version": "gb72fdd7b-o20261215",
-  "generatedAt": "2026-12-16T18:43:03.006Z",
+  "generatedAt": "2026-12-17T00:02:25.492Z",
   "sources": {
     "gtfs": {
       "file": "metrovalencia.zip",
@@ -68,13 +68,13 @@
       "license": "ODbL-1.0"
     },
     "geometry/render-lanes.geojson": {
-      "bytes": 140380,
-      "sha256": "f63dcc02092a6f2bca548771336c12426b79b5a799cab6a9c301fbe119a89dcc",
+      "bytes": 132748,
+      "sha256": "e785e13edd372b9c06c5f2225e697edf96b30a7b656f0f1767e97bdfd1412dbe",
       "license": "ODbL-1.0"
     },
     "geometry/render-stations.geojson": {
-      "bytes": 29911,
-      "sha256": "f566eb64836d924d99f707de09f7434d4f1366f10717471b66c3790fddef07c7",
+      "bytes": 30438,
+      "sha256": "e3f1bd616c3db61ab81217a557921e92d2fc19433d441dcdffac79329452f3a1",
       "license": "ODbL-1.0"
     }
   }

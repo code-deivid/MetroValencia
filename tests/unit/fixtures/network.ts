@@ -1,4 +1,4 @@
-import type { NetworkData } from '@/data/network'
+import type { NetworkData, NetworkStation } from '@/data/network'
 
 /** Two lines sharing one lane pair and a capsule station: enough to exercise the map style. */
 export function sampleNetwork(): NetworkData {
@@ -44,10 +44,20 @@ export function sampleNetwork(): NetworkData {
       },
     ],
     stations: new Map([
-      ['S1', { id: 'S1', name: 'Uno', kind: 'single' as const, lines: ['L1'] }],
-      ['S2', { id: 'S2', name: 'Dos', kind: 'single' as const, lines: ['L4'] }],
-      ['S3', { id: 'S3', name: 'Tres', kind: 'interchange' as const, lines: ['L1', 'L4'] }],
-    ]),
+      ['S1', { id: 'S1', name: 'Uno', kind: 'single', lines: ['L1'], position: [-0.39, 39.47] }],
+      ['S2', { id: 'S2', name: 'Dos', kind: 'single', lines: ['L4'], position: [-0.37, 39.48] }],
+      [
+        'S3',
+        {
+          id: 'S3',
+          name: 'Tres',
+          kind: 'interchange',
+          lines: ['L1', 'L4'],
+          position: [-0.37, 39.47],
+        },
+      ],
+    ] as const satisfies ReadonlyArray<readonly [string, NetworkStation]>),
+    variants: [],
     lanes: {
       type: 'FeatureCollection',
       features: (['L1', 'L4'] as const).map((line, i) => ({

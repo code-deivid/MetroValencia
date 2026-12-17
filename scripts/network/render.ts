@@ -69,6 +69,11 @@ export interface StationNode {
   /** Carriles que atraviesan la cápsula sin parar en la estación. */
   passing: string[]
   primary: boolean
+  /**
+   * Andenes casi contiguos: `overview` es la cápsula única de la vista general; `detail`, cada
+   * andén por separado, que se dibuja a partir de DETAIL_ZOOM (cliente). Sin valor: siempre.
+   */
+  scale?: 'overview' | 'detail'
 }
 
 export interface StationLink {
@@ -103,6 +108,9 @@ export const PARALLEL_METERS = 22
 export const PARALLEL_MIN_RUN = 150
 /** Distancia máxima para unir el final de un tramo y el comienzo del siguiente de una línea (m). */
 export const GAP_METERS = 40
+/** Andenes de una estación a menos de esta distancia, sobre vías paralelas, comparten cápsula. */
+export const MERGE_METERS = 25
+export const MERGE_BEARING = 25
 
 const keyOf = (c: LonLat) => `${c[0]},${c[1]}`
 const byOrder = (order: string[]) => (a: string, b: string) => order.indexOf(a) - order.indexOf(b)
@@ -515,40 +523,85 @@ function junctionOffset(
   return ((here + there) / 2) * outOfC
 }
 
-function piecesFor(
-  length: number,
-  startValue: number,
-  own: number,
-  endValue: number,
-): { offset: number; from: number; to: number }[] {
+/**
+ * Desplazamiento de un carril a lo largo de su cadena como función continua, lineal a trozos:
+ * nudos `[distancia, valor]`, constante fuera de ellos. Las contribuciones (transición en los nudos,
+ * vías paralelas) se suman como funciones continuas y solo después se escalonan; sumar dos
+ * escalonados con cortes distintos producía dientes de sierra (L5/L7 junto a Alameda).
+ */
+type Knot = [number, number]
+
+/** Transición en los dos extremos: del valor del nudo al propio en TRANSITION_METERS. */
+function junctionKnots(length: number, startValue: number, own: number, endValue: number): Knot[] {
   const t = Math.min(TRANSITION_METERS, length / 2)
-  const out: { offset: number; from: number; to: number }[] = []
-  // Escalones proporcionales al salto (TRANSITION_STEPS por carril completo).
-  const stepsFor = (d: number) => Math.max(1, Math.round(TRANSITION_STEPS * Math.abs(d)))
-  let from = 0
-  let to = length
-  if (startValue !== own) {
-    const k = stepsFor(own - startValue)
-    for (let i = 0; i < k; i++)
-      out.push({
-        offset: startValue + ((own - startValue) * i) / k,
-        from: (t * i) / k,
-        to: (t * (i + 1)) / k,
-      })
-    from = t
+  return [
+    [0, startValue],
+    [t, own],
+    [length - t, own],
+    [length, endValue],
+  ]
+}
+
+function evalKnots(knots: Knot[], x: number): number {
+  const first = knots[0]!
+  const last = knots[knots.length - 1]!
+  if (x <= first[0]) return first[1]
+  if (x >= last[0]) return last[1]
+  for (let i = 1; i < knots.length; i++) {
+    const [x1, v1] = knots[i]!
+    if (x > x1) continue
+    const [x0, v0] = knots[i - 1]!
+    return x1 - x0 < 1e-9 ? v1 : v0 + ((v1 - v0) * (x - x0)) / (x1 - x0)
   }
-  if (endValue !== own) to = length - t
-  if (to > from) out.push({ offset: own, from, to })
-  if (endValue !== own) {
-    const k = stepsFor(endValue - own)
-    for (let i = 0; i < k; i++)
-      out.push({
-        offset: own + ((endValue - own) * (i + 1)) / k,
-        from: length - t + (t * i) / k,
-        to: length - t + (t * (i + 1)) / k,
-      })
+  return last[1]
+}
+
+/**
+ * Escalona la suma de funciones: cada tramo lineal se divide en escalones (TRANSITION_STEPS por
+ * carril de salto) cuyo primer y último valor coinciden con los extremos del tramo, de modo que dos
+ * cadenas que se encuentran en un nudo llegan exactamente al mismo valor.
+ */
+function stepPieces(length: number, fns: Knot[][]): Piece[] {
+  const xs = [
+    ...new Set(
+      [0, length, ...fns.flatMap((f) => f.map(([x]) => x))].filter((x) => x >= 0 && x <= length),
+    ),
+  ].sort((a, b) => a - b)
+  const g = (x: number) => fns.reduce((sum, f) => sum + evalKnots(f, x), 0)
+  const out: Piece[] = []
+  const push = (offset: number, from: number, to: number) => {
+    const last = out[out.length - 1]
+    if (last && Math.abs(last.offset - offset) < 1e-9) last.to = to
+    else out.push({ offset, from, to })
   }
-  return out
+  for (let i = 0; i + 1 < xs.length; i++) {
+    const a = xs[i]!
+    const b = xs[i + 1]!
+    if (b - a < 1e-6) continue
+    const ga = g(a + 1e-9)
+    const gb = g(b - 1e-9)
+    if (Math.abs(gb - ga) < 1e-9) {
+      push(ga, a, b)
+      continue
+    }
+    const k = Math.max(2, Math.round(TRANSITION_STEPS * Math.abs(gb - ga)) + 1)
+    for (let j = 0; j < k; j++)
+      push(ga + ((gb - ga) * j) / (k - 1), a + ((b - a) * j) / k, a + ((b - a) * (j + 1)) / k)
+  }
+  // Un escalón aislado que retrocede menos de un décimo de carril (dos rampas que se cruzan con
+  // pendientes opuestas) se percibe como un temblor: se iguala al anterior.
+  for (let i = 1; i + 1 < out.length; i++) {
+    const a = out[i]!.offset - out[i - 1]!.offset
+    const b = out[i + 1]!.offset - out[i]!.offset
+    if (a * b < 0 && Math.abs(a) < 0.1) out[i]!.offset = out[i - 1]!.offset
+  }
+  const merged: Piece[] = []
+  for (const p of out) {
+    const last = merged[merged.length - 1]
+    if (last && Math.abs(last.offset - p.offset) < 1e-9) last.to = p.to
+    else merged.push({ ...p })
+  }
+  return merged
 }
 
 /** Tramos de túnel de una cadena como intervalos de distancia. */
@@ -575,8 +628,8 @@ type Piece = { offset: number; from: number; to: number }
  * (p. ej. el tranvía junto al metro). Allí cada haz se desplaza hacia fuera la mitad del ancho del
  * otro, como si fueran un único haz: a zoom bajo no se pisan y a zoom alto conservan su vía.
  */
-function parallelShifts(chains: Chain[]): Map<string, Piece[]> {
-  const out = new Map<string, Piece[]>()
+function parallelShifts(chains: Chain[]): Map<string, Knot[][]> {
+  const out = new Map<string, Knot[][]>()
   const pad = PARALLEL_METERS / 80000
   const box = (c: Chain) => {
     const xs = c.coords.map((p) => p[0])
@@ -633,55 +686,65 @@ function parallelShifts(chains: Chain[]): Map<string, Piece[]> {
     }
     const kept = runs.filter((r) => r.shift !== 0 && r.to - r.from >= PARALLEL_MIN_RUN)
     if (!kept.length) continue
-    const pieces: Piece[] = []
+    const fns: Knot[][] = []
     for (const r of kept) {
       const t = Math.min(TRANSITION_METERS, (r.to - r.from) / 3)
-      const k = Math.max(1, Math.round(TRANSITION_STEPS * Math.abs(r.shift)))
       const from = Math.max(0, r.from - t / 2)
       const to = Math.min(c.length, r.to + t / 2)
-      for (let i = 0; i < k; i++)
-        pieces.push({
-          offset: (r.shift * (i + 1)) / (k + 1),
-          from: from + (t * i) / k,
-          to: from + (t * (i + 1)) / k,
-        })
-      pieces.push({ offset: r.shift, from: from + t, to: to - t })
-      for (let i = 0; i < k; i++)
-        pieces.push({
-          offset: (r.shift * (k - i)) / (k + 1),
-          from: to - t + (t * i) / k,
-          to: to - t + (t * (i + 1)) / k,
-        })
+      const mid = (from + to) / 2
+      fns.push([
+        [from, 0],
+        [Math.min(from + t, mid), r.shift],
+        [Math.max(to - t, mid), r.shift],
+        [to, 0],
+      ])
     }
-    out.set(c.id, pieces)
-  }
-  return out
-}
-
-/** Suma de dos funciones escalonadas de desplazamiento (la segunda vale 0 fuera de sus piezas). */
-function addPieces(base: Piece[], extra: Piece[] | undefined): Piece[] {
-  if (!extra?.length) return base
-  const cuts = new Set<number>()
-  for (const p of [...base, ...extra]) {
-    cuts.add(p.from)
-    cuts.add(p.to)
-  }
-  const xs = [...cuts].sort((a, b) => a - b)
-  const value = (list: Piece[], x: number) => list.find((p) => x >= p.from && x < p.to)?.offset ?? 0
-  const out: Piece[] = []
-  for (let i = 0; i + 1 < xs.length; i++) {
-    const mid = (xs[i]! + xs[i + 1]!) / 2
-    if (!base.some((p) => mid >= p.from && mid < p.to)) continue
-    const offset = value(base, mid) + value(extra, mid)
-    const last = out[out.length - 1]
-    if (last && Math.abs(last.offset - offset) < 1e-9 && Math.abs(last.to - xs[i]!) < 1e-9)
-      last.to = xs[i + 1]!
-    else out.push({ offset, from: xs[i]!, to: xs[i + 1]! })
+    out.set(c.id, fns)
   }
   return out
 }
 
 // ── 5. Estaciones ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Andenes casi contiguos de una misma estación sobre vías paralelas (Alameda, Empalme) se solapan
+ * en la vista general: se añade una cápsula única (`overview`) en el punto medio que abarca los
+ * carriles de ambos. Los andenes se conservan como `detail`: a zoom alto la separación real de las
+ * vías supera la anchura de los carriles y una sola cápsula ya no los alcanzaría. Solo si las vías
+ * son paralelas (rumbos a ±MERGE_BEARING); un cruce a distinto nivel (Àngel Guimerà) no se une.
+ */
+function mergeNearNodes(built: StationNode[]): StationNode[] {
+  const merged: StationNode[] = []
+  for (let i = 0; i < built.length; i++)
+    for (let j = i + 1; j < built.length; j++) {
+      const a = built[i]!
+      const b = built[j]!
+      if (a.scale || b.scale) continue
+      const diff = Math.abs(turn(a.bearing, b.bearing))
+      const parallel = diff <= MERGE_BEARING || diff >= 180 - MERGE_BEARING
+      if (!parallel || meters(a.coords, b.coords) > MERGE_METERS) continue
+      // En sentido contrario, los carriles de b están en el marco opuesto.
+      const sign = diff > 90 ? -1 : 1
+      const lo = Math.min(a.center - a.span / 2, sign * b.center - b.span / 2)
+      const hi = Math.max(a.center + a.span / 2, sign * b.center + b.span / 2)
+      a.scale = 'detail'
+      b.scale = 'detail'
+      merged.push({
+        station: a.station,
+        coords: [(a.coords[0] + b.coords[0]) / 2, (a.coords[1] + b.coords[1]) / 2],
+        bearing: a.bearing,
+        center: Math.round(((lo + hi) / 2) * 1000) / 1000,
+        span: Math.round((hi - lo) * 1000) / 1000,
+        lines: [...a.lines, ...b.lines],
+        passing: [...a.passing, ...b.passing].filter(
+          (l) => !a.lines.includes(l) && !b.lines.includes(l),
+        ),
+        primary: false,
+        scale: 'overview',
+      })
+    }
+  return merged
+}
 
 export function buildRender(input: RenderInput): RenderOutput {
   const { segments, lineOrder } = input
@@ -702,7 +765,10 @@ export function buildRender(input: RenderInput): RenderOutput {
       const ev = junctionOffset(topo, offsets, c, c.end, line)
       if (sv !== own) transitions++
       if (ev !== own) transitions++
-      const ps = addPieces(piecesFor(c.length, sv, own, ev), shifts.get(c.id))
+      const ps = stepPieces(c.length, [
+        junctionKnots(c.length, sv, own, ev),
+        ...(shifts.get(c.id) ?? []),
+      ])
       lanePieces.set(`${c.id}|${line}`, ps)
       for (const p of ps)
         for (const tn of tunnels) {
@@ -711,7 +777,7 @@ export function buildRender(input: RenderInput): RenderOutput {
           if (b - a < 0.05) continue
           pieces.push({
             line,
-            offset: Math.round(p.offset * 1000) / 1000,
+            offset: Math.round(p.offset * 1000) / 1000 || 0,
             tunnel: tn.tunnel,
             chain: c.id,
             coords: substring(c.coords, a, b),
@@ -808,13 +874,16 @@ export function buildRender(input: RenderInput): RenderOutput {
     built.sort(
       (a, b) => b.lines.length - a.lines.length || byOrder(lineOrder)(a.lines[0]!, b.lines[0]!),
     )
-    built[0]!.primary = true
+    const merged = mergeNearNodes(built)
+    for (const b of [...built, ...merged]) b.lines.sort(byOrder(lineOrder))
+    // El nombre va en la cápsula de la vista general si la hay (queda entre los andenes).
+    ;(merged[0] ?? built[0]!).primary = true
     if (built.length > 1) {
       stationsSplit++
       for (const other of built.slice(1))
         links.push({ station, coords: [built[0]!.coords, other.coords] })
     }
-    nodes.push(...built)
+    nodes.push(...built, ...merged)
   }
 
   return {

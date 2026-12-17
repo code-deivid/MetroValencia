@@ -15,6 +15,7 @@ import type { Padding } from '@/map/camera'
 import type { MapEngine } from '@/map/MapEngine'
 import MapControls from './MapControls.vue'
 import MapAttribution from './MapAttribution.vue'
+import { useMapSync } from '@/composables/useMapSync'
 
 const props = defineProps<{ padding: Padding; compact: boolean }>()
 
@@ -28,6 +29,7 @@ const notice = ref<string | null>(null)
 let noticeTimer: ReturnType<typeof setTimeout> | undefined
 let unsubscribe: (() => void) | undefined
 const capabilities = ref<CapabilityAssessment | null>(null)
+const sync = useMapSync(handle.engine)
 
 const lowPower = computed(() =>
   prefs.liteMode === 'on'
@@ -70,6 +72,8 @@ async function createEngine() {
       handle.errorKind.value = event.kind
     } else if (event.type === 'dimension') {
       ui.dimension = event.dimension
+    } else if (event.type === 'pick') {
+      sync.onPick(event.target)
     }
   })
   handle.engine.value = engine

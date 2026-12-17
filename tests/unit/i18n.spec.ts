@@ -39,7 +39,7 @@ describe('i18n', () => {
     expect(i18n.locale.value).toBe('es')
     expect(i18n.t('nav.map')).toBe('Mapa')
     await i18n.setLocale('ca-ES-valencia')
-    expect(i18n.t('nav.future')).toBe('Futur')
+    expect(i18n.t('nav.future')).toBe('València del futur')
     expect(document.documentElement.lang).toBe('ca-ES-valencia')
     expect(localStorage.getItem('mvlc.locale')).toBe('ca-ES-valencia')
     const restored = await createI18n()

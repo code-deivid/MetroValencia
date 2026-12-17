@@ -6,6 +6,8 @@ const props = defineProps<{
   label: string
   options: ReadonlyArray<{ value: T; label: string; disabled?: boolean }>
   size?: 'md' | 'sm'
+  /** `contrast`: the chosen option is filled with ink (floating map switches). */
+  tone?: 'default' | 'contrast'
 }>()
 const model = defineModel<T>({ required: true })
 
@@ -25,7 +27,7 @@ function move(event: KeyboardEvent, delta: number) {
 <template>
   <div
     class="segmented"
-    :class="`segmented--${size ?? 'md'}`"
+    :class="[`segmented--${size ?? 'md'}`, { 'segmented--contrast': tone === 'contrast' }]"
     role="radiogroup"
     :aria-label="label"
   >
@@ -102,5 +104,18 @@ function move(event: KeyboardEvent, delta: number) {
   min-width: 2.25rem;
   padding: 0 var(--space-2);
   font-size: var(--text-xs);
+}
+
+.segmented--contrast {
+  background: var(--paper-raised);
+  box-shadow:
+    0 0 0 var(--rule) var(--rule-color),
+    var(--shadow-raised);
+
+  .segmented__option[aria-checked='true'] {
+    background: var(--ink);
+    color: var(--paper-raised);
+    box-shadow: none;
+  }
 }
 </style>

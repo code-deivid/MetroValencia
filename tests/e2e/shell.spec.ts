@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import { trackErrors, waitForMap } from './helpers'
 
 test.describe('desktop shell', () => {
-  test('loads the map in 3D with the network panel open', async ({ page }) => {
+  test('loads the map in 2D with the network panel open', async ({ page }) => {
     const errors = trackErrors(page)
     await page.goto('/')
     await expect(page).toHaveTitle('Mapa · MetroVLC Explorer')
@@ -10,8 +10,11 @@ test.describe('desktop shell', () => {
     await expect(
       page.getByRole('region', { name: 'Mapa de Valencia y su área metropolitana' }),
     ).toBeVisible()
-    await expect(page.getByRole('radio', { name: '3D' })).toHaveAttribute('aria-checked', 'true')
-    await expect(page.getByRole('heading', { name: 'Red', exact: true })).toBeVisible()
+    // 3D stays available but is off by default: the 2D map is the working view.
+    await expect(page.getByRole('radio', { name: '2D' })).toHaveAttribute('aria-checked', 'true')
+    await expect(
+      page.getByRole('heading', { name: 'Red de Metrovalencia', exact: true }),
+    ).toBeVisible()
     // The ten real lines replace the pending state, with their main destinations.
     const lines = page.getByRole('list', { name: 'Líneas de Metrovalencia' })
     await expect(lines.getByRole('listitem')).toHaveCount(10)
@@ -23,11 +26,11 @@ test.describe('desktop shell', () => {
   test('switches between 3D and 2D', async ({ page }) => {
     await page.goto('/')
     await waitForMap(page)
-    const twoD = page.getByRole('radio', { name: '2D' })
-    await twoD.click()
-    await expect(twoD).toHaveAttribute('aria-checked', 'true')
-    await page.getByRole('radio', { name: '3D' }).click()
-    await expect(page.getByRole('radio', { name: '3D' })).toHaveAttribute('aria-checked', 'true')
+    const threeD = page.getByRole('radio', { name: '3D' })
+    await threeD.click()
+    await expect(threeD).toHaveAttribute('aria-checked', 'true')
+    await page.getByRole('radio', { name: '2D' }).click()
+    await expect(page.getByRole('radio', { name: '2D' })).toHaveAttribute('aria-checked', 'true')
   })
 
   test('collapses and restores the network panel', async ({ page }) => {
@@ -55,26 +58,16 @@ test.describe('desktop shell', () => {
     await page.getByRole('button', { name: 'Idioma' }).click()
     await page.getByRole('menuitemradio', { name: /Valencià/ }).click()
     await expect(page.locator('html')).toHaveAttribute('lang', 'ca-ES-valencia')
-    await expect(page.getByRole('link', { name: 'Futur', exact: true })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'València del futur', exact: true })).toBeVisible()
   })
 
   test('navigates between sections without fake content', async ({ page }) => {
     await page.goto('/')
-    await page.getByRole('link', { name: 'Planificar', exact: true }).click()
+    await page.getByRole('link', { name: 'Planificador', exact: true }).click()
     await expect(page).toHaveURL(/\/planificar$/)
-    await expect(page.getByText('Disponible con los horarios oficiales')).toBeVisible()
-    await page.getByRole('link', { name: 'Futuro', exact: true }).click()
+    await expect(page.getByRole('heading', { name: 'Planificar trayecto' })).toBeVisible()
+    await page.getByRole('link', { name: 'Valencia del futuro', exact: true }).click()
     await expect(page.getByText('Proyectos en preparación')).toBeVisible()
-  })
-
-  test('search says honestly that it is not available yet', async ({ page }) => {
-    await page.goto('/')
-    const search = page.getByRole('combobox', { name: 'Buscar estación' })
-    await expect(search).toBeVisible()
-    await page.keyboard.press('/')
-    await expect(search).toBeFocused()
-    await page.keyboard.type('Xàtiva')
-    await expect(page.getByText('Búsqueda en preparación')).toBeVisible()
   })
 
   test('identifies the project as unofficial', async ({ page }) => {

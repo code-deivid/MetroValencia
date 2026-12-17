@@ -1,30 +1,35 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import { PanelLeftClose, CloudOff } from 'lucide-vue-next'
+import { PanelLeftClose, CloudOff, Layers } from 'lucide-vue-next'
 import { useI18n } from '@/i18n'
 import { useUi } from '@/stores/ui'
 import { useNetwork } from '@/stores/network'
 import { useNetworkStatus } from '@/composables/useNetworkStatus'
 import PanelHeader from '@/components/ui/PanelHeader.vue'
 import IconButton from '@/components/ui/IconButton.vue'
-import SegmentedControl from '@/components/ui/SegmentedControl.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import NetworkLegend from './NetworkLegend.vue'
 import LineList from './LineList.vue'
+import LineDetail from './LineDetail.vue'
+import { useExplore } from '@/stores/explore'
 
 defineProps<{ variant?: 'panel' | 'sheet' }>()
 const { t } = useI18n()
 const ui = useUi()
 const network = useNetwork()
 const status = useNetworkStatus()
-type Filter = 'all' | 'metro' | 'tram'
-// Filtering arrives with selection in Phase 2.3.
-const filter = ref<Filter>('all')
+const explore = useExplore()
+// Metro/tram filters and line visibility arrive with selection in Phase 2.3: until they work,
+// they are not shown (no disabled controls that promise a feature).
 </script>
 
 <template>
   <div class="panel-body">
-    <PanelHeader v-if="variant !== 'sheet'" :title="t('network.title')">
+    <PanelHeader
+      v-if="variant !== 'sheet'"
+      :title="t('network.title')"
+      :subtitle="t('network.subtitle')"
+    >
+      <template #icon><Layers /></template>
       <IconButton
         :label="t('panel.collapse')"
         aria-keyshortcuts="["
@@ -34,20 +39,11 @@ const filter = ref<Filter>('all')
       </IconButton>
     </PanelHeader>
 
-    <div class="panel-section panel-section--filters">
-      <SegmentedControl
-        v-model="filter"
-        :label="t('network.filterLabel')"
-        :options="[
-          { value: 'all', label: t('network.filterAll') },
-          { value: 'metro', label: t('network.filterMetro'), disabled: true },
-          { value: 'tram', label: t('network.filterTram'), disabled: true },
-        ]"
-      />
-    </div>
-
     <div class="panel-section" :aria-busy="network.status === 'loading'">
-      <LineList v-if="network.status === 'ready'" />
+      <template v-if="network.status === 'ready'">
+        <LineDetail v-if="explore.lineId" :key="explore.lineId" :line-id="explore.lineId" />
+        <LineList v-else />
+      </template>
       <EmptyState
         v-else-if="network.status === 'error'"
         :title="t('network.errorTitle')"
@@ -61,7 +57,7 @@ const filter = ref<Filter>('all')
       <p v-else class="network__loading" role="status">{{ t('network.loading') }}</p>
     </div>
 
-    <div class="panel-section panel-section--ruled">
+    <div v-if="!explore.lineId" class="panel-section panel-section--ruled">
       <NetworkLegend />
     </div>
 
@@ -72,7 +68,7 @@ const filter = ref<Filter>('all')
         aria-hidden="true"
       />
       <span class="tabular">{{ status.label.value }}</span>
-      <button type="button" class="panel-footer__link" @click="ui.openContext('about')">
+      <button type="button" class="panel-footer__link" @click="ui.toggleContext('about')">
         {{ t('about.sourcesTitle') }}
       </button>
     </footer>

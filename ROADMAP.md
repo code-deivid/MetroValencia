@@ -13,7 +13,7 @@
 - [x] Analizar el GTFS real — hecho sobre la copia verificada de Mobility Database (SOURCES.md §1.1–1.2); falta el original del NAP
 - [x] Aprobación del autor
 
-## Fase 1 — Fundamentos y mapa 🟡 (terminada, pendiente de revisión visual del autor)
+## Fase 1 — Fundamentos y mapa ✅ (aprobada)
 
 **Objetivo:** el mapa de Valencia, propio, rápido y bonito en claro y oscuro, dentro del layout definitivo, todavía sin red ferroviaria.
 
@@ -28,7 +28,7 @@
 - [x] Estados vacíos honestos (sin datos ferroviarios) y estado de error de cartografía con reintento.
 - [x] Revisión con Playwright a 320, 390, 768, 1024, 1440 y 1920 px; claro y oscuro; 2D y 3D.
 - [x] Cierre Impeccable: detector, revisión final y DESIGN.md derivado del producto construido.
-- [ ] **Aprobación visual del autor** (requisito para empezar la Fase 2).
+- [x] **Aprobación visual del autor**.
 
 **Entregable:** mapa navegable en todas las resoluciones; sin datos ferroviarios.
 
@@ -55,42 +55,85 @@ Detalle y resultados: [docs/data/red-ferroviaria.md](docs/data/red-ferroviaria.m
 - [x] Validación con línea base para detectar regresiones (`npm run data:validate`) y pruebas automatizadas
 - [ ] Horarios por estación (se traslada a la Fase 3, que los muestra)
 
-### Fase 2.2 — Representación cartográfica de líneas y estaciones 🟡 (entregada, pendiente de aprobación visual)
+### Fase 2.2 — Representación cartográfica de líneas y estaciones ✅ (entregada; revisada en 2.2-R)
 
 Detalle: [docs/data/red-ferroviaria.md](docs/data/red-ferroviaria.md) §10 bis y [DESIGN.md](DESIGN.md) («Railway Network»).
 
 - [x] Líneas con sus colores aprobados sobre la geometría OSM, carriles paralelos en tramos compartidos (orden por divergencia, 0 conflictos) y túneles diferenciados
 - [x] Nodos circulares, cápsulas de correspondencia, enlaces entre andenes separados y ramificaciones
-- [x] Etiquetas por rango y zoom; carriles legibles sobre la ciudad 3D en ambos temas; contorno con contraste ≥ 3:1
+- [x] Etiquetas por rango y zoom; contorno con contraste ≥ 3:1
 - [x] Lista de las 10 líneas en el panel de red (número, color, destinos principales)
 - [x] Atribución «Powered by MITRAMS» y aviso ODbL de la geometría derivada ([docs/data/licencias.md](docs/data/licencias.md) §4)
 - [x] Archivos de la red en el despliegue (`npm run data:publish` → `public/data/<versión>/`)
-- [x] Pruebas, revisión con Playwright (zooms, 2D/3D, temas, 390 / 834 / 1440 px) y mediciones ([docs/performance.md](docs/performance.md))
+
+### Fase 2.2-R — Revisión artística 🟡 (entregada, pendiente de aprobación visual)
+
+Referencia artística principal: [docs/references/metrovlc-referencia-visual.webp](docs/references/metrovlc-referencia-visual.webp). Auditoría, estrategia, alternativas de motor y capturas antes/después: [docs/revision-2-2R/](docs/revision-2-2R/README.md).
+
+- [x] Auditoría visual frente a la referencia, separando causas de estilo, de datos y del motor
+- [x] Estilo cartográfico 3D: ciudad blanca, luz, verdes naturales, Mediterráneo luminoso, costa y puerto con borde, rótulos de barrio y de ciudad
+- [x] Red por encima de la ciudad y de los nombres de calle, sin copia translúcida; carriles más gruesos con casco blanco; estaciones con anillo del color de la línea; nombres en placas
+- [x] Corrección de Alameda (cápsula de vista general + andenes de detalle) y de las ondulaciones L5/L7; revisión del resto de la red
+- [x] Interfaz: tokens blancos, cabecera en el orden de la referencia, secciones con icono, conmutador 2D/3D flotante, panel con título y subtítulo, leyenda plegable; controles sin función ocultos
+- [x] Pose inicial 3D nueva; 2D como alternativa
+- [x] Rendimiento medido ([docs/performance.md](docs/performance.md)); `@vue/test-utils` retirado (0 vulnerabilidades)
 - [ ] **Aprobación visual del autor** (requisito para empezar la Fase 2.3)
+- [ ] _Opcional, a decidir:_ teselas propias (Planetiler/PMTiles) con edificios desde z13 y árboles de OSM
 
-### Fase 2.3 — Interacción, selección, filtros y cámara
+### Prioridad funcional (17/12/2026) — entregas A, B y C 🟡 (entregadas, pendientes de revisión)
 
-- [ ] Selección de línea y estación, atenuación del resto y encuadre con los paneles
-- [ ] Filtros metro/tranvía, buscador con datos reales, estado en la URL
-- [ ] Teclado y lector de pantalla
+Por decisión del autor se pausan las iteraciones estéticas: primero el mapa 2D, la usabilidad y la navegación. El 3D sigue disponible y es reversible, pero desactivado por defecto (`DEFAULT_3D_ON_DESKTOP` en `src/map/camera.ts`).
 
-### Fase 2.4 — Diagramas inspirados en Git Graph
+- [x] **A.** Buscador de las 143 estaciones y las 10 líneas (sin acentos ni mayúsculas, parcial, teclado, estado vacío; solo datos locales)
+- [x] **A.** Selección de línea desde la lista y desde el mapa: resto atenuado, encuadre, destinos y estaciones en orden con sus ramales; «Toda la red» para volver
+- [x] **A.** Selección de estación desde el mapa, el buscador y los diagramas; ficha con líneas, destinos por sentido, correspondencias y secciones de horarios y foto marcadas como pendientes
+- [x] **A.** «Salir desde aquí» / «Ir hasta aquí»
+- [x] **B.** Motor de itinerarios v1 sobre las 108 variantes del GTFS: directos y con transbordo en la misma estación, alternativas, casos sin ruta y misma estación; etiquetado como itinerario teórico
+- [x] **B.** Diagrama vertical del itinerario (Git Graph) e itinerario dibujado en el mapa con el resto atenuado
+- [x] **C.** Chevrones animados en el sentido del viaje (capa WebGL), por tramo y en el color de su línea; parada sin ruta, con la página oculta y con movimiento reducido; medidos
+- [ ] Revisión del autor
+- [ ] Transbordos a pie (L10) solo con una fuente oficial
 
-- [ ] Diagrama por línea: estaciones como nodos, ramales como ramas, tramos compartidos y viajes parciales
+### Fase 2.3 — Interacción (resto)
 
-### Fase 2.5 — Auditoría
+- [ ] Filtros metro/tranvía
+- [ ] Estado en la URL (`/planificar?de=…&a=…`)
+- [ ] Revisión con lector de pantalla
 
-- [ ] Diseño (Impeccable, Taste), rendimiento, accesibilidad, calidad de datos y licencias
+### Fase 2.4 — Diagramas ferroviarios
 
-## Fase 3 — Estaciones y horarios
+- [x] Primera versión del diagrama vertical por línea (carril, nodos, ramales como grupos, correspondencias); pulsar una estación la encuadra
+- [ ] Ramificaciones dibujadas como bifurcaciones del carril
+- [ ] _Futuro:_ vista esquemática alternativa al mapa geográfico (plano tipo Mini Metro generado desde los mismos datos)
+
+### Fase 2.5 — Auditoría de la red
+
+- [ ] Validación de datos, rendimiento (incluido el coste de la red a zoom amplio, ver performance.md), accesibilidad, diseño y pruebas
+
+## Fase 3 — Información operativa
 
 1. Calendario (calendar + calendar_dates), día de servicio, horas > 24:00, Europe/Madrid, cambios de hora — con pruebas unitarias exhaustivas.
-2. Horarios por estación particionados; primer y último servicio.
-3. `ScheduledDepartureProvider`; tablero de próximas salidas filtrable por línea y sentido; etiqueta «Programado».
-4. Ficha de estación completa: municipio, coordenadas, líneas, correspondencias, accesibilidad, accesos (cuando existan), anterior/siguiente por línea y sentido, enlace oficial.
-5. Fotos de Wikimedia Commons: selección, manifiesto de licencias, WebP, estado sin foto.
+2. Horarios oficiales por estación; primer y último servicio.
+3. `ScheduledDepartureProvider`; próximas salidas programadas por línea y sentido, siempre con la etiqueta «Programado».
+4. Ficha de estación en el panel derecho: nombre, líneas, correspondencias, información, destinos, horarios, próximas salidas y acciones de origen/destino.
+5. Fotografías reales de Wikimedia Commons con licencia compatible y registro de autoría; estado sin foto.
 6. Resolución sobre el servicio «salidas-metro» según la investigación pendiente.
 7. Validación de destinos intermedios y variantes contra los horarios oficiales.
+
+## Fase 3.5 — Planificador y navegación animada
+
+Diseño técnico: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) («Planificador y navegación animada»).
+
+1. Motor de rutas RAPTOR sobre el GTFS (servicios, variantes, calendarios y correspondencias del GTFS); la infraestructura OSM solo dibuja el trayecto.
+2. Origen y destino entre las 143 estaciones desde el mapa, el buscador, el diagrama de línea, la ficha de estación y el panel del planificador; intercambio.
+3. Itinerarios dependientes de fecha y hora; alternativas (más rápido, menos transbordos, otras razonables); casos sin servicio, misma estación, servicios nocturnos y destinos parciales.
+4. Mapa del trayecto: solo el tramo recorrido, con el color de cada línea, contorno, chevrones animados que avanzan sobre la geometría real en el sentido del viaje (se invierten al intercambiar), nodos de las estaciones recorridas, origen y destino diferenciados, resto atenuado.
+5. Transbordos: estación destacada, número de la siguiente línea y su destino; diferencia entre ir a bordo y cambiar de servicio. Transbordos a pie solo con datos fiables.
+6. Panel de resultados: resumen (salida, llegada, duración, transbordos, paradas, líneas, esperas, destino de cada tren) y diagrama vertical del itinerario; estaciones intermedias plegables; pulsar una estación la encuadra. Horarios siempre «programados».
+7. Cámara: encuadre suave del itinerario, sin mover la cámara después; vista previa voluntaria que recorre el trayecto (no es seguimiento de un tren).
+8. Rendimiento de la animación medido antes de elegir implementación; reposo sin animación; parada al cerrar, al ocultar la página, sin capa visible o en modo ligero; flechas estáticas con `prefers-reduced-motion`.
+9. Móvil: buscador accesible, selección sencilla de origen y destino, hoja inferior con resultados y diagrama.
+10. Pruebas con rutas reales.
 
 ## Fase 4 — Valencia del futuro
 
@@ -100,21 +143,19 @@ Detalle: [docs/data/red-ferroviaria.md](docs/data/red-ferroviaria.md) §10 bis y
 4. Fichas de proyecto, incluidas las de proyectos sin geometría.
 5. Comparación entre escenarios (alternancia y, si aporta, vista dividida).
 
-## Fase 5 — Planificador y funciones avanzadas
+## Fase 5 — Funcionalidades avanzadas
 
-1. RAPTOR con frente de Pareto; formulario origen/destino/día/hora.
-2. Itinerario en mapa y diagrama vertical; alternativas.
-3. Favoritos (estaciones y líneas, `localStorage`).
-4. Estación más cercana.
-5. Simulación de trenes opcional, etiquetada como estimación.
-6. Base de PWA.
+1. Simulación ferroviaria opcional, etiquetada como estimación.
+2. Favoritos (estaciones y líneas, `localStorage`).
+3. Histórico de la red.
+4. Estación más cercana; base de PWA; otras mejoras justificadas.
 
-## Fase 6 — Auditoría y producción
+## Fase 6 — Auditoría y publicación
 
-1. Auditorías Impeccable (visual), accesibilidad (WCAG 2.2 AA), rendimiento (mediciones reales documentadas).
+1. Optimización final; auditorías Impeccable (visual), accesibilidad (WCAG 2.2 AA), rendimiento (mediciones reales documentadas).
 2. Cobertura de pruebas unitarias del dominio y E2E de los flujos principales.
 3. README profesional, capturas, créditos.
-4. Preparación de Vercel (sin desplegar sin autorización).
+4. Preparación de producción en Vercel (sin desplegar sin autorización).
 
 ## Después (arquitectura preparada, no comprometido)
 

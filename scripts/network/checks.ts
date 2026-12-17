@@ -72,6 +72,7 @@ export interface NetworkOutput {
         center?: number
         lines?: string[]
         primary?: boolean
+        scale?: 'overview' | 'detail'
       }
       geometry: { type: string; coordinates: LonLat | LonLat[] }
     }[]
