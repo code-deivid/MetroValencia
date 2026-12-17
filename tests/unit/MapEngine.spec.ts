@@ -3,6 +3,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 // A minimal stand-in for MapLibre's Map: records listeners so we can check they are all removed.
 const instances: FakeMap[] = []
 
+/** Layers the engine adds itself: not in the style document. */
+const CUSTOM = ['network-lanes', 'route-chevrons', 'network-marks']
+
 class FakeMap {
   listeners = new Map<string, Set<(e: unknown) => void>>()
   options: Record<string, unknown>
@@ -69,7 +72,7 @@ class FakeMap {
   custom = new Map<string, unknown>()
   styleLoaded = true
   getLayer(id: string) {
-    return id === 'route-chevrons' ? this.custom.get(id) : {}
+    return CUSTOM.includes(id) ? this.custom.get(id) : {}
   }
   addLayer(layer: { id: string }, before?: string) {
     this.custom.set(layer.id, { layer, before })
@@ -88,6 +91,15 @@ class FakeMap {
     return this.on(type, wrapped)
   }
   triggerRepaint() {}
+  /** Screen coordinates are read as [lon, lat] directly. */
+  unproject([lng, lat]: [number, number]) {
+    return { lng, lat }
+  }
+  /** Features under the pointer, by layer. */
+  rendered: Record<string, { properties: Record<string, unknown> }[]> = {}
+  queryRenderedFeatures(_box: unknown, { layers }: { layers: string[] }) {
+    return layers.flatMap((id) => this.rendered[id] ?? [])
+  }
   isMoving() {
     return false
   }
@@ -109,6 +121,7 @@ class FakeMap {
     return undefined
   }
   setPixelRatio() {}
+  setGlobalStateProperty() {}
   getCanvas() {
     return this.canvas
   }
@@ -120,6 +133,7 @@ vi.mock('maplibre-gl/dist/maplibre-gl.css', () => ({}))
 vi.mock('maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url', () => ({ default: '/worker.js' }))
 
 const { MapEngine } = await import('@/map/MapEngine')
+const { sampleNetwork } = await import('./fixtures/network')
 
 function latestMap(): FakeMap {
   const map = instances.at(-1)
@@ -128,7 +142,6 @@ function latestMap(): FakeMap {
 }
 
 const init = {
-  theme: 'light' as const,
   locale: 'es' as const,
   dimension: '3d' as const,
   lowPower: false,
@@ -243,25 +256,88 @@ describe('MapEngine', () => {
     engine.destroy()
   })
 
-  it('changes theme through a style diff, not a reload', () => {
+  it('adds the railway network through a style diff', () => {
     const engine = new MapEngine(document.createElement('div'), init)
     const map = latestMap()
     const setStyle = vi.spyOn(map, 'setStyle')
-    engine.setTheme('dark')
+    engine.setNetwork(sampleNetwork())
     expect(setStyle).toHaveBeenCalledWith(expect.anything(), { diff: true })
-    engine.setTheme('dark')
-    expect(setStyle).toHaveBeenCalledTimes(1)
+    const style = map.styles.at(-1) as { layers: { id: string }[] }
+    expect(style.layers.some((l) => l.id === 'network-station-label')).toBe(true)
     engine.destroy()
   })
 
-  it('adds the railway network through a style diff', async () => {
-    const { sampleNetwork } = await import('./fixtures/network')
-    const engine = new MapEngine(document.createElement('div'), init)
+  it('stacks lines, itinerary, chevrons, station symbols and names in that order', () => {
+    new MapEngine(document.createElement('div'), { ...init, network: sampleNetwork() })
     const map = latestMap()
-    engine.setNetwork(sampleNetwork())
-    const style = map.styles.at(-1) as { layers: { id: string }[] }
-    expect(style.layers.some((l) => l.id === 'network-lane')).toBe(true)
-    engine.destroy()
+    map.fire('style.load')
+    expect(map.custom.get('network-lanes')).toMatchObject({ before: 'route-casing' })
+    expect(map.custom.get('network-marks')).toMatchObject({ before: 'network-station-label' })
+  })
+
+  describe('picking', () => {
+    const label = (station: string) => [{ properties: { station } }]
+    function ready() {
+      const engine = new MapEngine(document.createElement('div'), {
+        ...init,
+        dimension: '2d',
+        network: sampleNetwork(),
+      })
+      const map = latestMap()
+      map.zoom = 15
+      const picks: unknown[] = []
+      engine.on((e) => e.type === 'pick' && picks.push(e.target))
+      const click = (x: number, y: number) => {
+        map.fire('click', { point: { x, y } })
+        return picks.at(-1)
+      }
+      return { engine, map, click }
+    }
+
+    it('answers the same from the symbol and from the name', () => {
+      const { map, click } = ready()
+      expect(click(-0.37, 39.47)).toEqual({ kind: 'station', id: 'S3' })
+      map.rendered['network-station-label'] = label('S3')
+      expect(click(-0.36, 39.5)).toEqual({ kind: 'station', id: 'S3' })
+    })
+
+    it('gives a station name priority over the line beneath it', () => {
+      const { map, click } = ready()
+      const onLine = [-0.376, 39.47] as const
+      expect(click(...onLine)).toMatchObject({ kind: 'line' })
+      map.rendered['network-station-label'] = label('S3')
+      expect(click(...onLine)).toEqual({ kind: 'station', id: 'S3' })
+    })
+
+    it('gives the symbol under the pointer priority over a name that covers it', () => {
+      const { map, click } = ready()
+      map.rendered['network-station-label'] = label('S1')
+      expect(click(-0.37, 39.47)).toEqual({ kind: 'station', id: 'S3' })
+    })
+
+    it('reports empty map away from everything', () => {
+      expect(ready().click(-0.36, 39.5)).toEqual({ kind: 'none' })
+    })
+
+    it('answers for the itinerary but not for the dimmed lines under it', () => {
+      const { engine, map, click } = ready()
+      engine.setFocus({ lines: [], nodes: [], labels: [], hidden: ['S3'] })
+      expect(click(-0.376, 39.47)).toEqual({ kind: 'none' })
+      map.rendered['route-label'] = label('S3')
+      expect(click(-0.376, 39.47)).toEqual({ kind: 'station', id: 'S3' })
+    })
+
+    it('shows a pointer over stations and clears the hover when leaving the map', async () => {
+      vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame'] })
+      const { map } = ready()
+      map.fire('mousemove', { point: { x: -0.37, y: 39.47 } })
+      await vi.advanceTimersByTimeAsync(20)
+      expect(map.canvas.style.cursor).toBe('pointer')
+      map.fire('mousemove', { point: { x: -0.36, y: 39.5 } })
+      await vi.advanceTimersByTimeAsync(20)
+      expect(map.canvas.style.cursor).toBe('')
+      map.fire('mouseout')
+    })
   })
 
   it('puts the direction chevrons back after a full style load, over the route line', () => {

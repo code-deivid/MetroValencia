@@ -134,6 +134,23 @@ Atribución: «Estaciones FGV: Ajuntament de València, CC BY 4.0».
 | Colores de línea           | Hoja de estilos pública `wp-content/themes/metrovalencia/style-global-v03.css`, clases `.linea-1` … `.linea-10` (consultada el 16/12/2026). Se usa solo como **referencia** para verificar el tono de cada línea, no se copia el CSS    |
 | Estado                     | Verificado (página), 16/12/2026                                                                                                                                                                                                         |
 
+## 7 bis. Nombres de estación y señalización
+
+Qué nombre usa la aplicación para decir una dirección, y de dónde sale. El modelo está en `src/domain/signage.ts`.
+
+| Dato                                                          | Fuente                                                                                                                                                                                                                           | Verificación                         |
+| ------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| Nombre oficial actual de cada estación                        | GTFS oficial (§1). Contrastado con el selector de estaciones de metrovalencia.es, consultado el 17/12/2026: «Marítim», «Estadi Ciutat de València», «Grau - La Marina»… coinciden                                                | Verificado                           |
+| Destino de cada servicio                                      | Última parada de cada viaje del GTFS. En este feed el `headsign` coincide siempre con ella                                                                                                                                       | Verificado en los datos              |
+| Nombres anteriores (23 paradas)                               | Anuncio de FGV / Generalitat del 10/05/2022, recogido por [Official Press](https://officialpress.es/estas-son-las-paradas-de-metrovalencia-que-cambian-de-nombre/): el cambio de rótulos empezaba el 16/05/2022 y era progresivo | Verificado con una fuente secundaria |
+| «Estadi del Llevant» y «Marítim-Serrería» en rótulos de andén | Foto del andén de L6 aportada por el autor el 17/12/2026                                                                                                                                                                         | Visto; sin fecha de la toma          |
+
+Reglas:
+
+- Los nombres anteriores van por identificador de estación, nunca por texto: «La Marina» era la actual Cabanyal y «Serrería», la actual Beteró.
+- El nombre anterior se muestra como ayuda («En carteles antiguos: …») y solo si no se reconoce a partir del actual. No afirma que un cartel concreto lo conserve.
+- No consta ninguna fuente de números de andén, vías, lados ni sentidos físicos. No se muestran.
+
 ## 8. Cartografía base — OpenFreeMap
 
 | Campo                  | Valor                                                                                                                                                                             |

@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { X, ArrowUpRight } from 'lucide-vue-next'
 import { LOCALES, LOCALE_LABELS, useI18n, type Locale } from '@/i18n'
-import { usePreferences, type LiteModePreference, type ThemePreference } from '@/stores/preferences'
+import { usePreferences, type LiteModePreference } from '@/stores/preferences'
 import { useUi } from '@/stores/ui'
 import { useNetwork } from '@/stores/network'
 import { useNetworkStatus } from '@/composables/useNetworkStatus'
@@ -31,10 +31,6 @@ const geometryFiles = computed(() =>
 )
 
 const localeModel = computed<Locale>({ get: () => locale.value, set: (v) => void setLocale(v) })
-const themeModel = computed<ThemePreference>({
-  get: () => prefs.theme,
-  set: (v) => (prefs.theme = v),
-})
 const liteModel = computed<LiteModePreference>({
   get: () => prefs.liteMode,
   set: (v) => (prefs.liteMode = v),
@@ -129,24 +125,13 @@ void props
               :options="LOCALES.map((value) => ({ value, label: LOCALE_LABELS[value].short }))"
               size="sm"
             />
-            <span class="about__pref-label">{{ t('prefs.theme') }}</span>
-            <SegmentedControl
-              v-model="themeModel"
-              :label="t('prefs.theme')"
-              :options="[
-                { value: 'light', label: t('prefs.themeLight') },
-                { value: 'dark', label: t('prefs.themeDark') },
-                { value: 'system', label: t('prefs.themeSystem') },
-              ]"
-              size="sm"
-            />
           </template>
           <span class="about__pref-label">{{ t('map.lowPowerToggle') }}</span>
           <SegmentedControl
             v-model="liteModel"
             :label="t('map.lowPowerToggle')"
             :options="[
-              { value: 'auto', label: t('prefs.themeSystem') },
+              { value: 'auto', label: t('prefs.auto') },
               { value: 'on', label: t('prefs.on') },
               { value: 'off', label: t('prefs.off') },
             ]"

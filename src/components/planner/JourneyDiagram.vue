@@ -1,50 +1,66 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { ChevronDown } from 'lucide-vue-next'
+import { ArrowRight, ChevronDown } from 'lucide-vue-next'
 import { useI18n } from '@/i18n'
 import { useNetwork } from '@/stores/network'
 import { useExplore } from '@/stores/explore'
-import { usePreferences } from '@/stores/preferences'
-import { mainRide, type Journey, type JourneyLeg } from '@/domain/planner'
+import { item, must } from '@/domain/assert'
+import { mainRide, type Journey, type RideOption } from '@/domain/planner'
+import { rideDirection } from '@/domain/signage'
 import type { NetworkLine } from '@/data/network'
 import { lineColours } from '@/map/style/network'
-import { PALETTES } from '@/map/style/palettes'
 import LinePlate from '@/components/network/LinePlate.vue'
+import ModeIcon from '@/components/network/ModeIcon.vue'
 
 /**
  * Vertical itinerary diagram (Git-Graph grammar): a rail in the colour of each line, a node per
  * station. Origin, transfers and destination are key nodes; the stations in between fold away.
  * A transfer is a station where you get off one train and board another: the rail changes colour
  * there, it never continues as if the same train changed line.
+ *
+ * Each ride says what is needed on the platform, in the order it is needed: which line, metro or
+ * tram, the destination shown on the train (set like a platform sign), the next stop to confirm
+ * the direction, and where to get off.
  */
 const props = defineProps<{ journey: Journey }>()
 const { t } = useI18n()
 const network = useNetwork()
 const explore = useExplore()
-const prefs = usePreferences()
 
 const open = ref<Set<number>>(new Set())
 
-const lineById = (id: string): NetworkLine | undefined =>
-  network.data?.lines.find((l) => l.id === id)
-
-const legs = computed(() =>
-  props.journey.legs.map((leg: JourneyLeg) => {
+const legs = computed(() => {
+  const data = network.data
+  if (!data) return []
+  const describe = (ride: RideOption) => ({
+    line: must(
+      data.lines.find((l): l is NetworkLine => l.id === ride.line),
+      ride.line,
+    ),
+    direction: rideDirection(ride, data),
+  })
+  return props.journey.legs.map((leg) => {
     const ride = mainRide(leg)
-    const line = lineById(ride.line)
-    const colours = line ? lineColours(line, PALETTES[prefs.resolvedTheme]) : null
+    const { line, direction } = describe(ride)
+    const colours = lineColours(line)
     return {
       leg,
       ride,
       line,
-      color: colours?.fill ?? 'var(--ink-2)',
-      contour: colours?.contour ?? 'var(--ink-2)',
-      others: leg.options.slice(1).filter((o) => !o.occasional || ride.occasional),
+      direction,
+      color: colours.fill,
+      contour: colours.contour,
+      // Other lines that make the same ride, each with its own direction.
+      others: leg.options
+        .slice(1)
+        .filter((o) => !o.occasional || ride.occasional)
+        .map(describe),
       between: ride.stops.slice(1, -1),
       minutes: Math.max(1, Math.round(ride.seconds / 60)),
     }
-  }),
-)
+  })
+})
+const arrival = computed(() => item(props.journey.legs, -1).to)
 
 function toggle(i: number) {
   const next = new Set(open.value)
@@ -53,21 +69,16 @@ function toggle(i: number) {
   open.value = next
 }
 
-function towards(ids: string[]) {
-  return ids
-    .slice(0, 2)
-    .map((id) => network.stationName(id))
-    .join(', ')
-}
-
 function locate(id: string) {
   explore.selectStation(id)
 }
+
+const isCurrent = (id: string) => (explore.stationId === id ? 'true' : undefined)
 </script>
 
 <template>
   <ol class="diagram" :aria-label="t('planner.diagramLabel')">
-    <template v-for="(item, i) in legs" :key="i">
+    <template v-for="(step, i) in legs" :key="i">
       <!-- Boarding station: origin, or the transfer where the previous train is left. -->
       <li
         class="row row--station"
@@ -75,8 +86,8 @@ function locate(id: string) {
         :style="{
           '--in': legs[i - 1]?.color,
           '--in-contour': legs[i - 1]?.contour,
-          '--out': item.color,
-          '--out-contour': item.contour,
+          '--out': step.color,
+          '--out-contour': step.contour,
         }"
       >
         <span class="gutter" aria-hidden="true">
@@ -88,74 +99,115 @@ function locate(id: string) {
           <p class="row__action">
             {{ i === 0 ? t('planner.depart') : t('planner.transferHere') }}
           </p>
-          <button type="button" class="row__station" @click="locate(item.leg.from)">
-            {{ network.stationName(item.leg.from) }}
+          <button
+            type="button"
+            class="row__station"
+            :aria-current="isCurrent(step.leg.from)"
+            @click="locate(step.leg.from)"
+          >
+            {{ network.stationName(step.leg.from) }}
           </button>
         </div>
       </li>
 
-      <!-- The ride: which line, towards where, how many stops. -->
-      <li class="row row--ride" :style="{ '--out': item.color, '--out-contour': item.contour }">
+      <!-- The ride: line and mode, direction, next stop, alternatives, length. -->
+      <li class="row row--ride" :style="{ '--out': step.color, '--out-contour': step.contour }">
         <span class="gutter" aria-hidden="true"><span class="rail rail--through" /></span>
         <div class="row__body ride">
-          <p class="ride__line">
-            <LinePlate
-              v-if="item.line"
-              :ref-label="item.line.ref"
-              :color="item.line.color"
-              :text-color="item.line.textColor"
-            />
-            <span class="ride__what">
-              <strong>{{
-                i === 0
-                  ? t('planner.take', { ref: item.line?.ref ?? '' })
-                  : t('planner.changeTo', { ref: item.line?.ref ?? '' })
-              }}</strong>
-              <span>{{ t('planner.towards', { list: towards(item.ride.destinations) }) }}</span>
-            </span>
-          </p>
-          <p v-if="item.others.length" class="ride__others">
+          <p class="ride__board">
             {{
-              t('planner.orLines', {
-                refs: item.others.map((o) => lineById(o.line)?.ref ?? o.line).join(', '),
+              t(step.line.mode === 'metro' ? 'planner.boardMetro' : 'planner.boardTram', {
+                ref: step.line.ref,
               })
             }}
           </p>
-          <p v-if="item.ride.occasional" class="ride__others">{{ t('planner.occasionalBody') }}</p>
+          <div class="ride__direction">
+            <p class="ride__label">{{ t('planner.direction') }}</p>
+            <p
+              class="sign"
+              :style="{ '--sign-bg': step.line.color, '--sign-fg': step.line.textColor }"
+            >
+              <span class="sign__line" aria-hidden="true">
+                <span class="sign__ref tabular">{{ step.line.ref }}</span>
+                <ModeIcon :mode="step.line.mode" />
+              </span>
+              <ArrowRight class="sign__arrow" aria-hidden="true" />
+              <span class="sign__name">{{ step.direction.destination.name }}</span>
+            </p>
+            <p v-if="step.direction.destination.formerName" class="ride__note">
+              {{ t('planner.oldSigns', { name: step.direction.destination.formerName }) }}
+            </p>
+            <p v-if="step.direction.terminal" class="ride__note">
+              {{ t('planner.partial', { name: step.direction.terminal.name }) }}
+            </p>
+          </div>
+          <p class="ride__next">
+            {{ t('planner.nextStop') }}
+            <strong>{{ step.direction.nextStop.name }}</strong>
+          </p>
+
+          <div v-if="step.direction.alternatives.length || step.others.length" class="also">
+            <p class="ride__label">{{ t('planner.alsoServes') }}</p>
+            <ul class="also__list">
+              <li v-for="d in step.direction.alternatives" :key="d.station" class="also__item">
+                <LinePlate
+                  size="sm"
+                  :ref-label="step.line.ref"
+                  :color="step.line.color"
+                  :text-color="step.line.textColor"
+                />
+                <span>{{ t('planner.directionTo', { name: d.name }) }}</span>
+              </li>
+              <li v-for="o in step.others" :key="o.line.id" class="also__item">
+                <LinePlate
+                  size="sm"
+                  :ref-label="o.line.ref"
+                  :color="o.line.color"
+                  :text-color="o.line.textColor"
+                />
+                <span>{{ t('planner.directionTo', { name: o.direction.destination.name }) }}</span>
+              </li>
+            </ul>
+          </div>
+
+          <p v-if="step.ride.occasional" class="ride__note">{{ t('planner.occasionalBody') }}</p>
           <button
-            v-if="item.between.length"
+            v-if="step.between.length"
             type="button"
             class="ride__toggle"
             :aria-expanded="open.has(i)"
             @click="toggle(i)"
           >
-            {{
-              item.ride.stops.length - 1 === 1
-                ? t('planner.rideOne', { min: item.minutes })
-                : t('planner.ride', { n: item.ride.stops.length - 1, min: item.minutes })
-            }}
+            {{ t('planner.ride', { n: step.ride.stops.length - 1, min: step.minutes }) }}
             <ChevronDown aria-hidden="true" />
           </button>
-          <p v-else class="ride__count">
-            {{ t('planner.rideOne', { min: item.minutes }) }}
+          <p v-else class="ride__note">
+            {{ t('planner.rideOne', { min: step.minutes }) }}
           </p>
         </div>
       </li>
 
       <template v-if="open.has(i)">
         <li
-          v-for="stop in item.between"
+          v-for="stop in step.between"
           :key="`${i}-${stop}`"
           class="row row--stop"
-          :style="{ '--out': item.color, '--out-contour': item.contour }"
+          :style="{ '--out': step.color, '--out-contour': step.contour }"
         >
           <span class="gutter" aria-hidden="true">
             <span class="rail rail--through" />
             <span class="node" />
           </span>
-          <button type="button" class="row__body row__stop" @click="locate(stop)">
-            {{ network.stationName(stop) }}
-          </button>
+          <div class="row__body">
+            <button
+              type="button"
+              class="row__stop"
+              :aria-current="isCurrent(stop)"
+              @click="locate(stop)"
+            >
+              {{ network.stationName(stop) }}
+            </button>
+          </div>
         </li>
       </template>
     </template>
@@ -169,9 +221,14 @@ function locate(id: string) {
         <span class="node node--key node--end" />
       </span>
       <div class="row__body">
-        <p class="row__action">{{ t('planner.arrive') }}</p>
-        <button type="button" class="row__station" @click="locate(journey.legs.at(-1)!.to)">
-          {{ network.stationName(journey.legs.at(-1)!.to) }}
+        <p class="row__action">{{ t('planner.alight') }}</p>
+        <button
+          type="button"
+          class="row__station"
+          :aria-current="isCurrent(arrival)"
+          @click="locate(arrival)"
+        >
+          {{ network.stationName(arrival) }}
         </button>
       </div>
     </li>
@@ -188,8 +245,9 @@ function locate(id: string) {
 }
 
 .row {
+  position: relative;
   display: grid;
-  grid-template-columns: 2rem 1fr;
+  grid-template-columns: 2rem minmax(0, 1fr);
   gap: var(--space-2);
   min-height: 2rem;
 }
@@ -204,13 +262,14 @@ function locate(id: string) {
   left: 50%;
   width: 0.375rem;
   transform: translateX(-50%);
-  border-radius: 2px;
 }
 
 .rail--through,
 .rail--out {
   background: var(--out);
-  box-shadow: 0 0 0 1px var(--out-contour);
+  box-shadow:
+    -1px 0 var(--out-contour),
+    1px 0 var(--out-contour);
 }
 
 .rail--through {
@@ -227,7 +286,9 @@ function locate(id: string) {
   top: 0;
   height: 1rem;
   background: var(--in);
-  box-shadow: 0 0 0 1px var(--in-contour);
+  box-shadow:
+    -1px 0 var(--in-contour),
+    1px 0 var(--in-contour);
 }
 
 .node {
@@ -260,10 +321,9 @@ function locate(id: string) {
 
 .node--end {
   background: var(--ink);
-  box-shadow: inset 0 0 0 0 transparent;
+  box-shadow: none;
 
   &::after {
-    inset: 0.3125rem;
     background: var(--paper-raised);
   }
 }
@@ -295,8 +355,33 @@ function locate(id: string) {
   text-decoration: underline transparent;
   text-underline-offset: 0.2em;
 
+  // The whole row answers, its node on the rail included.
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0 calc(-1 * var(--space-2)) 0 0;
+    border-radius: var(--radius-control);
+  }
+
+  &:focus-visible {
+    outline: none;
+
+    &::after {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: -2px;
+    }
+  }
+
+  &[aria-current='true']::after {
+    background: var(--selected-wash);
+  }
+
   @include hover {
     text-decoration-color: currentColor;
+
+    &::after {
+      background: var(--hover-wash);
+    }
   }
 }
 
@@ -306,60 +391,151 @@ function locate(id: string) {
   line-height: 1.25;
 }
 
-.row--transfer .row__station {
-  font-size: var(--text-md);
+.row__stop {
+  color: var(--ink-2);
+  font-size: var(--text-sm);
 }
 
-.row__stop {
-  font-size: var(--text-sm);
-  color: var(--ink-2);
+@media (pointer: coarse) {
+  .row--stop {
+    min-height: 2.75rem;
+
+    .row__body {
+      align-self: center;
+    }
+
+    .node {
+      top: 50%;
+    }
+  }
 }
 
 .ride {
   display: grid;
-  gap: var(--space-1);
-  padding: var(--space-3) 0 var(--space-4);
+  justify-items: start;
+  gap: var(--space-3);
+  padding: var(--space-2) 0 var(--space-4);
 }
 
-.ride__line {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-2);
-}
-
-.ride__what {
-  display: grid;
+.ride__board {
   font-size: var(--text-sm);
-  line-height: 1.3;
-
-  strong {
-    font-weight: 700;
-  }
-
-  span {
-    color: var(--ink-2);
-  }
+  font-weight: 600;
 }
 
-.ride__others,
-.ride__count {
+.ride__direction,
+.also {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-1);
+  max-width: 100%;
+}
+
+.ride__label {
   color: var(--ink-2);
   font-size: var(--text-xs);
+  font-weight: 600;
+}
+
+// A platform sign: the line and its mode, an arrow and the destination, on the line's colour.
+.sign {
+  display: inline-flex;
+  align-items: stretch;
+  max-width: 100%;
+  border-radius: var(--radius-control);
+  overflow: hidden;
+  background: var(--sign-bg);
+  // Light colours (L1, L8, L10) keep their edge on paper.
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.14);
+  color: var(--sign-fg);
+}
+
+.sign__line {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3125rem;
+  padding: 0 0.625rem;
+  background: rgb(255 255 255 / 0.16);
+
+  svg {
+    width: 1.125rem;
+    height: 1.125rem;
+    stroke-width: 2;
+  }
+}
+
+.sign__ref {
+  font-family: var(--font-plate);
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.sign__arrow {
+  flex: none;
+  align-self: center;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin-left: 0.625rem;
+  stroke-width: 2.5;
+}
+
+.sign__name {
+  min-width: 0;
+  padding: 0.4375rem 0.75rem 0.4375rem 0.4375rem;
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.ride__next {
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+
+  strong {
+    color: var(--ink);
+    font-weight: 700;
+  }
+}
+
+.ride__note {
+  color: var(--ink-2);
+  font-size: var(--text-xs);
+  text-wrap: pretty;
+}
+
+.also__list {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.also__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
 }
 
 .ride__toggle {
   display: inline-flex;
   align-items: center;
-  justify-self: start;
   gap: var(--space-1);
-  margin-left: calc(-1 * var(--space-2));
-  padding: var(--space-1) var(--space-2);
+  min-height: 2rem;
+  margin: 0 0 0 calc(-1 * var(--space-2));
+  padding: 0 var(--space-2);
   border: 0;
   border-radius: var(--radius-control);
   background: none;
   color: var(--ink-2);
   font-size: var(--text-xs);
   font-weight: 600;
+
+  @media (pointer: coarse) {
+    min-height: 2.75rem;
+  }
 
   svg {
     width: 0.875rem;

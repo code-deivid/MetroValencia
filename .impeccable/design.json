@@ -180,182 +180,6 @@
           "#ffe5df"
         ]
       },
-      "paper-night": {
-        "role": "neutral",
-        "displayName": "Papel (noche)",
-        "canonical": "oklch(23.4% 0.0089 255.6)",
-        "theme": "dark",
-        "tonalRamp": [
-          "#090b0e",
-          "#24272b",
-          "#42454a",
-          "#63666b",
-          "#86898f",
-          "#aaaeb4",
-          "#ced1d5",
-          "#edeef0"
-        ]
-      },
-      "paper-raised-night": {
-        "role": "neutral",
-        "displayName": "Papel elevado (noche)",
-        "canonical": "oklch(27.1% 0.0109 254.0)",
-        "theme": "dark",
-        "tonalRamp": [
-          "#090b0e",
-          "#23272c",
-          "#41454b",
-          "#62676c",
-          "#858a90",
-          "#a9aeb5",
-          "#ced1d6",
-          "#edeef0"
-        ]
-      },
-      "paper-sunk-night": {
-        "role": "neutral",
-        "displayName": "Papel hundido (noche)",
-        "canonical": "oklch(20.7% 0.0076 248.2)",
-        "theme": "dark",
-        "tonalRamp": [
-          "#090b0d",
-          "#24272a",
-          "#424549",
-          "#63666a",
-          "#868a8e",
-          "#aaaeb3",
-          "#ced1d4",
-          "#edeef0"
-        ]
-      },
-      "ink-night": {
-        "role": "primary",
-        "displayName": "Tinta de imprenta (noche)",
-        "canonical": "oklch(93.7% 0.0099 87.5)",
-        "theme": "dark",
-        "tonalRamp": [
-          "#0c0b08",
-          "#282621",
-          "#47453f",
-          "#686660",
-          "#8c8982",
-          "#b0aea7",
-          "#d3d1cc",
-          "#efeeec"
-        ]
-      },
-      "ink-2-night": {
-        "role": "neutral",
-        "displayName": "Tinta segunda (noche)",
-        "canonical": "oklch(75.8% 0.0104 87.5)",
-        "theme": "dark",
-        "tonalRamp": [
-          "#0c0b08",
-          "#292621",
-          "#47453f",
-          "#69665f",
-          "#8c8982",
-          "#b1aea7",
-          "#d3d1cc",
-          "#efeeec"
-        ]
-      },
-      "ink-3-night": {
-        "role": "neutral",
-        "displayName": "Tinta tercera (noche)",
-        "canonical": "oklch(64.1% 0.0095 84.6)",
-        "theme": "dark",
-        "tonalRamp": [
-          "#0c0b08",
-          "#292621",
-          "#47453f",
-          "#696660",
-          "#8c8983",
-          "#b1aea7",
-          "#d3d1cc",
-          "#efeeed"
-        ]
-      },
-      "rule-night": {
-        "role": "neutral",
-        "displayName": "Filete (noche)",
-        "canonical": "oklch(32.3% 0.0127 253.0)",
-        "theme": "dark",
-        "tonalRamp": [
-          "#090b0f",
-          "#22272d",
-          "#40464c",
-          "#61676d",
-          "#848a91",
-          "#a8afb6",
-          "#cdd1d6",
-          "#edeff1"
-        ]
-      },
-      "rule-strong-night": {
-        "role": "neutral",
-        "displayName": "Filete marcado (noche)",
-        "canonical": "oklch(39.1% 0.0143 252.3)",
-        "theme": "dark",
-        "tonalRamp": [
-          "#080b0f",
-          "#22272d",
-          "#40464d",
-          "#60676e",
-          "#838a92",
-          "#a8afb7",
-          "#cdd1d7",
-          "#edeff1"
-        ]
-      },
-      "warn-night": {
-        "role": "status",
-        "displayName": "Aviso real (noche)",
-        "canonical": "oklch(79.4% 0.1170 81.4)",
-        "theme": "dark",
-        "tonalRamp": [
-          "#1b0400",
-          "#421b00",
-          "#643b00",
-          "#875d00",
-          "#ad8125",
-          "#d3a64f",
-          "#eacd99",
-          "#f9edd9"
-        ]
-      },
-      "warn-wash-night": {
-        "role": "status",
-        "displayName": "Lavado de aviso (noche)",
-        "canonical": "oklch(28.8% 0.0293 77.3)",
-        "theme": "dark",
-        "tonalRamp": [
-          "#100a03",
-          "#2f2516",
-          "#4e4333",
-          "#706454",
-          "#938776",
-          "#b9ac9a",
-          "#d8d0c4",
-          "#f1eee9"
-        ]
-      },
-      "danger-night": {
-        "role": "status",
-        "displayName": "Error (noche)",
-        "canonical": "oklch(73.8% 0.1255 28.2)",
-        "theme": "dark",
-        "tonalRamp": [
-          "#250000",
-          "#540000",
-          "#7a201a",
-          "#a2453b",
-          "#ca695d",
-          "#f38e80",
-          "#ffbdb4",
-          "#ffe7e3"
-        ]
-      },
       "map-ground": {
         "role": "cartography",
         "displayName": "Suelo de papel",
@@ -531,150 +355,6 @@
           "#d3d0cd",
           "#efeeed"
         ]
-      },
-      "map-ground-night": {
-        "role": "cartography",
-        "displayName": "Suelo grafito",
-        "canonical": "oklch(23.4% 0.0089 255.6)",
-        "theme": "dark",
-        "tonalRamp": [
-          "#090b0e",
-          "#24272b",
-          "#42454a",
-          "#63666b",
-          "#86898f",
-          "#aaaeb4",
-          "#ced1d5",
-          "#edeef0"
-        ]
-      },
-      "map-water-night": {
-        "role": "cartography",
-        "displayName": "Agua casi negra",
-        "canonical": "oklch(20.0% 0.0234 246.4)",
-        "theme": "dark",
-        "tonalRamp": [
-          "#060c12",
-          "#1d2831",
-          "#3b4651",
-          "#5c6873",
-          "#7e8b97",
-          "#a2b0bc",
-          "#c9d2da",
-          "#ebeff2"
-        ]
-      },
-      "map-park-night": {
-        "role": "cartography",
-        "displayName": "Parque nocturno",
-        "canonical": "oklch(27.2% 0.0263 157.8)",
-        "theme": "dark",
-        "tonalRamp": [
-          "#050d08",
-          "#1b2a21",
-          "#394940",
-          "#5a6b60",
-          "#7d8e83",
-          "#a1b3a8",
-          "#c8d5cd",
-          "#ebf0ed"
-        ]
-      },
-      "map-road-major-night": {
-        "role": "cartography",
-        "displayName": "Viario nocturno",
-        "canonical": "oklch(35.0% 0.0140 256.8)",
-        "theme": "dark",
-        "tonalRamp": [
-          "#090b0f",
-          "#22272d",
-          "#40454d",
-          "#61676e",
-          "#848a92",
-          "#a8aeb7",
-          "#cdd1d7",
-          "#edeef1"
-        ]
-      },
-      "map-building-low-night": {
-        "role": "cartography",
-        "displayName": "Piedra cálida baja",
-        "canonical": "oklch(28.9% 0.0039 84.6)",
-        "theme": "dark",
-        "tonalRamp": [
-          "#0c0b0a",
-          "#272624",
-          "#464543",
-          "#676664",
-          "#8a8986",
-          "#afaeab",
-          "#d2d1cf",
-          "#efeeee"
-        ]
-      },
-      "map-building-high-night": {
-        "role": "cartography",
-        "displayName": "Piedra cálida alta",
-        "canonical": "oklch(41.2% 0.0132 76.5)",
-        "theme": "dark",
-        "tonalRamp": [
-          "#0d0b07",
-          "#2a261f",
-          "#49443d",
-          "#6a655e",
-          "#8e8880",
-          "#b3ada5",
-          "#d4d0cb",
-          "#f0eeec"
-        ]
-      },
-      "map-label-place-night": {
-        "role": "cartography",
-        "displayName": "Rótulo nocturno",
-        "canonical": "oklch(90.1% 0.0129 86.8)",
-        "theme": "dark",
-        "tonalRamp": [
-          "#0d0b07",
-          "#29261f",
-          "#48453d",
-          "#69665e",
-          "#8c8981",
-          "#b1aea5",
-          "#d3d1cb",
-          "#efeeec"
-        ]
-      },
-      "map-label-road-night": {
-        "role": "cartography",
-        "displayName": "Rótulo de calle nocturno",
-        "canonical": "oklch(68.4% 0.0118 256.7)",
-        "theme": "dark",
-        "tonalRamp": [
-          "#090b0f",
-          "#23272c",
-          "#41454b",
-          "#62666d",
-          "#858a90",
-          "#a9aeb5",
-          "#ced1d6",
-          "#edeef0"
-        ]
-      },
-      "map-light-night": {
-        "role": "cartography",
-        "displayName": "Luz de farola",
-        "canonical": "oklch(96.4% 0.0293 75.7)",
-        "theme": "dark",
-        "tonalRamp": [
-          "#100a03",
-          "#2f2416",
-          "#4e4334",
-          "#706454",
-          "#948776",
-          "#b9ac9a",
-          "#d8d0c4",
-          "#f1eee9"
-        ]
       }
     },
     "typographyMeta": {
@@ -719,13 +399,11 @@
       {
         "name": "raised",
         "value": "0 1px 2px rgb(40 34 22 / 0.08), 0 4px 14px rgb(40 34 22 / 0.08)",
-        "dark": "0 1px 2px rgb(0 0 0 / 0.3), 0 6px 18px rgb(0 0 0 / 0.32)",
         "purpose": "Todo lo que flota sobre el mapa; siempre junto a un filete de 1 px."
       },
       {
         "name": "sheet",
         "value": "0 -2px 6px rgb(40 34 22 / 0.06), 0 -10px 30px rgb(40 34 22 / 0.1)",
-        "dark": "0 -2px 6px rgb(0 0 0 / 0.25), 0 -10px 30px rgb(0 0 0 / 0.35)",
         "purpose": "Solo la hoja inferior móvil."
       },
       {
@@ -861,8 +539,7 @@
           210,
           38
         ],
-        "intensityLight": 0.34,
-        "intensityDark": 0.4
+        "intensityLight": 0.34
       },
       "glyphs": "OpenFreeMap Noto Sans (Regular, Bold, Italic)",
       "cameraPoses": {
@@ -888,7 +565,26 @@
         "maxZoom": 19,
         "maxPitch": 70
       },
-      "defaultDimension": "3D desde 1024 px salvo bajo rendimiento; 2D por debajo"
+      "defaultDimension": "3D desde 1024 px salvo bajo rendimiento; 2D por debajo",
+      "railway": {
+        "render": "Cintas WebGL continuas (src/map/rail): carril por vértice, suavizado ≤ 8 m a escala de calle.",
+        "modeWidth": {
+          "metro": 1.1,
+          "tram": 0.72
+        },
+        "stroke": "Continuo en ambos modos; discontinuo reservado a geometría aproximada o futura.",
+        "tunnel": "Hilo claro tenue (26 % del ancho, opacidad 0,42) desde z13.",
+        "station": {
+          "single": "nodo blanco, anillo del color",
+          "shared": "cápsula estrecha, trazo fino, un punto por línea",
+          "interchange": "cápsula mayor, trazo de tinta grueso, un punto por línea"
+        },
+        "pick": {
+          "touching": 2,
+          "station": 11,
+          "line": 8
+        }
+      }
     }
   },
   "components": [
@@ -913,7 +609,7 @@
       "kind": "button",
       "refersTo": "icon-button",
       "description": "Herramientas de cabecera y panel; estados por lavado de tinta.",
-      "html": "<button class=\"ds-icon-btn\" aria-label=\"Tema\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4\"/></svg></button>",
+      "html": "<button class=\"ds-icon-btn\" aria-label=\"Acerca del proyecto\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4\"/></svg></button>",
       "css": ".ds-icon-btn{display:inline-grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:6px;background:transparent;color:#1a1c1f;cursor:pointer;transition:background-color 180ms ease,transform 120ms cubic-bezier(0.23,1,0.32,1)}.ds-icon-btn svg{width:18px;height:18px}.ds-icon-btn:hover{background:rgb(26 28 31/0.05)}.ds-icon-btn:active{background:rgb(26 28 31/0.09);transform:scale(0.96)}.ds-icon-btn:focus-visible{outline:2px solid #1a1c1f;outline-offset:2px}"
     },
     {
@@ -975,13 +671,13 @@
   ],
   "narrative": {
     "northStar": "La maqueta y la señalética",
-    "overview": "Valencia es una maqueta silenciosa de papel cálido y volúmenes marfil, y la interfaz es señalética ferroviaria colocada a lo largo de sus bordes. El mapa ocupa la pantalla: los paneles se apoyan en los cantos (izquierdo 320 px, derecho 380 px) como paneles sólidos de papel con un filete de 1 px, y la cámara reserva su espacio con `padding` en lugar de quedar tapada. La superficie es de modo Operate: la ambición está en la precisión y el oficio, no en el espectáculo.\n\nLa interfaz es solo tinta. Ningún control, estado ni acento usa color saturado; el color queda libre para las líneas ferroviarias, que llegarán en la Fase 2 con sus colores oficiales del GTFS. El tema oscuro no invierte los paneles: es una cartografía nocturna propia, con suelo grafito, agua casi negra azulada y edificios de piedra cálida iluminados por una luz de farola.\n\nEl gesto firma es la transición 2D⇄3D: un único movimiento de cámara con salida exponencial de 700 ms en el que la inclinación y los edificios suben juntos; con movimiento reducido, es instantáneo. Rechazos confirmados: rejillas de tarjetas, mosaicos de cifras, cristal esmerilado flotando sobre el mapa, gradientes decorativos.",
+    "overview": "Valencia es una maqueta silenciosa de papel cálido y volúmenes marfil, y la interfaz es señalética ferroviaria colocada a lo largo de sus bordes. El mapa ocupa la pantalla: los paneles se apoyan en los cantos (izquierdo 320 px, derecho 380 px) como paneles sólidos de papel con un filete de 1 px, y la cámara reserva su espacio con `padding` en lugar de quedar tapada. La superficie es de modo Operate: la ambición está en la precisión y el oficio, no en el espectáculo.\n\nLa interfaz es solo tinta. Ningún control, estado ni acento usa color saturado; el color queda libre para las líneas ferroviarias, que llegarán en la Fase 2 con sus colores oficiales del GTFS. Existe un único tema, claro.\n\nEl gesto firma es la transición 2D⇄3D: un único movimiento de cámara con salida exponencial de 700 ms en el que la inclinación y los edificios suben juntos; con movimiento reducido, es instantáneo. Rechazos confirmados: rejillas de tarjetas, mosaicos de cifras, cristal esmerilado flotando sobre el mapa, gradientes decorativos.",
     "keyCharacteristics": [
       "Mapa a sangre; paneles sólidos anclados al canto con filete de 1 px.",
       "Interfaz monocroma de tinta sobre papel; color reservado a las vías.",
       "Barlow como única familia de interfaz, autoalojada; etiquetas del mapa en Noto Sans.",
       "Ciudad 3D marfil que crece desde el suelo entre z13,3 y z14.",
-      "Noche propia: grafito, agua casi negra, piedra cálida, luz #fff1de.",
+      "Un solo tema, claro, sea cual sea la preferencia del sistema.",
       "Movimiento de salida exponencial; hoja móvil que sigue el dedo 1:1."
     ],
     "rules": [
@@ -996,8 +692,8 @@
         "section": "colors"
       },
       {
-        "name": "The Noche Propia Rule",
-        "body": "El tema oscuro es otra cartografía, no un filtro: cada valor nocturno se elige por sí mismo y el suelo nocturno coincide con el papel nocturno.",
+        "name": "The Un Solo Tema Rule",
+        "body": "No hay modo oscuro, ni selector, ni variables, ni paletas preparadas para él. Se respetan las preferencias de accesibilidad: movimiento reducido y modo ligero.",
         "section": "colors"
       },
       {
@@ -1036,7 +732,7 @@
       "**Don't** crear tokens de Barlow Condensed antes de que existan las placas de línea de la Fase 2.",
       "**Don't** usar el logotipo ni la marca gráfica oficial de Metrovalencia/FGV.",
       "**Don't** poner cristal esmerilado, rejillas de tarjetas, mosaicos de cifras ni gradientes decorativos sobre el mapa.",
-      "**Don't** invertir los paneles para el tema oscuro; la noche es su propia cartografía.",
+      "**Don't** usar líneas discontinuas para distinguir metro y tranvía, ni añadir estilos condicionados a `prefers-color-scheme`.",
       "**Don't** animar la pintura de los edificios por fotograma ni hacer saltar los edificios: crecen con el zoom."
     ]
   }

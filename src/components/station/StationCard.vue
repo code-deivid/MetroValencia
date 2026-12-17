@@ -5,6 +5,7 @@ import { useI18n, type MessageKey } from '@/i18n'
 import { useNetwork } from '@/stores/network'
 import { useExplore } from '@/stores/explore'
 import { stationServices } from '@/domain/service'
+import { formerName } from '@/domain/signage'
 import type { NetworkLine } from '@/data/network'
 import IconButton from '@/components/ui/IconButton.vue'
 import LinePlate from '@/components/network/LinePlate.vue'
@@ -22,6 +23,9 @@ const network = useNetwork()
 const explore = useExplore()
 
 const station = computed(() => network.data?.stations.get(props.stationId) ?? null)
+const former = computed(() =>
+  station.value ? formerName(station.value.id, station.value.name) : null,
+)
 const services = computed(() =>
   network.data ? stationServices(props.stationId, network.data) : [],
 )
@@ -53,6 +57,7 @@ function names(ids: { station: string }[]) {
       <div class="card__heading">
         <p class="card__kind">{{ t(KIND_LABEL[station.kind] ?? 'station.kindSingle') }}</p>
         <h2 :id="`station-${stationId}`" class="card__title">{{ station.name }}</h2>
+        <p v-if="former" class="card__former">{{ t('station.formerly', { name: former }) }}</p>
         <p class="card__plates" :aria-label="`${t('station.linesLabel')}: ${refs(servedLines)}`">
           <template v-for="id in servedLines" :key="id">
             <LinePlate
@@ -178,6 +183,11 @@ function names(ids: { station: string }[]) {
   line-height: 1.15;
   letter-spacing: -0.01em;
   text-wrap: balance;
+}
+
+.card__former {
+  color: var(--ink-2);
+  font-size: var(--text-sm);
 }
 
 .card__plates {

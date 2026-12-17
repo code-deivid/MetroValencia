@@ -15,9 +15,14 @@ test.describe('desktop shell', () => {
     await expect(
       page.getByRole('heading', { name: 'Red de Metrovalencia', exact: true }),
     ).toBeVisible()
-    // The ten real lines replace the pending state, with their main destinations.
-    const lines = page.getByRole('list', { name: 'Líneas de Metrovalencia' })
+    // The ten real lines, metro and tram apart; the mode is said once per group.
+    const lines = page.getByRole('group', { name: 'Líneas de Metrovalencia' })
+    const refs = (mode: string) =>
+      lines.getByRole('list', { name: mode }).getByRole('button').locator('.plate').allInnerTexts()
     await expect(lines.getByRole('listitem')).toHaveCount(10)
+    expect(await refs('Metro')).toEqual(['1', '2', '3', '5', '7', '9'])
+    expect(await refs('Tranvía')).toEqual(['4', '6', '8', '10'])
+    await expect(lines.getByText('Metro', { exact: true })).toHaveCount(1)
     await expect(lines.getByText('Bétera')).toBeVisible()
     await expect(page.getByRole('link', { name: 'OpenStreetMap' })).toBeVisible()
     expect(errors).toEqual([])
@@ -42,15 +47,29 @@ test.describe('desktop shell', () => {
     await expect(page.getByRole('button', { name: 'Ocultar panel' })).toBeVisible()
   })
 
-  test('switches to the dark theme and remembers it', async ({ page }) => {
+  test('looks the same whatever the system theme: there is no dark mode', async ({ page }) => {
+    const look = () =>
+      page.evaluate(() => {
+        const of = (el: Element | null) => (el ? getComputedStyle(el) : null)
+        return {
+          scheme: of(document.documentElement)?.colorScheme,
+          body: of(document.body)?.backgroundColor,
+          ink: of(document.body)?.color,
+          header: of(document.querySelector('header'))?.backgroundColor,
+        }
+      })
+    // A choice saved by an earlier version must not bring it back.
+    await page.addInitScript(() => localStorage.setItem('mvlc.theme', 'dark'))
+    await page.emulateMedia({ colorScheme: 'light' })
     await page.goto('/')
     await waitForMap(page)
-    await page.getByRole('button', { name: 'Tema' }).click()
-    await page.getByRole('menuitemradio', { name: /Oscuro/ }).click()
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+    const light = await look()
+    await page.emulateMedia({ colorScheme: 'dark' })
     await page.reload()
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
     await waitForMap(page)
+    expect(await look()).toEqual(light)
+    expect(light.scheme).toContain('light')
+    await expect(page.getByRole('button', { name: 'Tema' })).toHaveCount(0)
   })
 
   test('switches language to Valencian', async ({ page }) => {

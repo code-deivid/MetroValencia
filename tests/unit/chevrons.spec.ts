@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { chevronGeometry, routeCoreWidth, STRIDE, toMercator } from '@/map/chevrons'
+import { chevronGeometry, routeCoreWidth, STRIDE } from '@/map/chevrons'
+import { toMercator } from '@/map/mercator'
 import { published, publishedNetwork, publishedTrack } from './domain/published'
 import { planJourneys } from '@/domain/planner'
 import { routeDrawing } from '@/map/route'
@@ -57,8 +58,8 @@ describe('direction chevrons', () => {
     const forward = planJourneys(id('Colón'), id('Benimaclet'), network)
     const back = planJourneys(id('Benimaclet'), id('Colón'), network)
     if (forward.status !== 'ok' || back.status !== 'ok') throw new Error('no route')
-    const a = routeDrawing(forward.journeys[0]!, track, network, 'light')!
-    const b = routeDrawing(back.journeys[0]!, track, network, 'light')!
+    const a = routeDrawing(forward.journeys[0]!, track, network)!
+    const b = routeDrawing(back.journeys[0]!, track, network)!
     const startA = a.legs[0]!.coordinates[0]!
     const endB = b.legs.at(-1)!.coordinates.at(-1)!
     // Where one starts the other ends (within a platform).

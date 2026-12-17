@@ -369,7 +369,12 @@ for (const s of segments) {
 
 // ── Salidas ─────────────────────────────────────────────────────────────────────────────────
 const osmDate = (osm.dataTimestamp ?? osm.extractedAt).slice(0, 10).replace(/-/g, '')
-const version = `g${gtfs.sha256.slice(0, 8)}-o${osmDate}`
+/**
+ * Formato de la geometría de representación. Los archivos publicados son inmutables (caché de un
+ * año): si cambia su forma sin cambiar las fuentes, la versión tiene que cambiar también.
+ */
+const RENDER_FORMAT = 'r2'
+const version = `g${gtfs.sha256.slice(0, 8)}-o${osmDate}-${RENDER_FORMAT}`
 const outDir = join(OUT_ROOT, version)
 rmSync(outDir, { recursive: true, force: true })
 const PRECISION = 6 // ≈ 0,1 m
@@ -540,35 +545,19 @@ const render = buildRender({
 const renderFiles = {
   'geometry/render-lanes.geojson': {
     type: 'FeatureCollection',
-    features: render.pieces.map((p) => ({
+    features: render.paths.map(({ coords, ...properties }) => ({
       type: 'Feature',
-      properties: { line: p.line, offset: p.offset, tunnel: p.tunnel, chain: p.chain },
-      geometry: { type: 'LineString', coordinates: round(p.coords, PRECISION) },
+      properties,
+      geometry: { type: 'LineString', coordinates: round(coords, PRECISION) },
     })),
   },
   'geometry/render-stations.geojson': {
     type: 'FeatureCollection',
-    features: [
-      ...render.nodes.map((n) => ({
-        type: 'Feature',
-        properties: {
-          kind: 'node',
-          station: n.station,
-          bearing: n.bearing,
-          center: n.center,
-          span: n.span,
-          lines: n.lines,
-          primary: n.primary,
-          ...(n.scale ? { scale: n.scale } : {}),
-        },
-        geometry: { type: 'Point', coordinates: round([n.coords], PRECISION)[0] },
-      })),
-      ...render.links.map((l) => ({
-        type: 'Feature',
-        properties: { kind: 'link', station: l.station },
-        geometry: { type: 'LineString', coordinates: round(l.coords, PRECISION) },
-      })),
-    ],
+    features: render.stations.map(({ coords, ...properties }) => ({
+      type: 'Feature',
+      properties,
+      geometry: { type: 'Point', coordinates: round([coords], PRECISION)[0] },
+    })),
   },
 }
 Object.assign(geometryFiles, renderFiles)

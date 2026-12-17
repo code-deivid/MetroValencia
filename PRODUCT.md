@@ -69,9 +69,11 @@ No es una copia de la web oficial ni un mapa esquemático estático. Su mecanism
 
 **Dirección artística (17/12/2026):** la referencia principal es [docs/references/metrovlc-referencia-visual.webp](docs/references/metrovlc-referencia-visual.webp): maqueta urbana blanca y luminosa, verdes naturales, Mediterráneo claro, líneas gruesas con casco blanco por encima de la ciudad, estaciones con anillo del color de la línea y nombres en placas, interfaz blanca con paneles flotantes. Es una referencia de estilo, no de datos: su trazado, sus horarios, su logotipo y su fotografía no se copian. Auditoría y límites del motor: [docs/revision-2-2R/](docs/revision-2-2R/README.md).
 
-**Navegación (17/12/2026):** cabecera con identidad propia, secciones Mapa / Planificador / Valencia del futuro, buscador global de estaciones, idioma, tema e información. Panel izquierdo para la red (las 10 líneas con visibilidad y selección; diagrama vertical de la línea elegida). Panel derecho para la estación o el trayecto. Controles flotantes discretos (2D/3D, horizonte, zoom, brújula, ubicación, encuadre inicial, pantalla completa). Lo que aún no funciona se oculta o se marca como pendiente; nunca se muestran fotos, horarios ni datos ficticios como reales.
+**Navegación (17/12/2026):** cabecera con identidad propia, secciones Mapa / Planificador / Valencia del futuro, buscador global de estaciones, idioma e información. Panel izquierdo para la red (las 10 líneas con visibilidad y selección; diagrama vertical de la línea elegida). Panel derecho para la estación o el trayecto. Controles flotantes discretos (2D/3D, horizonte, zoom, brújula, ubicación, encuadre inicial, pantalla completa). Lo que aún no funciona se oculta o se marca como pendiente; nunca se muestran fotos, horarios ni datos ficticios como reales.
 
 **Prioridad funcional (17/12/2026):** antes que más estética, el mapa 2D, la búsqueda, la selección y los itinerarios. El 3D se mantiene, reversible, pero desactivado por defecto. El planificador v1 calcula itinerarios teóricos sobre las secuencias de paradas del GTFS (sin horarios ni calendarios). La interfaz los etiqueta así y solo muestra el tiempo a bordo de las medianas programadas, sin esperas ni disponibilidad de trenes. La L10 no comparte estación con el resto de la red y el GTFS no declara transbordos a pie: hasta tener una fuente oficial, esos trayectos se muestran como «sin itinerario». Vista esquemática alternativa: documentada como futuro (ROADMAP, Fase 2.4).
+
+**Orientación en el andén (17/12/2026):** el itinerario tiene que responder sin dudas a qué línea tomar, si es metro o tranvía, en qué dirección, cuál es la siguiente parada, dónde bajar y dónde hacer transbordo. La dirección es el destino del servicio concreto que llega a la estación del usuario; si varios destinos sirven, se muestran por separado. No se indican andenes, vías, lados ni accesos mientras no haya una fuente verificada. El modo oscuro se retiró por decisión del autor.
 
 **Abierto:**
 
@@ -105,4 +107,4 @@ Ausencias que no deben rellenarse con invenciones: geometrías de proyectos futu
 
 ## Accessibility & Inclusion
 
-Objetivo WCAG 2.2 AA. Navegación completa por teclado, foco visible, `prefers-reduced-motion`, alternativa textual al mapa (listas y buscador accesibles para todas las líneas y estaciones), identificación de líneas por número además de color, contraste suficiente en ambos temas.
+Objetivo WCAG 2.2 AA. Navegación completa por teclado, foco visible, `prefers-reduced-motion`, alternativa textual al mapa (listas y buscador accesibles para todas las líneas y estaciones), identificación de líneas por número además de color, contraste suficiente. Un solo tema, claro, que no depende de la preferencia del sistema.

@@ -2,19 +2,18 @@ import type { ExpressionSpecification, LayerSpecification, StyleSpecification } 
 import type { Locale } from '@/i18n'
 import type { Dimension } from '../camera'
 import type { NetworkData } from '@/data/network'
-import { laneLayers, networkSources, stationLayers } from './network'
+import { networkSources, stationLabelLayers } from './network'
 import {
   EMPTY_ROUTE,
   NO_FOCUS,
-  focusSources,
   focusState,
   routeLineLayers,
+  routeSources,
   routeStopLayers,
-  selectedLayers,
   type MapFocus,
   type RouteFeatures,
 } from './focus'
-import { PALETTES, type ThemeName } from './palettes'
+import { PALETTE } from './palettes'
 
 /**
  * MetroVLC Explorer basemap, written against the OpenMapTiles schema served by OpenFreeMap.
@@ -50,7 +49,6 @@ export const BUILDING_FULL_ZOOM = 14.4
 export const BUILDING_OPACITY = 1
 
 export interface StyleOptions {
-  theme: ThemeName
   locale: Locale
   dimension: Dimension
   lowPower: boolean
@@ -61,8 +59,6 @@ export interface StyleOptions {
   focus?: MapFocus
   /** Itinerary drawing (legs and stations), if any. */
   route?: RouteFeatures
-  /** Position of the selected station, if any. */
-  selected?: [number, number] | null
 }
 
 const LOCALE_NAME_FIELD: Record<Locale, string> = {
@@ -103,10 +99,10 @@ function widthRamp(stops: Array<[number, number]>): ExpressionSpecification {
 }
 
 export function buildStyle(opts: StyleOptions): StyleSpecification {
-  const p = PALETTES[opts.theme]
+  const p = PALETTE
   const show3d = opts.dimension === '3d' && !opts.lowPower
   const loc = opts.userLocation
-  const net = opts.network ? { network: opts.network, theme: opts.theme, palette: p, show3d } : null
+  const net = opts.network ?? null
 
   const layers: LayerSpecification[] = [
     { id: 'background', type: 'background', paint: { 'background-color': p.ground } },
@@ -537,10 +533,9 @@ export function buildStyle(opts: StyleOptions): StyleSpecification {
       paint: { 'text-color': p.labelRoad, 'text-halo-color': p.labelHalo, 'text-halo-width': 1.4 },
     },
 
-    // Railway lanes are drawn over the city, 3D buildings included, and over street names: the
-    // network has priority. One drawing only (no x-ray copy), so there is never a doubled line.
-    ...(net ? laneLayers(net) : []),
-    ...(net ? routeLineLayers(p) : []),
+    // The railway lines go here, over the city (3D buildings included) and over street names: the
+    // network has priority. MapEngine inserts them (src/map/rail) right before the itinerary.
+    ...(net ? routeLineLayers() : []),
 
     {
       // Landmarks only (museums, attractions, stadiums, monuments), so the city stays readable.
@@ -634,10 +629,10 @@ export function buildStyle(opts: StyleOptions): StyleSpecification {
       paint: { 'text-color': p.labelPlace, 'text-halo-color': p.labelHalo, 'text-halo-width': 1.8 },
     },
 
-    // Stations sit above the city and the basemap labels; their labels win placement.
-    ...(net ? selectedLayers(p) : []),
-    ...(net ? stationLayers(net) : []),
-    ...(net ? routeStopLayers(p, opts.theme) : []),
+    // Station symbols (MapEngine inserts them before these layers) and names sit above the city and
+    // the basemap labels; names win placement because MapLibre places the last layers first.
+    ...(net ? stationLabelLayers() : []),
+    ...(net ? routeStopLayers() : []),
 
     // User location (only drawn after an explicit request) -----------------------------------------
     {
@@ -674,12 +669,12 @@ export function buildStyle(opts: StyleOptions): StyleSpecification {
 
   return {
     version: 8,
-    name: `MetroVLC Explorer · ${opts.theme}`,
+    name: 'MetroVLC Explorer',
     glyphs: OPENFREEMAP_GLYPHS,
     sources: {
       [BASEMAP_SOURCE]: { type: 'vector', url: OPENFREEMAP_TILEJSON, attribution: ATTRIBUTION },
       ...(opts.network ? networkSources(opts.network) : {}),
-      ...(opts.network ? focusSources(opts.route ?? EMPTY_ROUTE, opts.selected ?? null) : {}),
+      ...(opts.network ? routeSources(opts.route ?? EMPTY_ROUTE) : {}),
       [USER_LOCATION_SOURCE]: {
         type: 'geojson',
         data: {

@@ -27,8 +27,8 @@ export interface RideOption {
   seconds: number
   /** Scheduled trips covering the ride over the validity period, all variants together. */
   trips: number
-  /** Destinations of the trains that make the ride, most trips first (station ids). */
-  destinations: string[]
+  /** Destinations of the trains that make the ride, most trips first. */
+  destinations: { station: string; trips: number }[]
   occasional: boolean
 }
 
@@ -132,7 +132,9 @@ function ridesFrom(stop: string, line: string, index: ServiceIndex): Rides {
     rides.set(to, {
       ...best,
       trips,
-      destinations: [...dests].sort((a, b) => b[1] - a[1]).map(([s]) => s),
+      destinations: [...dests]
+        .sort((a, b) => b[1] - a[1])
+        .map(([station, n]) => ({ station, trips: n })),
       occasional: isOccasional(trips, line, index),
     })
   }
@@ -243,12 +245,12 @@ export function planJourneys(
   return { status: 'ok', journeys: selectJourneys(journeys) }
 }
 
-/** The lines of each leg: two itineraries with the same lines differ only in where to change. */
 /** The ride a leg is described by: its first (most frequent) option. */
 export function mainRide(leg: JourneyLeg): RideOption {
   return item(leg.options, 0)
 }
 
+/** The lines of each leg: two itineraries with the same lines differ only in where to change. */
 export function lineSignature(j: Journey): string {
   return j.legs
     .map((l) =>

@@ -13,11 +13,15 @@
  *    minimizar cruces: se recorre la red hasta donde dos líneas se separan y se mira hacia qué
  *    lado gira cada una. El desplazamiento se expresa en carriles (el mapa lo multiplica por la
  *    separación en píxeles de cada zoom).
- * 4. **Transiciones.** Donde una línea cambia de carril entre cadenas, el cambio se reparte en
- *    escalones a ambos lados del nudo, como las ramas de un grafo de Git.
- * 5. **Estaciones.** Cada estación se coloca en el nudo de su vía dibujada; las líneas que paran
- *    en el mismo punto forman una cápsula que abarca sus carriles. Si las líneas paran en vías
- *    distintas, se dibuja un nodo por punto y un conector entre ellos.
+ * 4. **Recorridos.** Las cadenas de cada línea se enlazan en recorridos continuos (el tronco y sus
+ *    ramales). El carril es una función de la distancia recorrida, no una propiedad de piezas
+ *    sueltas: así el cliente puede dibujar una cinta única, sin uniones ni escalones. Las vías
+ *    paralelas de otras líneas se anotan con su distancia real.
+ * 5. **Estaciones.** Cada parada se ancla a un punto (recorrido, distancia) de cada línea que para
+ *    en ella; el símbolo se coloca después sobre los carriles ya dibujados.
+ *
+ * Aquí no se suaviza nada: la geometría publicada es la de OSM. El suavizado es cosa del dibujo
+ * (src/map/rail/geometry.ts) y no toca estos datos.
  *
  * Todo es determinista: mismas entradas, misma salida.
  */
@@ -48,69 +52,74 @@ export interface RenderInput {
   lineOrder: string[]
 }
 
-export interface LanePiece {
-  line: string
-  /** Desplazamiento en carriles respecto al eje, positivo a la derecha del sentido de la geometría. */
-  offset: number
-  tunnel: boolean
-  chain: string
-  coords: LonLat[]
+/** Tramo de un recorrido que corre junto a la vía de otras líneas. */
+export interface BesideRun {
+  /** Desplazamiento (carriles) que separa los dos haces si sus vías coincidieran. */
+  shift: number
+  /** Separación entre ejes, en carriles, que necesitan los dos haces para no pisarse. */
+  need: number
+  /** Distancia real entre las vías (m) a lo largo del recorrido: `[distancia, separación]`. */
+  gap: [number, number][]
 }
 
-export interface StationNode {
+/** Recorrido continuo de una línea: el tronco o un ramal. */
+export interface RenderPath {
+  id: string
+  line: string
+  coords: LonLat[]
+  length: number
+  /**
+   * Parte que se dibuja. Un ramal incluye antes y después un trozo de la vía de la que sale, solo
+   * como contexto: al suavizar, su arranque queda tangente al tronco.
+   */
+  draw: [number, number]
+  /** Carril desde cada distancia (constante hasta la siguiente), positivo a la derecha. */
+  lanes: [number, number][]
+  beside: BesideRun[]
+  tunnels: [number, number][]
+}
+
+export interface StationStop {
+  line: string
+  path: string
+  /** Distancia a lo largo del recorrido (m). */
+  at: number
+}
+
+export interface RenderStation {
   station: string
   coords: LonLat
-  /** Rumbo de la vía en el nodo (grados desde el norte), para orientar la cápsula. */
-  bearing: number
-  /** Carril central de la cápsula y número de carriles que abarca (0 = círculo). */
-  center: number
-  span: number
-  lines: string[]
-  /** Carriles que atraviesan la cápsula sin parar en la estación. */
-  passing: string[]
-  primary: boolean
-  /**
-   * Andenes casi contiguos: `overview` es la cápsula única de la vista general; `detail`, cada
-   * andén por separado, que se dibuja a partir de DETAIL_ZOOM (cliente). Sin valor: siempre.
-   */
-  scale?: 'overview' | 'detail'
-}
-
-export interface StationLink {
-  station: string
-  coords: LonLat[]
+  /** Líneas que paran en la misma vía, juntas; vías distintas, en grupos distintos. */
+  groups: StationStop[][]
 }
 
 export interface RenderOutput {
-  pieces: LanePiece[]
-  nodes: StationNode[]
-  links: StationLink[]
+  paths: RenderPath[]
+  stations: RenderStation[]
   stats: {
     chains: number
     sharedChains: number
     legs: number
-    legsOnSharedTrack: number
-    transitions: number
+    paths: number
+    laneChanges: number
     laneConflicts: number
-    parallelChains: number
+    besideRuns: number
     stationsSplit: number
-    passingLanes: number
   }
 }
 
-/** Longitud máxima de una transición de carril a cada lado del nudo (m). */
-export const TRANSITION_METERS = 140
-/** Escalones de una transición completa. */
-export const TRANSITION_STEPS = 8
-/** Vías de líneas distintas a menos de esta distancia y paralelas se dibujan como un solo haz (m). */
-export const PARALLEL_METERS = 22
+/** Vías de líneas distintas a menos de esta distancia y casi paralelas forman un solo haz (m). */
+export const PARALLEL_METERS = 60
 /** Longitud mínima de un paralelismo para separar los haces (m). */
-export const PARALLEL_MIN_RUN = 150
+export const PARALLEL_MIN_RUN = 60
 /** Distancia máxima para unir el final de un tramo y el comienzo del siguiente de una línea (m). */
 export const GAP_METERS = 40
-/** Andenes de una estación a menos de esta distancia, sobre vías paralelas, comparten cápsula. */
-export const MERGE_METERS = 25
-export const MERGE_BEARING = 25
+/** Vía de contexto que se añade a los extremos de un ramal (m). */
+export const CONTEXT_METERS = 400
+/** Distancia a partir de la cual una línea puede ser vecina de sí misma (m). */
+const SELF_APART = 120
+/** Un tren no cambia de cadena girando más que esto: no es una continuación, es otro sentido. */
+const MAX_TURN = 100
 
 const keyOf = (c: LonLat) => `${c[0]},${c[1]}`
 const byOrder = (order: string[]) => (a: string, b: string) => order.indexOf(a) - order.indexOf(b)
@@ -499,151 +508,168 @@ function assignLanes(topo: Topology) {
   return { offsets, conflicts }
 }
 
-// ── 4. Transiciones y piezas ──────────────────────────────────────────────────────────────────
+// ── 4. Recorridos continuos ───────────────────────────────────────────────────────────────────
 
-/** Valor objetivo del carril de `line` en el extremo `node` de `c` (en el marco de `c`). */
-function junctionOffset(
-  topo: Topology,
-  offsets: Map<string, Map<string, number>>,
-  c: Chain,
-  node: string,
-  line: string,
-): number {
-  const own = offsets.get(c.id)!.get(line)!
-  const next = continuations(topo, c, node, line)
-  if (!next.length) return own
-  // Marco de marcha al cruzar el nudo: saliendo de c por node.
-  const outOfC = (c.end === node ? 1 : -1) as 1 | -1
-  const here = own * outOfC
-  const there =
-    next.reduce((s, n) => {
-      const intoN = (n.chain.start === n.node ? 1 : -1) as 1 | -1
-      return s + offsets.get(n.chain.id)!.get(line)! * intoN
-    }, 0) / next.length
-  return ((here + there) / 2) * outOfC
+/** Una cadena recorrida en un sentido: `dir` = 1 si se avanza como su geometría. */
+interface Step {
+  chain: Chain
+  dir: 1 | -1
 }
 
-/**
- * Desplazamiento de un carril a lo largo de su cadena como función continua, lineal a trozos:
- * nudos `[distancia, valor]`, constante fuera de ellos. Las contribuciones (transición en los nudos,
- * vías paralelas) se suman como funciones continuas y solo después se escalonan; sumar dos
- * escalonados con cortes distintos producía dientes de sierra (L5/L7 junto a Alameda).
- */
-type Knot = [number, number]
+const exit = (s: Step) => (s.dir === 1 ? s.chain.end : s.chain.start)
+const reversed = (steps: Step[]): Step[] =>
+  [...steps].reverse().map((s) => ({ chain: s.chain, dir: s.dir === 1 ? -1 : 1 }))
+const stepCoords = (s: Step): LonLat[] => orientedCoords({ coords: s.chain.coords } as never, s.dir)
 
-/** Transición en los dos extremos: del valor del nudo al propio en TRANSITION_METERS. */
-function junctionKnots(length: number, startValue: number, own: number, endValue: number): Knot[] {
-  const t = Math.min(TRANSITION_METERS, length / 2)
-  return [
-    [0, startValue],
-    [t, own],
-    [length - t, own],
-    [length, endValue],
-  ]
+/** Cadenas por las que la línea sigue de frente al acabar un paso, la más recta primero. */
+function ahead(topo: Topology, step: Step, line: string): Step[] {
+  const c = stepCoords(step)
+  const heading = bearing(pointAt(c, Math.max(0, step.chain.length - 60)), c[c.length - 1]!)
+  return continuations(topo, step.chain, exit(step), line)
+    .map((n) => {
+      const next: Step = { chain: n.chain, dir: n.chain.start === n.node ? 1 : -1 }
+      return { next, angle: Math.abs(turn(heading, headingFrom(stepCoords(next)))) }
+    })
+    .filter((x) => x.angle <= MAX_TURN)
+    .sort((a, b) => a.angle - b.angle || a.next.chain.id.localeCompare(b.next.chain.id))
+    .map((x) => x.next)
 }
 
-function evalKnots(knots: Knot[], x: number): number {
-  const first = knots[0]!
-  const last = knots[knots.length - 1]!
-  if (x <= first[0]) return first[1]
-  if (x >= last[0]) return last[1]
-  for (let i = 1; i < knots.length; i++) {
-    const [x1, v1] = knots[i]!
-    if (x > x1) continue
-    const [x0, v0] = knots[i - 1]!
-    return x1 - x0 < 1e-9 ? v1 : v0 + ((v1 - v0) * (x - x0)) / (x1 - x0)
-  }
-  return last[1]
-}
-
-/**
- * Escalona la suma de funciones: cada tramo lineal se divide en escalones (TRANSITION_STEPS por
- * carril de salto) cuyo primer y último valor coinciden con los extremos del tramo, de modo que dos
- * cadenas que se encuentran en un nudo llegan exactamente al mismo valor.
- */
-function stepPieces(length: number, fns: Knot[][]): Piece[] {
-  const xs = [
-    ...new Set(
-      [0, length, ...fns.flatMap((f) => f.map(([x]) => x))].filter((x) => x >= 0 && x <= length),
-    ),
-  ].sort((a, b) => a - b)
-  const g = (x: number) => fns.reduce((sum, f) => sum + evalKnots(f, x), 0)
-  const out: Piece[] = []
-  const push = (offset: number, from: number, to: number) => {
-    const last = out[out.length - 1]
-    if (last && Math.abs(last.offset - offset) < 1e-9) last.to = to
-    else out.push({ offset, from, to })
-  }
-  for (let i = 0; i + 1 < xs.length; i++) {
-    const a = xs[i]!
-    const b = xs[i + 1]!
-    if (b - a < 1e-6) continue
-    const ga = g(a + 1e-9)
-    const gb = g(b - 1e-9)
-    if (Math.abs(gb - ga) < 1e-9) {
-      push(ga, a, b)
-      continue
+/** El recorrido más largo que puede hacerse sin repetir cadena entre las que faltan por dibujar. */
+function longestTrail(topo: Topology, line: string, pending: Set<Chain>): Step[] {
+  let best: Step[] = []
+  let bestLength = -1
+  const visit = (trail: Step[], used: Set<Chain>, length: number) => {
+    if (length > bestLength + 1e-6) {
+      best = [...trail]
+      bestLength = length
     }
-    const k = Math.max(2, Math.round(TRANSITION_STEPS * Math.abs(gb - ga)) + 1)
-    for (let j = 0; j < k; j++)
-      push(ga + ((gb - ga) * j) / (k - 1), a + ((b - a) * j) / k, a + ((b - a) * (j + 1)) / k)
+    for (const next of ahead(topo, trail[trail.length - 1]!, line)) {
+      if (used.has(next.chain) || !pending.has(next.chain)) continue
+      used.add(next.chain)
+      trail.push(next)
+      visit(trail, used, length + next.chain.length)
+      trail.pop()
+      used.delete(next.chain)
+    }
   }
-  // Un escalón aislado que retrocede menos de un décimo de carril (dos rampas que se cruzan con
-  // pendientes opuestas) se percibe como un temblor: se iguala al anterior.
-  for (let i = 1; i + 1 < out.length; i++) {
-    const a = out[i]!.offset - out[i - 1]!.offset
-    const b = out[i + 1]!.offset - out[i]!.offset
-    if (a * b < 0 && Math.abs(a) < 0.1) out[i]!.offset = out[i - 1]!.offset
-  }
-  const merged: Piece[] = []
-  for (const p of out) {
-    const last = merged[merged.length - 1]
-    if (last && Math.abs(last.offset - p.offset) < 1e-9) last.to = p.to
-    else merged.push({ ...p })
-  }
-  return merged
+  for (const chain of pending)
+    for (const dir of [1, -1] as const) visit([{ chain, dir }], new Set([chain]), chain.length)
+  return best
 }
 
-/** Tramos de túnel de una cadena como intervalos de distancia. */
-function tunnelIntervals(c: Chain, segments: Map<string, RenderSegment>) {
-  const out: { from: number; to: number; tunnel: boolean }[] = []
-  let walked = 0
-  for (const r of c.refs) {
-    const s = segments.get(r.segment)!
-    const len = lineLength(s.coords)
-    const last = out[out.length - 1]
-    if (last && last.tunnel === s.tunnel) last.to = walked + len
-    else out.push({ from: walked, to: walked + len, tunnel: s.tunnel })
-    walked += len
+/** Cadenas ya dibujadas que prolongan un ramal, hasta CONTEXT_METERS. */
+function context(topo: Topology, from: Step, line: string, own: Set<Chain>): Step[] {
+  const out: Step[] = []
+  const seen = new Set(own)
+  let cur = from
+  for (let length = 0; length < CONTEXT_METERS;) {
+    const next = ahead(topo, cur, line).find((s) => !seen.has(s.chain))
+    if (!next) break
+    out.push(next)
+    seen.add(next.chain)
+    length += next.chain.length
+    cur = next
+  }
+  return out
+}
+
+interface Placed {
+  step: Step
+  from: number
+  to: number
+}
+
+/**
+ * Une la geometría de los pasos. Donde la línea salta a una vía vecina (cambio de vía en una
+ * estación) los extremos pueden solaparse unos metros: se descarta lo que retrocedería.
+ */
+function joinSteps(steps: Step[]): { coords: LonLat[]; placed: Placed[] } {
+  const coords: LonLat[] = []
+  const placed: Placed[] = []
+  let length = 0
+  for (const step of steps) {
+    let c = stepCoords(step)
+    let join = 0
+    const last = coords[coords.length - 1]
+    if (last) {
+      if (keyOf(last) === keyOf(c[0]!)) c = c.slice(1)
+      else {
+        const pr = project(last, c)
+        if (pr.along > 0 && pr.along < step.chain.length)
+          c = substring(c, pr.along, step.chain.length)
+      }
+      join = c.length ? meters(last, c[0]!) : 0
+    }
+    const own = join + lineLength(c)
+    coords.push(...c)
+    placed.push({ step, from: length, to: length + own })
+    length += own
+  }
+  return { coords, placed }
+}
+
+/** Todos los recorridos de una línea: el más largo primero y después los ramales que falten. */
+function linePaths(
+  topo: Topology,
+  line: string,
+): { steps: Step[]; before: Step[]; after: Step[] }[] {
+  const pending = new Set(topo.chains.filter((c) => c.lines.includes(line)))
+  const out: { steps: Step[]; before: Step[]; after: Step[] }[] = []
+  while (pending.size) {
+    const steps = longestTrail(topo, line, pending)
+    for (const s of steps) pending.delete(s.chain)
+    const own = new Set(steps.map((s) => s.chain))
+    out.push({
+      steps,
+      before: reversed(context(topo, reversed(steps).at(-1)!, line, own)),
+      after: context(topo, steps[steps.length - 1]!, line, own),
+    })
   }
   return out
 }
 
 // ── 4b. Vías paralelas de líneas distintas ───────────────────────────────────────────────────
 
-type Piece = { offset: number; from: number; to: number }
+/** Muestra de un paralelismo en el marco de la cadena. */
+interface Beside {
+  at: number
+  shift: number
+  need: number
+  gap: number
+}
 
 /**
- * Tramos en los que una cadena corre en paralelo, a pocos metros, con otra de líneas distintas
- * (p. ej. el tranvía junto al metro). Allí cada haz se desplaza hacia fuera la mitad del ancho del
- * otro, como si fueran un único haz: a zoom bajo no se pisan y a zoom alto conservan su vía.
+ * Tramos en los que una cadena corre casi en paralelo y cerca de otra de líneas distintas (el
+ * tranvía junto al metro en Empalme, L3/L9 junto a L5/L7 en Alameda). Se anota hacia dónde debería
+ * apartarse cada haz y la distancia real entre vías: el cliente solo desplaza lo que falte para que
+ * no se pisen a cada zoom, y de cerca cada línea vuelve a su vía.
+ *
+ * Los vecinos se buscan a cada lado por separado: en Empalme, L2 tiene L1 a un lado y el tranvía al
+ * otro. Una línea también es vecina de sí misma donde va y vuelve por calles contiguas (el bucle de
+ * L4 en Pont de Fusta).
  */
-function parallelShifts(chains: Chain[]): Map<string, Knot[][]> {
-  const out = new Map<string, Knot[][]>()
+function besideOf(chains: Chain[]): Map<string, Beside[][]> {
+  const out = new Map<string, Beside[][]>()
   const pad = PARALLEL_METERS / 80000
-  const box = (c: Chain) => {
-    const xs = c.coords.map((p) => p[0])
-    const ys = c.coords.map((p) => p[1])
-    return [
-      Math.min(...xs) - pad,
-      Math.min(...ys) - pad,
-      Math.max(...xs) + pad,
-      Math.max(...ys) + pad,
-    ]
-  }
-  const boxes = new Map(chains.map((c) => [c.id, box(c)]))
+  const boxes = new Map(
+    chains.map((c) => {
+      const xs = c.coords.map((p) => p[0])
+      const ys = c.coords.map((p) => p[1])
+      return [
+        c.id,
+        [
+          Math.min(...xs) - pad,
+          Math.min(...ys) - pad,
+          Math.max(...xs) + pad,
+          Math.max(...ys) + pad,
+        ],
+      ]
+    }),
+  )
   const overlaps = (a: number[], b: number[]) =>
     a[0]! <= b[2]! && b[0]! <= a[2]! && a[1]! <= b[3]! && b[1]! <= a[3]!
+  const step = 10
   for (const c of chains) {
     const others = chains.filter(
       (o) =>
@@ -651,100 +677,114 @@ function parallelShifts(chains: Chain[]): Map<string, Knot[][]> {
         !o.lines.some((l) => c.lines.includes(l)) &&
         overlaps(boxes.get(c.id)!, boxes.get(o.id)!),
     )
-    if (!others.length) continue
-    const step = 10
-    const samples: { at: number; shift: number }[] = []
-    for (let at = 0; at <= c.length; at += step) {
+    const runs: Beside[][] = []
+    const count = Math.ceil(c.length / step)
+    for (let i = 0; i <= count; i++) {
+      const at = Math.min(i * step, c.length)
       const p = pointAt(c.coords, at)
       const h = bearing(
         pointAt(c.coords, Math.max(0, at - 15)),
         pointAt(c.coords, Math.min(c.length, at + 15)),
       )
-      let shift = 0
-      let best = Infinity
-      for (const o of others) {
+      const found: { left?: Beside; right?: Beside } = {}
+      const own = [
+        ...(at > SELF_APART ? [substring(c.coords, 0, at - SELF_APART)] : []),
+        ...(at < c.length - SELF_APART ? [substring(c.coords, at + SELF_APART, c.length)] : []),
+      ].map((coords) => ({ ...c, coords, length: lineLength(coords) }))
+      for (const o of [...others, ...own]) {
         const pr = project(p, o.coords)
-        if (pr.distance > PARALLEL_METERS || pr.distance >= best) continue
+        // La proyección en un extremo no es «al lado», salvo que las dos cadenas salgan del nudo.
+        const beyond = (pr.along <= 0 || pr.along >= o.length - 0.01) && pr.distance > 8
+        if (beyond || pr.distance > PARALLEL_METERS) continue
         const a = o.coords[pr.index]!
         const b = o.coords[Math.min(pr.index + 1, o.coords.length - 1)]!
-        const ho = bearing(a, b)
-        const diff = Math.abs(turn(h, ho))
-        if (diff > 25 && diff < 155) continue
-        best = pr.distance
-        // El otro haz está a la derecha si el punto proyectado gira a la derecha del rumbo.
-        const right = pr.distance < 0.5 ? c.id < o.id : turn(h, bearing(p, pr.point)) > 0
-        shift = ((right ? -1 : 1) * o.lines.length) / 2
+        const diff = Math.abs(turn(h, bearing(a, b)))
+        if (diff > 35 && diff < 145) continue
+        const right = pr.distance < 0.5 ? sideAtStart(c, o, at) : turn(h, bearing(p, pr.point)) > 0
+        const side = right ? 'right' : 'left'
+        if (pr.distance >= (found[side]?.gap ?? Infinity)) continue
+        found[side] = {
+          at,
+          shift: ((right ? -1 : 1) * o.lines.length) / 2,
+          need: (c.lines.length + o.lines.length) / 2,
+          gap: pr.distance,
+        }
       }
-      samples.push({ at, shift })
+      for (const sample of Object.values(found)) {
+        const run = runs.find((r) => {
+          const last = r[r.length - 1]!
+          return (
+            last.shift === sample.shift && last.need === sample.need && at - last.at <= step * 1.5
+          )
+        })
+        if (run) run.push(sample)
+        else runs.push([sample])
+      }
     }
-    // Rachas continuas con el mismo desplazamiento y longitud suficiente.
-    const runs: { from: number; to: number; shift: number }[] = []
-    for (const smp of samples) {
-      const last = runs[runs.length - 1]
-      if (last && last.shift === smp.shift && smp.at - last.to <= step) last.to = smp.at
-      else runs.push({ from: smp.at, to: smp.at, shift: smp.shift })
-    }
-    const kept = runs.filter((r) => r.shift !== 0 && r.to - r.from >= PARALLEL_MIN_RUN)
-    if (!kept.length) continue
-    const fns: Knot[][] = []
-    for (const r of kept) {
-      const t = Math.min(TRANSITION_METERS, (r.to - r.from) / 3)
-      const from = Math.max(0, r.from - t / 2)
-      const to = Math.min(c.length, r.to + t / 2)
-      const mid = (from + to) / 2
-      fns.push([
-        [from, 0],
-        [Math.min(from + t, mid), r.shift],
-        [Math.max(to - t, mid), r.shift],
-        [to, 0],
-      ])
-    }
-    out.set(c.id, fns)
+    const kept = runs.filter(
+      (r) => r[r.length - 1]!.at - r[0]!.at >= Math.min(PARALLEL_MIN_RUN, c.length / 2),
+    )
+    if (kept.length) out.set(c.id, kept)
   }
   return out
 }
 
-// ── 5. Estaciones ─────────────────────────────────────────────────────────────────────────────
-
-/**
- * Andenes casi contiguos de una misma estación sobre vías paralelas (Alameda, Empalme) se solapan
- * en la vista general: se añade una cápsula única (`overview`) en el punto medio que abarca los
- * carriles de ambos. Los andenes se conservan como `detail`: a zoom alto la separación real de las
- * vías supera la anchura de los carriles y una sola cápsula ya no los alcanzaría. Solo si las vías
- * son paralelas (rumbos a ±MERGE_BEARING); un cruce a distinto nivel (Àngel Guimerà) no se une.
- */
-function mergeNearNodes(built: StationNode[]): StationNode[] {
-  const merged: StationNode[] = []
-  for (let i = 0; i < built.length; i++)
-    for (let j = i + 1; j < built.length; j++) {
-      const a = built[i]!
-      const b = built[j]!
-      if (a.scale || b.scale) continue
-      const diff = Math.abs(turn(a.bearing, b.bearing))
-      const parallel = diff <= MERGE_BEARING || diff >= 180 - MERGE_BEARING
-      if (!parallel || meters(a.coords, b.coords) > MERGE_METERS) continue
-      // En sentido contrario, los carriles de b están en el marco opuesto.
-      const sign = diff > 90 ? -1 : 1
-      const lo = Math.min(a.center - a.span / 2, sign * b.center - b.span / 2)
-      const hi = Math.max(a.center + a.span / 2, sign * b.center + b.span / 2)
-      a.scale = 'detail'
-      b.scale = 'detail'
-      merged.push({
-        station: a.station,
-        coords: [(a.coords[0] + b.coords[0]) / 2, (a.coords[1] + b.coords[1]) / 2],
-        bearing: a.bearing,
-        center: Math.round(((lo + hi) / 2) * 1000) / 1000,
-        span: Math.round((hi - lo) * 1000) / 1000,
-        lines: [...a.lines, ...b.lines],
-        passing: [...a.passing, ...b.passing].filter(
-          (l) => !a.lines.includes(l) && !b.lines.includes(l),
-        ),
-        primary: false,
-        scale: 'overview',
-      })
-    }
-  return merged
+/** En el nudo del que salen dos cadenas, ¿queda la otra a la derecha? Se mira unos metros después. */
+function sideAtStart(c: Chain, o: Chain, at: number): boolean {
+  const toEnd = c.length - at < at
+  for (const d of [20, 40, 80, 160]) {
+    const x = toEnd ? Math.max(0, c.length - d) : Math.min(c.length, d)
+    const p = pointAt(c.coords, x)
+    const pr = project(p, o.coords)
+    if (pr.distance < 0.5) continue
+    const h = bearing(
+      pointAt(c.coords, Math.max(0, x - 10)),
+      pointAt(c.coords, Math.min(c.length, x + 10)),
+    )
+    return turn(h, bearing(p, pr.point)) > 0
+  }
+  return c.id < o.id
 }
+
+/** Tramos de túnel de una cadena como intervalos de distancia. */
+function tunnelIntervals(c: Chain, segments: Map<string, RenderSegment>): [number, number][] {
+  const out: [number, number][] = []
+  let walked = 0
+  for (const r of c.refs) {
+    const s = segments.get(r.segment)!
+    const len = lineLength(s.coords)
+    const last = out[out.length - 1]
+    if (s.tunnel) {
+      if (last && walked - last[1] < 0.5) last[1] = walked + len
+      else out.push([walked, walked + len])
+    }
+    walked += len
+  }
+  return out
+}
+
+/** Quita los puntos de una función lineal a trozos que no la cambian más de `tolerance`. */
+function thin(points: [number, number][], tolerance: number): [number, number][] {
+  if (points.length < 3) return points
+  const out = [points[0]!]
+  for (let i = 1; i + 1 < points.length; i++) {
+    const a = out[out.length - 1]!
+    const b = points[i + 1]!
+    const fits = points
+      .filter(([x]) => x > a[0] && x < b[0])
+      .every(([x, y]) => {
+        const t = (x - a[0]) / (b[0] - a[0] || 1)
+        return Math.abs(a[1] + (b[1] - a[1]) * t - y) <= tolerance
+      })
+    if (!fits) out.push(points[i]!)
+  }
+  out.push(points[points.length - 1]!)
+  return out
+}
+
+// ── 5. Conjunto ───────────────────────────────────────────────────────────────────────────────
+
+const r1 = (x: number) => Math.round(x * 10) / 10
 
 export function buildRender(input: RenderInput): RenderOutput {
   const { segments, lineOrder } = input
@@ -752,38 +792,55 @@ export function buildRender(input: RenderInput): RenderOutput {
   const chains = buildChains(legs, segments, lineOrder)
   const topo = buildTopology(chains, lineOrder)
   const { offsets, conflicts } = assignLanes(topo)
+  const beside = besideOf(chains)
 
-  const pieces: LanePiece[] = []
-  const lanePieces = new Map<string, Piece[]>() // `${chain}|${line}`
-  const shifts = parallelShifts(chains)
-  let transitions = 0
-  for (const c of chains) {
-    const tunnels = tunnelIntervals(c, segments)
-    for (const line of c.lines) {
-      const own = offsets.get(c.id)!.get(line)!
-      const sv = junctionOffset(topo, offsets, c, c.start, line)
-      const ev = junctionOffset(topo, offsets, c, c.end, line)
-      if (sv !== own) transitions++
-      if (ev !== own) transitions++
-      const ps = stepPieces(c.length, [
-        junctionKnots(c.length, sv, own, ev),
-        ...(shifts.get(c.id) ?? []),
-      ])
-      lanePieces.set(`${c.id}|${line}`, ps)
-      for (const p of ps)
-        for (const tn of tunnels) {
-          const a = Math.max(p.from, tn.from)
-          const b = Math.min(p.to, tn.to)
-          if (b - a < 0.05) continue
-          pieces.push({
-            line,
-            offset: Math.round(p.offset * 1000) / 1000 || 0,
-            tunnel: tn.tunnel,
-            chain: c.id,
-            coords: substring(c.coords, a, b),
-          })
+  const paths: RenderPath[] = []
+  /** Dónde quedó dibujada cada cadena de cada línea. */
+  const places = new Map<string, { path: RenderPath; placed: Placed }>()
+  let laneChanges = 0
+  let besideRuns = 0
+  for (const line of lineOrder) {
+    linePaths(topo, line).forEach(({ steps, before, after }, n) => {
+      const all = [...before, ...steps, ...after]
+      const { coords, placed } = joinSteps(all)
+      const own = placed.slice(before.length, before.length + steps.length)
+      const lanes: [number, number][] = []
+      const runs: BesideRun[] = []
+      const tunnels: [number, number][] = []
+      for (const { step, from, to } of placed) {
+        const { chain, dir } = step
+        // De distancia en la cadena a distancia en el recorrido (los saltos de vía la recortan).
+        const along = (x: number) =>
+          Math.min(to, Math.max(from, dir === 1 ? to - (chain.length - x) : to - x))
+        const lane = offsets.get(chain.id)!.get(line)! * dir || 0
+        if (lanes[lanes.length - 1]?.[1] !== lane) lanes.push([r1(from), lane])
+        for (const run of beside.get(chain.id) ?? []) {
+          const gap = run.map((s): [number, number] => [r1(along(s.at)), r1(s.gap)])
+          if (dir === -1) gap.reverse()
+          runs.push({ shift: run[0]!.shift * dir, need: run[0]!.need, gap: thin(gap, 0.6) })
         }
-    }
+        for (const [a, b] of tunnelIntervals(chain, segments)) {
+          const [x, y] = [along(a), along(b)].sort((p, q) => p - q) as [number, number]
+          const last = tunnels[tunnels.length - 1]
+          if (last && x - last[1] < 1) last[1] = r1(y)
+          else if (y - x > 1) tunnels.push([r1(x), r1(y)])
+        }
+      }
+      const path: RenderPath = {
+        id: `${line}.${n}`,
+        line,
+        coords,
+        length: r1(lineLength(coords)),
+        draw: [r1(own[0]!.from), r1(own[own.length - 1]!.to)],
+        lanes,
+        beside: runs,
+        tunnels,
+      }
+      laneChanges += lanes.length - 1
+      besideRuns += runs.length
+      paths.push(path)
+      for (const p of own) places.set(`${line}|${p.step.chain.id}`, { path, placed: p })
+    })
   }
 
   // Posición de cada nudo de tramo dentro de las cadenas (las estaciones pueden quedar dentro).
@@ -800,12 +857,6 @@ export function buildRender(input: RenderInput): RenderOutput {
       walked += lineLength(sc)
       add(keyOf(sc[sc.length - 1]!), Math.min(walked, c.length))
     }
-  }
-  const offsetAt = (c: Chain, line: string, along: number) => {
-    const ps = lanePieces.get(`${c.id}|${line}`)!
-    const p = ps.find((x) => along >= x.from - 0.01 && along <= x.to + 0.01) ?? ps[ps.length - 1]!
-    // En el borde exacto de un escalón vale el del lado de la estación (primero que lo contiene).
-    return p.offset
   }
 
   // Punto de cada línea en cada estación: el extremo de sus tramos elegidos.
@@ -826,84 +877,58 @@ export function buildRender(input: RenderInput): RenderOutput {
     }
   }
 
-  const nodes: StationNode[] = []
-  const links: StationLink[] = []
-  let stationsSplit = 0
-  let passingLanes = 0
+  const stations: RenderStation[] = []
   for (const station of [...stopsOf.keys()].sort(
     (a, b) => Number(a.slice(1)) - Number(b.slice(1)),
   )) {
     const perLine = stopsOf.get(station)!
-    // Cada línea se ancla a un nudo; las que comparten nudo comparten cápsula.
-    const groups = new Map<string, string[]>()
+    // Cada línea se ancla a un nudo; las que comparten nudo comparten vía.
+    const groups = new Map<string, StationStop[]>()
     for (const line of [...perLine.keys()].sort(byOrder(lineOrder))) {
       const node = perLine.get(line)!.sort()[0]!
+      const here = (inChain.get(node) ?? [])
+        .filter((x) => x.chain.lines.includes(line))
+        .sort(
+          (a, b) =>
+            b.chain.lines.length - a.chain.lines.length || a.chain.id.localeCompare(b.chain.id),
+        )[0]!
+      const { path, placed } = places.get(`${line}|${here.chain.id}`)!
+      const { chain, dir } = placed.step
+      const x = dir === 1 ? placed.to - (chain.length - here.along) : placed.to - here.along
       if (!groups.has(node)) groups.set(node, [])
-      groups.get(node)!.push(line)
-    }
-    const built: StationNode[] = []
-    for (const [node, lines] of groups) {
-      // Cadena de referencia: la más ancha de las que pasan por el nudo con alguna de estas líneas.
-      const candidates = (inChain.get(node) ?? []).filter((x) =>
-        lines.some((l) => x.chain.lines.includes(l)),
-      )
-      candidates.sort(
-        (a, b) =>
-          b.chain.lines.length - a.chain.lines.length || a.chain.id.localeCompare(b.chain.id),
-      )
-      const { chain: c, along } = candidates[0]!
-      const values = c.lines.map((l) => [l, offsetAt(c, l, along)] as const)
-      const served = values.filter(([l]) => lines.includes(l)).map(([, v]) => v)
-      const lo = Math.min(...served)
-      const hi = Math.max(...served)
-      const passing = values.filter(([l, v]) => !lines.includes(l) && v > lo && v < hi)
-      passingLanes += passing.length
-      const a0 = pointAt(c.coords, Math.max(0, along - 25))
-      const a1 = pointAt(c.coords, Math.min(c.length, along + 25))
-      built.push({
-        station,
-        coords: topo.coordOf.get(node) ?? pointAt(c.coords, along),
-        bearing: Math.round(bearing(a0, a1) * 10) / 10,
-        center: Math.round(((lo + hi) / 2) * 1000) / 1000,
-        span: Math.round((hi - lo) * 1000) / 1000,
-        lines,
-        passing: passing.map(([l]) => l),
-        primary: false,
+      groups.get(node)!.push({
+        line,
+        path: path.id,
+        at: r1(Math.min(placed.to, Math.max(placed.from, x))),
       })
     }
-    built.sort(
-      (a, b) => b.lines.length - a.lines.length || byOrder(lineOrder)(a.lines[0]!, b.lines[0]!),
+    const ordered = [...groups].sort(
+      ([, a], [, b]) => b.length - a.length || byOrder(lineOrder)(a[0]!.line, b[0]!.line),
     )
-    const merged = mergeNearNodes(built)
-    for (const b of [...built, ...merged]) b.lines.sort(byOrder(lineOrder))
-    // El nombre va en la cápsula de la vista general si la hay (queda entre los andenes).
-    ;(merged[0] ?? built[0]!).primary = true
-    if (built.length > 1) {
-      stationsSplit++
-      for (const other of built.slice(1))
-        links.push({ station, coords: [built[0]!.coords, other.coords] })
-    }
-    nodes.push(...built, ...merged)
+    const points = ordered.map(([node]) => node.split(',').map(Number) as LonLat)
+    stations.push({
+      station,
+      // Andenes muy próximos: el nombre va entre ellos; si no, en el grupo con más líneas.
+      coords:
+        points.length > 1 && meters(points[0]!, points[1]!) < 30
+          ? [(points[0]![0] + points[1]![0]) / 2, (points[0]![1] + points[1]![1]) / 2]
+          : points[0]!,
+      groups: ordered.map(([, stops]) => stops),
+    })
   }
 
   return {
-    pieces,
-    nodes,
-    links,
+    paths,
+    stations,
     stats: {
       chains: chains.length,
       sharedChains: chains.filter((c) => c.lines.length > 1).length,
       legs: legs.length,
-      legsOnSharedTrack: legs.filter((l) =>
-        l.refs.some((r) =>
-          chains.some((c) => c.lines.length > 1 && c.refs.some((x) => x.segment === r.segment)),
-        ),
-      ).length,
-      transitions,
+      paths: paths.length,
+      laneChanges,
       laneConflicts: conflicts,
-      parallelChains: shifts.size,
-      stationsSplit,
-      passingLanes,
+      besideRuns,
+      stationsSplit: stations.filter((s) => s.groups.length > 1).length,
     },
   }
 }

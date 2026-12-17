@@ -3,6 +3,7 @@
  * compartidas por scripts/network/validate.ts y por las pruebas de Vitest.
  */
 import { createHash } from 'node:crypto'
+import { PARALLEL_METERS, pointAt, type RenderPath, type RenderStation } from './render.ts'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { meters, project, type LonLat } from '../lib/geo.ts'
@@ -59,29 +60,21 @@ export interface NetworkOutput {
   positions: Record<string, { position: LonLat; source: string; status: string }>
   lanes: {
     features: {
-      properties: { line: string; offset: number; tunnel: boolean; chain: string }
+      properties: Omit<RenderPath, 'coords'>
       geometry: { coordinates: LonLat[] }
     }[]
   }
   renderStations: {
     features: {
-      properties: {
-        kind: 'node' | 'link'
-        station: string
-        span?: number
-        center?: number
-        lines?: string[]
-        primary?: boolean
-        scale?: 'overview' | 'detail'
-      }
-      geometry: { type: string; coordinates: LonLat | LonLat[] }
+      properties: Omit<RenderStation, 'coords'>
+      geometry: { type: string; coordinates: LonLat }
     }[]
   }
 }
 
 /** Distancia máxima entre un nodo dibujado y la posición de su estación (m). */
 export const NODE_TOLERANCE = 75
-/** Longitud máxima de un conector entre andenes de una misma estación (m). */
+/** Separación máxima entre los andenes de una misma estación (m). */
 export const LINK_MAX = 200
 
 export function loadOutput(dir: string): NetworkOutput {
@@ -269,38 +262,41 @@ export function checkOutput(out: NetworkOutput): CheckResult {
       if (!overviewStops.has(s)) overviewStops.set(s, new Set())
       overviewStops.get(s)!.add(v.line)
     }
+  const pathById = new Map(out.lanes.features.map((f) => [f.properties.id, f]))
   for (const l of out.lines) {
-    const km =
-      out.lanes.features
-        .filter((f) => f.properties.line === l.id)
-        .reduce((s, f) => s + lengthOf(f.geometry.coordinates), 0) / 1000
+    const km = out.lanes.features
+      .filter((f) => f.properties.line === l.id)
+      .reduce((s, f) => s + (f.properties.draw[1] - f.properties.draw[0]) / 1000, 0)
     if (km === 0) errors.push(`${l.id}: sin carriles en la vista general`)
   }
   for (const f of out.lanes.features) {
-    const { line, offset } = f.properties
+    const { id, line, length, draw, lanes, beside } = f.properties
+    const real = lengthOf(f.geometry.coordinates)
     if (!out.lines.some((l) => l.id === line)) errors.push(`carril de línea desconocida ${line}`)
-    if (Math.abs(offset) > 2)
-      errors.push(`${line}: desplazamiento de carril fuera de rango (${offset})`)
-    if (f.geometry.coordinates.length < 2) errors.push(`${line}: carril sin geometría`)
+    // Las distancias de estaciones, carriles y túneles se miden sobre esta geometría.
+    if (Math.abs(real - length) > Math.max(1, length * 0.0005))
+      errors.push(`${id}: longitud ${length} m, la geometría mide ${Math.round(real)} m`)
+    if (draw[0] < 0 || draw[1] > length + 0.5 || draw[1] - draw[0] < 1)
+      errors.push(`${id}: tramo dibujado fuera de rango`)
+    if (lanes.some(([, o]) => Math.abs(o) > 2)) errors.push(`${id}: carril fuera de rango`)
+    if (beside.some((b) => Math.abs(b.shift) > 2.5 || b.gap.some(([, g]) => g > PARALLEL_METERS)))
+      errors.push(`${id}: paralelismo fuera de rango`)
   }
-  const nodes = out.renderStations.features.filter((f) => f.properties.kind === 'node')
   for (const [sid, lines] of overviewStops) {
-    const own = nodes.filter((f) => f.properties.station === sid)
-    if (own.filter((f) => f.properties.primary).length !== 1)
-      errors.push(`${sid}: debe tener exactamente un nodo principal`)
-    const drawn = new Set(own.flatMap((f) => f.properties.lines ?? []))
-    for (const l of lines) if (!drawn.has(l)) errors.push(`${sid}: ${l} para aquí y no tiene nodo`)
-    for (const f of own) {
-      const pos = out.positions[sid]?.position
-      const d = pos ? meters(pos, f.geometry.coordinates as LonLat) : Infinity
+    const own = out.renderStations.features.filter((f) => f.properties.station === sid)
+    if (own.length !== 1) errors.push(`${sid}: debe tener exactamente un símbolo`)
+    const stops = own.flatMap((f) => f.properties.groups.flat())
+    const drawn = new Set(stops.map((s) => s.line))
+    for (const l of lines) if (!drawn.has(l)) errors.push(`${sid}: ${l} para aquí y no se dibuja`)
+    const pos = out.positions[sid]?.position
+    const points = stops.map((s) => pointAt(pathById.get(s.path)!.geometry.coordinates, s.at))
+    for (const [i, p] of points.entries()) {
+      const d = pos ? meters(pos, p) : Infinity
       if (d > NODE_TOLERANCE)
-        errors.push(`${sid}: nodo dibujado a ${Math.round(d)} m de la estación`)
+        errors.push(`${sid}: ${stops[i]!.line} dibujada a ${Math.round(d)} m de la estación`)
+      const spread = Math.max(...points.map((q) => meters(p, q)))
+      if (spread > LINK_MAX) errors.push(`${sid}: andenes separados ${Math.round(spread)} m`)
     }
-  }
-  for (const f of out.renderStations.features.filter((x) => x.properties.kind === 'link')) {
-    const len = lengthOf(f.geometry.coordinates as LonLat[])
-    if (len > LINK_MAX)
-      errors.push(`${f.properties.station}: conector entre andenes de ${Math.round(len)} m`)
   }
 
   // Licencias: los archivos de servicio no llevan geometría derivada de OSM

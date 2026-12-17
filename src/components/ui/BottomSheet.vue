@@ -59,6 +59,7 @@ let startOffset = 0
 let samples: Array<{ y: number; t: number }> = []
 let pointerId: number | null = null
 let moved = false
+let onHandle = false
 
 function currentOffset(): number {
   const m = root.value ? new DOMMatrixReadOnly(getComputedStyle(root.value).transform) : null
@@ -73,6 +74,7 @@ function onPointerDown(event: PointerEvent) {
   startOffset = currentOffset() // catch the sheet mid-settle
   samples = [{ y: event.clientY, t: event.timeStamp }]
   moved = false
+  onHandle = !!(event.target as HTMLElement).closest('.sheet__handle')
   dragging.value = true
   root.value.style.transform = `translateY(${startOffset}px)`
   ;(event.currentTarget as HTMLElement).setPointerCapture(event.pointerId)
@@ -101,7 +103,10 @@ function onPointerUp(event: PointerEvent) {
   const velocity = first && last && last.t > first.t ? (last.y - first.y) / (last.t - first.t) : 0 // px/ms
   const offset = currentOffset()
   root.value.style.transform = ''
-  if (!moved) return
+  if (!moved) {
+    if (onHandle && event.type === 'pointerup') cycle()
+    return
+  }
   // Project where a fling would carry the sheet, then take the nearest snap.
   const projected = offset + velocity * 180
   const order: SheetSnap[] = ['full', 'half', 'peek']
@@ -113,11 +118,12 @@ function onPointerUp(event: PointerEvent) {
   snap.value = nearest
 }
 
+/** Keyboard only: the pointer capture takes the click from the handle, so taps end in onPointerUp. */
+function onHandleClick(event: MouseEvent) {
+  if (event.detail === 0) cycle()
+}
+
 function cycle() {
-  if (moved) {
-    moved = false
-    return
-  }
   snap.value = snap.value === 'peek' ? 'half' : snap.value === 'half' ? 'full' : 'peek'
 }
 
@@ -145,7 +151,7 @@ const handleText = computed(() => (snap.value === 'full' ? props.collapseLabel :
         class="sheet__handle"
         :aria-label="`${handleLabel}: ${handleText}`"
         :aria-expanded="snap !== 'peek'"
-        @click="cycle"
+        @click="onHandleClick"
       >
         <span class="sheet__bar" aria-hidden="true" />
         <ChevronUp class="visually-hidden" aria-hidden="true" />

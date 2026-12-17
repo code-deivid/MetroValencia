@@ -13,17 +13,6 @@ colors:
   warn: '#8a5b0b'
   warn-wash: '#f6ecd7'
   danger: '#a3271c'
-  paper-night: '#1b1e22'
-  paper-raised-night: '#23272c'
-  paper-sunk-night: '#15181b'
-  ink-night: '#edeae3'
-  ink-2-night: '#b3b0a9'
-  ink-3-night: '#8f8c86'
-  rule-night: '#2f343a'
-  rule-strong-night: '#40464d'
-  warn-night: '#e2b45e'
-  warn-wash-night: '#33291a'
-  danger-night: '#ef8a7d'
   map-ground: '#f2f1ed'
   map-water: '#9fd3ef'
   map-park: '#b3d995'
@@ -38,23 +27,10 @@ colors:
   map-water-edge: '#7cbfe2'
   map-grass: '#c2e2a6'
   map-label-district: '#55534e'
-  map-ground-night: '#1b1e22'
-  map-water-night: '#0f2433'
-  map-park-night: '#203a26'
-  map-road-major-night: '#3a4048'
-  map-building-low-night: '#2d2f32'
-  map-building-high-night: '#47484b'
-  map-label-place-night: '#ebe7de'
-  map-label-road-night: '#959aa1'
-  map-light-night: '#fff1de'
   network-lane-halo: '#ffffff'
   network-station-fill: '#ffffff'
   network-station-stroke: '#2e3034'
-  network-lane-halo-night: '#111316'
-  network-station-fill-night: '#1b1e22'
-  network-station-stroke-night: '#edeae3'
   network-station-plate: '#ffffff'
-  network-station-plate-night: '#23272c'
 typography:
   title:
     fontFamily: 'Barlow, system-ui, sans-serif'
@@ -220,7 +196,7 @@ components:
 
 # Design System: MetroVLC Explorer
 
-> Registrado a partir del producto construido al cerrar la Fase 1 (16/12/2026) y revisado en la Fase 2.2-R (17/12/2026), con la referencia artística [docs/references/metrovlc-referencia-visual.webp](docs/references/metrovlc-referencia-visual.webp). Los tokens del frontmatter son normativos y salen de `src/styles/themes.scss` y `src/map/style/palettes.ts`; los valores del tema oscuro de la interfaz y de la cartografía llevan el sufijo `-night`. Las extensiones (sombras, movimiento, puntos de corte, poses de cámara) viven en `.impeccable/design.json`.
+> Registrado a partir del producto construido al cerrar la Fase 1 (16/12/2026) y revisado en la Fase 2.2-R y en la revisión de navegación (17/12/2026, [docs/revision-navegacion/](docs/revision-navegacion/README.md)), con la referencia artística [docs/references/metrovlc-referencia-visual.webp](docs/references/metrovlc-referencia-visual.webp). Los tokens del frontmatter son normativos y salen de `src/styles/theme.scss` y `src/map/style/palettes.ts`. Hay un solo tema, claro (decisión del autor, 17/12/2026). Las extensiones (sombras, movimiento, puntos de corte, poses de cámara) viven en `.impeccable/design.json`.
 
 ## Overview
 
@@ -228,7 +204,7 @@ components:
 
 Valencia es una maqueta de arquitectura blanca y luminosa (verdes naturales, Mediterráneo claro, volúmenes blancos bajo luz alta) y la red de Metrovalencia se dibuja encima en sus colores, como un plano ferroviario. La interfaz es señalética blanca colocada a lo largo de los bordes. El mapa ocupa la pantalla: los paneles se apoyan en los cantos (izquierdo 320 px, derecho 380 px) separados del mapa por una sombra suave, y la cámara reserva su espacio con `padding` en lugar de quedar tapada. La superficie es de modo Operate: la ambición está en la precisión y el oficio, no en el espectáculo.
 
-La navegación y los controles son tinta. El único color de la interfaz es el de la línea seleccionada (decisión del autor, 17/12/2026): cuando el usuario elige una línea, su selección se tiñe de ese color, nunca de un color de marca. El tema oscuro no invierte los paneles: es una cartografía nocturna propia, con suelo grafito, agua azul profunda y edificios grises fríos bajo una luz cálida.
+La navegación y los controles son tinta. El único color de la interfaz es el de la línea seleccionada (decisión del autor, 17/12/2026): cuando el usuario elige una línea, su selección se tiñe de ese color, nunca de un color de marca. Existe un único tema, claro: la preferencia de color del sistema no cambia nada (`color-scheme: only light`).
 
 El gesto firma es la transición 2D⇄3D: un único movimiento de cámara con salida exponencial de 700 ms en el que la inclinación y los edificios suben juntos; con movimiento reducido, es instantáneo. Rechazos confirmados: rejillas de tarjetas, mosaicos de cifras, cristal esmerilado flotando sobre el mapa, gradientes decorativos.
 
@@ -238,32 +214,32 @@ El gesto firma es la transición 2D⇄3D: un único movimiento de cámara con sa
 - Interfaz de tinta sobre blanco; color reservado a las vías y a la línea seleccionada.
 - Barlow como única familia de interfaz, autoalojada; etiquetas del mapa en Noto Sans.
 - Ciudad 3D blanca que crece desde el suelo entre z14 y z14,4; la red siempre por encima.
-- Noche propia: grafito, agua azul profunda, edificios grises fríos, luz #fff1de.
+- Un solo tema, claro, sea cual sea la preferencia del sistema.
 - Movimiento de salida exponencial; hoja móvil que sigue el dedo 1:1.
 
 ## Colors
 
-Blanco y tinta casi negra en claro; grafito y marfil en oscuro. Sin color de marca: el acento de interacción es la tinta, y la selección toma el color de la línea seleccionada.
+Blanco y tinta casi negra. Sin color de marca: el acento de interacción es la tinta, y la selección toma el color de la línea seleccionada.
 
 ### Primary
 
-- **Tinta de imprenta** (ink #17181a / ink-night #edeae3): texto principal, iconos, botón primario relleno, opción activa del conmutador 2D/3D, anillo de foco, aguja norte de la brújula, nodo de la marca. Es el acento de interacción: nunca se confunde con una línea porque no es un color.
+- **Tinta de imprenta** (ink #17181a): texto principal, iconos, botón primario relleno, opción activa del conmutador 2D/3D, anillo de foco, aguja norte de la brújula, nodo de la marca. Es el acento de interacción: nunca se confunde con una línea porque no es un color.
 
 ### Neutral
 
-- **Papel** (paper #ffffff / paper-night #1b1e22): cabecera, paneles laterales, hoja inferior.
-- **Papel elevado** (paper-raised #ffffff / paper-raised-night #23272c): lo que flota sobre el mapa (grupos de controles, menús, desplegable de búsqueda, tarjetas de error del mapa) y la opción seleccionada de un control segmentado.
-- **Papel hundido** (paper-sunk #f4f4f1 / paper-sunk-night #15181b): pozos de controles segmentados, campo de búsqueda, aviso del panel Acerca de y la loseta del estado vacío.
-- **Tinta segunda** (ink-2 #55565a / ink-2-night #b3b0a9): texto de apoyo, pestañas inactivas, opciones segmentadas en reposo, pie de datos y aro del estado pendiente.
-- **Tinta tercera** (ink-3 #6b6c70 / ink-3-night #8f8c86): marcadores de posición, pistas de teclado, controles deshabilitados, mitad sur de la aguja. En claro cumple AA (≈4,8:1) incluso sobre papel hundido.
-- **Filete** (rule #e8e7e3 / rule-night #2f343a): todos los bordes de 1 px.
-- **Filete marcado** (rule-strong #d5d4cf / rule-strong-night #40464d): hover del campo de búsqueda, botón discreto, asa de la hoja, barras de desplazamiento.
-- **Lavados de tinta**: hover 5 %, pulsado 9 %, seleccionado 7 % de tinta en claro (6 / 11 / 9 % en oscuro); selección de texto al 14 % (20 % en oscuro). No son colores, son tinta diluida.
+- **Papel** (paper #ffffff): cabecera, paneles laterales, hoja inferior.
+- **Papel elevado** (paper-raised #ffffff): lo que flota sobre el mapa (grupos de controles, menús, desplegable de búsqueda, tarjetas de error del mapa) y la opción seleccionada de un control segmentado.
+- **Papel hundido** (paper-sunk #f4f4f1): pozos de controles segmentados, campo de búsqueda, aviso del panel Acerca de y la loseta del estado vacío.
+- **Tinta segunda** (ink-2 #55565a): texto de apoyo, pestañas inactivas, opciones segmentadas en reposo, pie de datos y aro del estado pendiente.
+- **Tinta tercera** (ink-3 #6b6c70): marcadores de posición, pistas de teclado, controles deshabilitados, mitad sur de la aguja. Cumple AA (≈4,8:1) incluso sobre papel hundido.
+- **Filete** (rule #e8e7e3): todos los bordes de 1 px.
+- **Filete marcado** (rule-strong #d5d4cf): hover del campo de búsqueda, botón discreto, asa de la hoja, barras de desplazamiento.
+- **Lavados de tinta**: hover 5 %, pulsado 9 %, seleccionado 7 % de tinta; selección de texto al 14 %. No son colores, son tinta diluida.
 
 ### Estado
 
-- **Aviso** (warn #8a5b0b sobre warn-wash #f6ecd7; warn-night #e2b45e sobre warn-wash-night #33291a): solo para avisos reales (datos caducados, fuente caída). En la Fase 1 no lo usa ningún componente.
-- **Error** (danger #a3271c / danger-night #ef8a7d): reservado a errores; sin uso actual.
+- **Aviso** (warn #8a5b0b sobre warn-wash #f6ecd7): solo para avisos reales (datos caducados, fuente caída). En la Fase 1 no lo usa ningún componente.
+- **Error** (danger #a3271c): reservado a errores; sin uso actual.
 
 ### Cartografía
 
@@ -273,9 +249,8 @@ Blanco y tinta casi negra en claro; grafito y marfil en oscuro. Sin color de mar
 - **Viario**: principal y secundario blancos con casco #d9d6cf / #e4e2dc; el viario menor aparece desde z14.
 - **Edificios 3D** (map-building-low #f3f2ef → map-building-high #ffffff): interpolados por altura; opacidad 1, gradiente vertical, luz alta anclada al mapa (posición 1,5 / 215° / 52°, intensidad 0,62, blanca). Desde z14 (OpenFreeMap no trae edificios antes) y con altura completa en z14,4. Sin color de cubierta ni oclusión ambiental: MapLibre 6.22 no los implementa.
 - **Rótulos**: lugares #2f2f2d, barrios map-label-district #55534e (12→16 px, sin versales), calles #7a776f; la ciudad en versales espaciadas; monumentos y museos destacados en cursiva desde z14,8.
-- **Noche**: suelo grafito (map-ground-night #1b1e22, igual que el papel nocturno), agua azul profunda (map-water-night #0f2433, borde #1d3e55), parques #203a26, viario #3a4048, edificios grises fríos (map-building-low-night #2d2f32 → map-building-high-night #47484b) bajo luz cálida (map-light-night #fff1de, intensidad 0,45).
-- **Posición del usuario**: punto de tinta con halo de tinta al 14 % (16 % en oscuro). Tampoco es color.
-- **Red ferroviaria** (Fase 2.2): cada línea en su color aprobado del GTFS. Bajo cada carril, un casco (network-lane-halo #ffffff / #111316) que separa carriles vecinos y los despega de la ciudad. Cuando el color no llega a 3:1 sobre el suelo, el contorno del carril usa un tono más oscuro (claro: L1, L6, L7, L8, L9, L10) o más claro (oscuro: L4) del mismo color, calculado (`contrastingShade`). El relleno conserva siempre el color aprobado. Estaciones en papel elevado (#ffffff / #1b1e22): las de una línea con anillo del color (o tono contrastado) de su línea, las de varias con trazo de tinta #2e3034. Nombres en placas network-station-plate (#ffffff / #23272c) con sombra suave.
+- **Posición del usuario**: punto de tinta con halo de tinta al 14 %. Tampoco es color.
+- **Red ferroviaria**: cada línea en su color aprobado del GTFS, con un borde fino de un tono más oscuro del mismo color, calculado para llegar a 3:1 sobre el suelo (`contrastingShade`), y un casco blanco (network-lane-halo #ffffff) que la despega de la ciudad. El relleno conserva siempre el color aprobado. Estaciones blancas: las de una línea, con anillo de su color; las de varias, con trazo de tinta #2e3034 y un punto por línea. Nombres en placas network-station-plate (#ffffff) con sombra suave.
 
 ### Named Rules
 
@@ -285,7 +260,7 @@ Blanco y tinta casi negra en claro; grafito y marfil en oscuro. Sin color de mar
 
 **The Color Aprobado Rule.** El relleno de un carril es exactamente el color aprobado de su línea; el contraste se gana con el contorno y el halo, nunca alterando el relleno.
 
-**The Noche Propia Rule.** El tema oscuro es otra cartografía, no un filtro: cada valor nocturno se elige por sí mismo y el suelo nocturno coincide con el papel nocturno.
+**The Un Solo Tema Rule.** No hay modo oscuro, ni selector, ni variables, ni paletas preparadas para él. Las preferencias que sí se respetan son las de accesibilidad: movimiento reducido y modo ligero.
 
 ## Typography
 
@@ -306,7 +281,7 @@ Blanco y tinta casi negra en claro; grafito y marfil en oscuro. Sin color de mar
 - **Micro** (400, 0.6875rem/11 px, 1,5): atribución del mapa.
 - **Brand** (17 px, «MetroVLC» 700 en tinta + «Explorer» 400 en tinta segunda).
 - **Placa de línea** (Barlow Condensed 700, 15 px, cifras tabulares): número de línea sobre su color con el color de texto del GTFS, esquina `plate` de 3 px y filete interior de tinta al 12 %.
-- **Nombres de estación** (Noto Sans Bold): tinta del tema sobre una placa redondeada blanca con sombra suave (oscura en el tema oscuro), que se estira con el texto; aparecen por rango: correspondencias desde z10, cabeceras desde z12,2, estaciones compartidas o de bifurcación desde z13,4 y el resto desde z14,3. La placa y el texto aparecen juntos: nunca hay placas vacías.
+- **Nombres de estación** (Noto Sans Bold): tinta sobre una placa redondeada blanca con sombra suave, que se estira con el texto; aparecen por rango: correspondencias desde z10, cabeceras desde z12,2, estaciones compartidas o de bifurcación desde z13,4 y el resto desde z14,3. La placa y el texto aparecen juntos: nunca hay placas vacías.
 - **Etiquetas de mapa** (Noto Sans): lugares #2f2f2d, barrios #55534e (12→16 px), calles #7a776f, con halo; ciudad en Bold versal espaciada 14→21 px.
 
 ### Named Rules
@@ -319,7 +294,7 @@ Blanco y tinta casi negra en claro; grafito y marfil en oscuro. Sin color de mar
 
 Lienzo de mapa a sangre bajo una cabecera de 52 px; los paneles se superponen anclados a los cantos y la cámara recibe su ancho como `padding`, de modo que el encuadre nunca queda debajo de un panel. Ritmo en base 4 px (4, 8, 12, 16, 20, 24, 32, 40); el margen interior de los paneles es de 20 px.
 
-- **Escritorio (≥ 1024 px):** cabecera en rejilla marca │ secciones (con icono; solo icono por debajo de 1200 px) · búsqueda (14–26 rem, a la derecha) · herramientas (idioma, tema, información). Panel izquierdo de 320 px, plegable con la tecla «[» o su botón; al plegarse aparece un botón flotante arriba a la izquierda. Panel derecho de contexto de 380 px, solo con selección; Escape lo cierra. Conmutador 2D/3D flotando arriba a la izquierda del mapa, junto al canto del panel (o junto al botón de reabrir panel). Controles del mapa abajo a la derecha, 32 px sobre el borde inferior y desplazándose con el panel derecho. Vista inicial en 3D: inclinación 58°, rumbo 16°, zoom 14,6 sobre Ciutat Vella, con el Turia cruzando el encuadre.
+- **Escritorio (≥ 1024 px):** cabecera en rejilla marca │ secciones (con icono; solo icono por debajo de 1200 px) · búsqueda (14–26 rem, a la derecha) · herramientas (idioma, información). Panel izquierdo de 320 px, plegable con la tecla «[» o su botón; al plegarse aparece un botón flotante arriba a la izquierda. Panel derecho de contexto de 380 px, solo con selección; Escape lo cierra. Conmutador 2D/3D flotando arriba a la izquierda del mapa, junto al canto del panel (o junto al botón de reabrir panel). Controles del mapa abajo a la derecha, 32 px sobre el borde inferior y desplazándose con el panel derecho. Vista inicial en 3D: inclinación 58°, rumbo 16°, zoom 14,6 sobre Ciutat Vella, con el Turia cruzando el encuadre.
 - **Tableta (768–1023 px):** misma estructura de paneles; la cabecera comprime la rejilla. Vista inicial en 2D.
 - **Móvil (< 768 px):** cabecera compacta (marca, búsqueda, menú). Los dos paneles se convierten en la hoja inferior con tres posiciones: asomada de 100 px (asa, pestañas de sección y fila de estado de datos), media (50 % del alto disponible) y completa. Controles compactos arriba a la derecha, sin botones de zoom. Vista inicial 2D al norte, zoom 12,4, toda la ciudad.
 - Puntos de corte: 768, 1024 y 1440 px.
@@ -334,9 +309,9 @@ Híbrido sobrio. La cabecera lleva filete de 1 px; los paneles laterales se sepa
 
 ### Shadow Vocabulary
 
-- **Panel** (`0 0 1px rgb(20 24 30 / 0.12), 0 8px 28px rgb(20 24 30 / 0.08)`; en oscuro `0 0 1px rgb(0 0 0 / 0.5), 0 8px 28px rgb(0 0 0 / 0.3)`): paneles laterales.
-- **Elevado** (`0 1px 2px rgb(20 24 30 / 0.06), 0 6px 20px rgb(20 24 30 / 0.1)`; en oscuro `0 1px 2px rgb(0 0 0 / 0.3), 0 6px 18px rgb(0 0 0 / 0.32)`): grupos de controles, menús, desplegable de búsqueda, tarjetas sobre el mapa, botón de reabrir panel.
-- **Hoja** (`0 -2px 6px rgb(20 24 30 / 0.05), 0 -10px 30px rgb(20 24 30 / 0.09)`; en oscuro con negro al 25 / 35 %): solo la hoja inferior.
+- **Panel** (`0 0 1px rgb(20 24 30 / 0.12), 0 8px 28px rgb(20 24 30 / 0.08)`): paneles laterales.
+- **Elevado** (`0 1px 2px rgb(20 24 30 / 0.06), 0 6px 20px rgb(20 24 30 / 0.1)`): grupos de controles, menús, desplegable de búsqueda, tarjetas sobre el mapa, botón de reabrir panel.
+- **Hoja** (`0 -2px 6px rgb(20 24 30 / 0.05), 0 -10px 30px rgb(20 24 30 / 0.09)`): solo la hoja inferior.
 - **Segmento** (`0 1px 2px rgb(0 0 0 / 0.08)` sobre filete): la opción seleccionada de un segmentado y la pestaña activa compacta.
 
 ### Named Rules
@@ -386,7 +361,7 @@ En escritorio, el conmutador 2D/3D flota arriba a la izquierda del mapa (variant
 
 ### Bottom Sheet
 
-Hoja no modal en papel, esquinas superiores de 14 px, asa de 36 × 5 px en filete marcado. Sigue el dedo 1:1 y al soltar proyecta la velocidad (180 ms) para elegir la posición más cercana; se asienta en 500 ms con la curva de cajón `cubic-bezier(0.32, 0.72, 0, 1)`. El asa también se acciona con un toque y con teclado.
+Hoja no modal en papel, esquinas superiores de 14 px, asa de 36 × 5 px en filete marcado. Sigue el dedo 1:1 y al soltar proyecta la velocidad (180 ms) para elegir la posición más cercana; se asienta en 500 ms con la curva de cajón `cubic-bezier(0.32, 0.72, 0, 1)`. El asa también se acciona con un toque y con teclado (asomada → media → completa).
 
 ### Data Status
 
@@ -398,31 +373,46 @@ Combobox ARIA en la cabecera (atajo `/`) y en los campos del planificador. Resul
 
 ### Selection & Focus
 
-Seleccionar una línea atenúa el resto de la red (carriles al 16 %, nodos al 28 %, por transición de pintura) y encuadra la línea; el panel muestra su detalle sobre un carril de su color. Una estación seleccionada lleva un halo de tinta y abre su ficha en el panel derecho (hoja inferior en móvil). Pulsar el mapa vacío cierra la ficha; Escape también.
+Seleccionar una línea atenúa el resto de la red (carriles al 16 %, nodos al 28 %, en 200 ms) y encuadra la línea; el panel muestra su detalle sobre un carril de su color: volver, número y nombre, terminales como texto secundario, modo con su icono, número de estaciones y el diagrama. No hay lista de destinos aparte: los terminales y los ramales ya lo dicen.
+
+Una estación se selecciona igual desde su símbolo, su nombre en el mapa, la fila entera del panel o la fila entera del itinerario (nodo incluido). Lleva un halo de tinta y abre su ficha en el panel derecho (hoja inferior en móvil). En el mapa:
+
+- La estación tiene prioridad sobre la línea que pasa por debajo. Orden: parada del itinerario, símbolo bajo el puntero, nombre, símbolo cercano (11 px), línea (8 px). El dibujo no crece: solo el área que responde.
+- Al pasar por encima, el cursor es una mano y el símbolo lleva un halo tenue. Los nombres forman parte del área.
+- Pulsar el mapa vacío o Escape cierra la ficha.
 
 ### Itinerary
 
-En el mapa solo se dibujan los tramos recorridos, cada uno en el color de su línea y 1,55 veces más ancho que un carril. El resto de la red se queda en tono de fondo. Los nodos de las estaciones recorridas son blancos con el anillo de su línea. El origen es un aro de tinta con un punto; el destino, un disco de tinta con un punto blanco; los transbordos, un aro de tinta. Sobre la línea, chevrones «›» en el color del texto de la placa de la línea (blanco o negro) avanzan a 24 px/s en el sentido del viaje. Indican dirección, no trenes. En el panel, el diagrama vertical repite la gramática:
+En el mapa solo se dibujan los tramos recorridos, cada uno en el color de su línea y 1,55 veces más ancho que un carril. El resto de la red se queda en tono de fondo. El origen es un aro de tinta con un punto; el destino, un disco de tinta con un punto blanco; los transbordos, un aro de tinta. Si los dos andenes del transbordo están en vías separadas, los une una cápsula blanca. Sobre la línea, chevrones «›» en el color del texto de la placa avanzan a 24 px/s en el sentido del viaje: indican dirección, no trenes.
 
-- Carril del color de cada línea y nodos clave en tinta.
-- «Transbordo · bájate aquí» y «Cambia a la línea N hacia …»: el carril cambia de color en el transbordo y nunca continúa como si el mismo tren cambiara de línea.
-- Paradas intermedias plegables.
-- Aviso de «Itinerario teórico» siempre visible sobre el resultado.
+En el panel, cada trayecto dice lo que hace falta en el andén, en el orden en que hace falta:
+
+1. **Qué tomar:** «Sube al tranvía de la Línea 6» (metro o tranvía, nunca «vehículo»).
+2. **Dirección**, como un rótulo de andén: banda del color de la línea con el número y el icono del modo en un cuarterón, flecha y el destino en 19 px / 700. Es el elemento de más peso del trayecto. La palabra «Dirección» va fuera de la banda: en L2 y L5 el texto pequeño sobre el color no llega a 4,5:1 (el destino, grande y en negrita, supera 3:1 en las diez líneas).
+3. **Siguiente parada**, para confirmar el sentido.
+4. **También te sirve:** otros destinos u otras líneas que hacen el mismo trayecto, cada uno en su fila. Nunca unidos por comas en la dirección.
+5. **Baja en / Baja y haz transbordo en.** El carril cambia de color en el transbordo; nunca continúa como si el mismo tren cambiara de línea.
+
+Avisos en tinta segunda solo cuando aportan: nombre antiguo que puede seguir en los carteles, servicio parcial que termina antes del final de la línea, servicio ocasional. «Itinerario teórico» está siempre visible. Nunca se indican andén, vía, lado ni acceso: no hay fuente verificada.
 
 ### Line List
 
-Lista de las 10 líneas en el panel de red; cada fila es un botón que selecciona la línea (`aria-pressed`): placa, destinos principales en Label 500 («Bétera – Castelló»; los ramales se separan con « / ») y el modo (Metro / Tranvía) en Caption tinta segunda, sin filetes entre filas. Debajo, la leyenda «Cómo se lee la red» como sección plegable, cerrada por defecto. Si los datos fallan, estado vacío con botón de reintento.
+Las 10 líneas en dos grupos con encabezado e icono Lucide: **Metro** (TrainFrontTunnel; 1, 2, 3, 5, 7, 9) y **Tranvía** (TramFront; 4, 6, 8, 10). El modo se dice una vez, en el encabezado, y no se repite en cada fila (sí en su nombre accesible). Cada fila es un botón que selecciona la línea (`aria-pressed`): placa y terminales en Label 600 («Bétera – Castelló»; los ramales se separan con « / »). Filas de 36 px con puntero fino y 44 px con el dedo, sin filetes. Debajo, la leyenda «Cómo se lee la red», plegable y cerrada por defecto. Si los datos fallan, estado vacío con botón de reintento.
 
 ### Railway Network
 
-La red se dibuja como en un plano de ferrocarril sobre la geometría real de OSM, con la gramática de Git Graph:
+La red se dibuja como un plano ferroviario sobre la geometría real de OSM. La geometría del grafo no se toca: el dibujo es una geometría aparte, derivada de ella.
 
-- **Carriles paralelos.** En los tramos compartidos cada línea ocupa su carril, desplazado `offset × separación(z)` a un lado de la vía. El orden se decide donde las líneas se separan: la que gira a la izquierda va a la izquierda, para que no se crucen. Al entrar o salir de un tramo compartido el carril cambia de posición en escalones a lo largo de 140 m, no de golpe. Dos haces de líneas distintas sobre vías paralelas a menos de 22 m se apartan entre sí. Ambos desplazamientos se suman como funciones continuas antes de escalonarse, para que el carril nunca tiemble.
-- **Capas.** Casco blanco (halo), contorno (color o su tono contrastado) y relleno del color aprobado, más estrecho que el contorno. Los números de línea bajos se pintan encima.
-- **Túnel.** Mismo carril con el relleno mezclado al 45 % hacia el halo y más estrecho (deja un 30 % de contorno a cada lado, frente al 22 % en superficie): se lee como una línea hueca, sin rayas que ensucien la vista general.
-- **Escala por zoom** (ancho / separación / halo, en px): z10 2,8 / 3,6 / 1,1 · z14 5,8 / 7,4 / 1,8 · z18 9,6 / 12,2 / 2,6.
-- **Estaciones.** Círculo de papel elevado (radio 0,82 × separación) con anillo del color de su línea. Donde paran varias líneas, una cápsula blanca con trazo de tinta atraviesa sus carriles, perpendicular a la vía. Cuando los andenes de una estación están separados (Àngel Guimerà, Benimaclet…), un enlace de tinta une los nodos. Si están casi contiguos (≤ 25 m y paralelos: Alameda, Empalme), la vista general muestra una sola cápsula y desde z15,5 aparecen los andenes con su enlace.
-- **Ciudad 3D.** Los carriles se dibujan una sola vez, por encima de los edificios 3D y de los nombres de calle (sin copia translúcida: producía una línea doble flotando). Estaciones y nombres quedan siempre por encima de todo.
+- **Cintas continuas.** Cada línea es un solo trazo de terminal a terminal, con ancho uniforme. El carril es una función suave de la distancia recorrida, así que cambiar de carril es una curva, no una escalera. El trazado se suaviza 6 m a escala de calle (desviación máxima admitida, 8 m) y unos 3,5 px en la vista general.
+- **Metro y tranvía.** Ambos en trazo continuo; el metro a 1,1 y el tranvía a 0,72 veces el ancho de carril. La diferencia se mantiene a todos los zooms.
+- **Carriles paralelos.** En los tramos compartidos cada línea ocupa su carril. El orden se decide donde las líneas se separan: la que gira a la izquierda va a la izquierda. Las vías de otras líneas a menos de 60 m (o la propia línea, en el bucle de Pont de Fusta) se apartan lo justo mientras no caben y vuelven a su sitio al acercarse.
+- **Capas.** Casco blanco, borde del mismo color más oscuro (0,45–1 px) y relleno del color aprobado.
+- **Túnel.** Hilo claro muy tenue en el centro de la línea desde z13, que entra y sale gradualmente. No cambia el ancho.
+- **Escala por zoom** (ancho / separación / casco, en px): z10 2,8 / 3,6 / 1,1 · z14 5,8 / 7,4 / 1,8 · z18 9,6 / 12,2 / 2,6.
+- **Estaciones.** De una línea: nodo blanco con anillo de su color. De varias líneas sobre la misma vía: cápsula blanca estrecha de trazo fino. **Correspondencia**: la misma cápsula, mayor y con trazo de tinta grueso. Dentro, un punto del color de cada línea, sobre su carril y con la separación de los carriles. Que sea correspondencia lo dicen los datos, no el número de líneas.
+- **Andenes separados** (Àngel Guimerà, Empalme, Benimaclet, Alameda, Marítim). De cerca la cápsula se estira entre los andenes reales; de lejos, cuando los puntos se tocarían, se agrupan en una fila regular. El paso es continuo con el zoom.
+- **Nombres.** Las correspondencias reservan su hueco: ningún nombre tapa una cápsula. En una estación con andenes separados el nombre va junto a su extremo este.
+- **Ciudad 3D.** Los carriles se dibujan una sola vez, por encima de los edificios 3D y de los nombres de calle. Estaciones y nombres quedan siempre por encima de todo.
 
 ### Brand Mark
 
@@ -455,5 +445,7 @@ Todo movimiento programado de cámara usa salida exponencial: 2D⇄3D 700 ms, en
 - **Don't** dibujar segmentos rectos entre estaciones como si fueran vía.
 - **Don't** usar el logotipo ni la marca gráfica oficial de Metrovalencia/FGV.
 - **Don't** poner cristal esmerilado, rejillas de tarjetas, mosaicos de cifras ni gradientes decorativos sobre el mapa.
-- **Don't** invertir los paneles para el tema oscuro; la noche es su propia cartografía.
+- **Don't** usar líneas discontinuas para distinguir metro y tranvía: el trazo discontinuo queda reservado a geometría aproximada o infraestructura futura.
+- **Don't** presentar como correspondencia una estación que solo comparten varias líneas, ni escribir una dirección que no sea el destino de un servicio concreto.
+- **Don't** añadir estilos condicionados a `prefers-color-scheme`.
 - **Don't** animar la pintura de los edificios por fotograma ni hacer saltar los edificios: crecen con el zoom.

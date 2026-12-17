@@ -52,6 +52,7 @@ La aplicación lee la red ya publicada en `public/data/`; no necesita ejecutar e
 - [DESIGN.md](DESIGN.md): sistema visual.
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): arquitectura, dependencias y modelos de datos.
 - [docs/decisions/](docs/decisions/): decisiones técnicas.
+- [docs/revision-navegacion/](docs/revision-navegacion/README.md): última revisión visual y de navegación, con capturas antes/después.
 - [docs/performance.md](docs/performance.md): mediciones reales.
 - [SOURCES.md](SOURCES.md): fuentes de datos, licencias y atribuciones.
 - [docs/data/](docs/data/): análisis del GTFS y de OSM, red ferroviaria normalizada y licencias de los datos.

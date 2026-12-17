@@ -25,3 +25,8 @@ test-results/
 .eslintcache
 .impeccable/review/
 .playwright-mcp/
+
+# Ignorar toda la documentación excepto docs/data
+/docs/*
+!/docs/data/
+!/docs/data/**

@@ -5,6 +5,7 @@ import {
   pointAt,
   substring,
   type RenderInput,
+  type RenderPath,
   type RenderSegment,
 } from '../../../scripts/network/render.ts'
 import { lineLength, meters, type LonLat } from '../../../scripts/lib/geo.ts'
@@ -98,68 +99,90 @@ function input(parallel = false): RenderInput {
   return { segments, paths, variants, lineOrder, stationPoint: (s) => stations[s]! }
 }
 
-const piecesOf = (out: ReturnType<typeof buildRender>, line: string) =>
-  out.pieces.filter((p) => p.line === line)
+const pathsOf = (out: ReturnType<typeof buildRender>, line: string) =>
+  out.paths.filter((p) => p.line === line)
+/** Carril de un recorrido a una distancia de su inicio, hacia el este en el tronco. */
+function laneAt(path: RenderPath, metersFromWest: number) {
+  const east = path.coords[0]![0] < path.coords.at(-1)![0]
+  const d = east ? metersFromWest : path.length - metersFromWest
+  const lane = path.lanes.filter(([from]) => from <= d).at(-1)![1]
+  return east ? lane : -lane
+}
 
 describe('buildRender', () => {
-  it('draws shared track once: both lines on the same track of the double track', () => {
+  it('dibuja cada línea como un solo recorrido continuo, de terminal a terminal', () => {
     const out = buildRender(input())
-    // Solo se usa T1 en el tronco (la vía T2 del sentido contrario no se dibuja).
-    const trunk = out.pieces.filter((p) => meters(p.coords[0]!, at(0, 0)) < 1)
-    expect(new Set(trunk.map((p) => p.line))).toEqual(new Set(['LA', 'LB']))
-    expect(out.pieces.some((p) => p.coords.some((c) => meters(c, at(500, 4)) < 0.5))).toBe(false)
+    for (const [line, branch] of [
+      ['LA', 'TA'],
+      ['LB', 'TB'],
+    ] as const) {
+      const [path, ...rest] = pathsOf(out, line)
+      expect(rest).toEqual([])
+      expect(path!.length).toBeCloseTo(1000 + lineLength(input().segments.get(branch)!.coords), -1)
+      expect(path!.length).toBeCloseTo(lineLength(path!.coords), 1)
+      expect(path!.draw).toEqual([0, path!.length])
+      // Sin saltos: ningún hueco entre vértices mayor que los segmentos de origen.
+      for (let i = 1; i < path!.coords.length; i++)
+        expect(meters(path!.coords[i - 1]!, path!.coords[i]!)).toBeGreaterThan(0)
+    }
+  })
+
+  it('en vía doble, las líneas que la comparten van por la misma vía', () => {
+    const out = buildRender(input())
+    const second = out.paths.some((p) => p.coords.some((c) => meters(c, at(500, 4)) < 0.5))
+    expect(second).toBe(false)
     expect(out.stats.sharedChains).toBe(1)
   })
 
-  it('puts the line that turns left on the left lane (Git-graph order)', () => {
+  it('pone a la izquierda la línea que gira a la izquierda', () => {
     const out = buildRender(input())
-    // El tronco va hacia el este: izquierda = desplazamiento negativo.
-    const start = (line: string) =>
-      piecesOf(out, line).find((p) => meters(p.coords[0]!, at(0, 0)) < 1)!.offset
-    expect(start('LA')).toBe(-0.5)
-    expect(start('LB')).toBe(0.5)
+    expect(laneAt(pathsOf(out, 'LA')[0]!, 500)).toBe(-0.5)
+    expect(laneAt(pathsOf(out, 'LB')[0]!, 500)).toBe(0.5)
     expect(out.stats.laneConflicts).toBe(0)
   })
 
-  it('shifts lanes gradually across the junction instead of jumping', () => {
+  it('cada línea vuelve al eje de su vía al quedarse sola', () => {
     const out = buildRender(input())
-    const a = piecesOf(out, 'LA')
-    const offsets = a.map((p) => p.offset)
-    // De -0,5 en el tronco a 0 en el ramal, con escalones intermedios.
-    expect(offsets).toContain(-0.5)
-    expect(offsets).toContain(0)
-    expect(offsets.filter((o) => o > -0.5 && o < 0).length).toBeGreaterThan(2)
-    // Las piezas cubren el recorrido sin huecos: la longitud total es la de la vía.
-    const total = a.reduce((s, p) => s + lineLength(p.coords), 0)
-    expect(total).toBeCloseTo(1000 + lineLength(input().segments.get('TA')!.coords), -1)
+    const a = pathsOf(out, 'LA')[0]!
+    expect(laneAt(a, 1500)).toBeCloseTo(0)
+    // Un único cambio de carril: la transición la suaviza el dibujo, no los datos.
+    expect(a.lanes).toHaveLength(2)
   })
 
-  it('keeps tunnel and surface pieces apart', () => {
-    const out = buildRender(input())
-    expect(piecesOf(out, 'LA').some((p) => p.tunnel)).toBe(true)
-    expect(piecesOf(out, 'LA').some((p) => !p.tunnel)).toBe(true)
+  it('anota los túneles sin cortar el recorrido', () => {
+    const a = pathsOf(buildRender(input()), 'LA')[0]!
+    expect(a.tunnels).toHaveLength(1)
+    expect(a.tunnels[0]![1] - a.tunnels[0]![0]).toBeCloseTo(1000, -1)
   })
 
-  it('builds a capsule across the lanes of the lines that stop', () => {
+  it('da un símbolo por estación, con cada línea sobre su recorrido', () => {
     const out = buildRender(input())
-    const node = (s: string) => out.nodes.find((n) => n.station === s)!
-    expect(node('S1')).toMatchObject({ lines: ['LA', 'LB'], span: 1, center: 0, primary: true })
-    expect(node('S3')).toMatchObject({ lines: ['LA'], span: 0 })
-    // Cápsula perpendicular a la vía: rumbo del tronco hacia el este.
-    expect(node('S1').bearing).toBeCloseTo(90, 0)
-    expect(out.nodes.every((n) => n.passing.length === 0)).toBe(true)
+    const symbol = (s: string) => out.stations.find((n) => n.station === s)!
+    expect(new Set(out.stations.map((s) => s.station)).size).toBe(out.stations.length)
+    expect(symbol('S1').groups.map((g) => g.map((x) => x.line).sort())).toEqual([['LA', 'LB']])
+    expect(symbol('S3').groups.map((g) => g.map((x) => x.line))).toEqual([['LA']])
+    for (const stop of out.stations.flatMap((s) => s.groups.flat())) {
+      const path = out.paths.find((p) => p.id === stop.path)!
+      expect(path.line).toBe(stop.line)
+      expect(stop.at).toBeGreaterThanOrEqual(path.draw[0])
+      expect(stop.at).toBeLessThanOrEqual(path.draw[1])
+    }
   })
 
-  it('separates a parallel track of other lines as one bundle', () => {
+  it('mide la separación con una vía paralela de otras líneas', () => {
     const out = buildRender(input(true))
-    const mid = (line: string) =>
-      piecesOf(out, line).find((p) => p.coords.some((c) => Math.abs(c[0] - at(500, 0)[0]) < 1e-4))!
-        .offset
-    // C (al norte, izquierda) se aparta un carril entero; el tronco medio carril hacia el sur.
-    expect(mid('LC')).toBe(-1)
-    expect(mid('LA')).toBe(0)
-    expect(mid('LB')).toBe(1)
-    expect(out.stats.parallelChains).toBe(2)
+    // Solo el tramo paralelo (tres carriles en total); los ramales que se separan van aparte.
+    const run = (line: string) => {
+      const { coords, beside } = pathsOf(out, line)[0]!
+      const parallel = beside.filter((r) => r.need === 1.5)
+      expect(parallel).toHaveLength(1)
+      const { shift, gap } = parallel[0]!
+      for (const [, meters] of gap) expect(meters).toBeCloseTo(12, 0)
+      // Hacia el sur en positivo: los recorridos pueden ir en cualquier sentido.
+      return shift * (coords[0]![0] < coords.at(-1)![0] ? 1 : -1)
+    }
+    // C se aparta un carril (el haz vecino tiene dos); el tronco, medio carril y todo junto.
+    expect([run('LA'), run('LB'), run('LC')]).toEqual([0.5, 0.5, -1])
   })
 
   it('is deterministic', () => {

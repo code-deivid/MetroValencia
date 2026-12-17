@@ -1,5 +1,8 @@
 import type { NetworkData, NetworkStation } from '@/data/network'
 
+/** Length of the only track: 0.01° of longitude at 39.47° N (m). */
+const LENGTH = 858.4
+
 /** Two lines sharing one lane pair and a capsule station: enough to exercise the map style. */
 export function sampleNetwork(): NetworkData {
   return {
@@ -62,7 +65,15 @@ export function sampleNetwork(): NetworkData {
       type: 'FeatureCollection',
       features: (['L1', 'L4'] as const).map((line, i) => ({
         type: 'Feature',
-        properties: { line, offset: i - 0.5, tunnel: i === 1 },
+        properties: {
+          id: `${line}.0`,
+          line,
+          length: LENGTH,
+          draw: [0, LENGTH],
+          lanes: [[0, i - 0.5]],
+          beside: [],
+          tunnels: i === 1 ? [[200, 400]] : [],
+        },
         geometry: {
           type: 'LineString',
           coordinates: [
@@ -78,13 +89,13 @@ export function sampleNetwork(): NetworkData {
         {
           type: 'Feature',
           properties: {
-            kind: 'node',
             station: 'S3',
-            bearing: 90,
-            center: 0,
-            span: 1,
-            lines: ['L1', 'L4'],
-            primary: true,
+            groups: [
+              [
+                { line: 'L1', path: 'L1.0', at: LENGTH },
+                { line: 'L4', path: 'L4.0', at: LENGTH },
+              ],
+            ],
           },
           geometry: { type: 'Point', coordinates: [-0.37, 39.47] },
         },

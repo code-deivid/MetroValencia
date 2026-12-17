@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { Info, Monitor, Moon, Sun, MoreHorizontal } from 'lucide-vue-next'
+import { Info, MoreHorizontal } from 'lucide-vue-next'
 import { LOCALES, LOCALE_LABELS, useI18n, type Locale } from '@/i18n'
-import { usePreferences, type ThemePreference } from '@/stores/preferences'
 import { useUi } from '@/stores/ui'
 import BrandMark from './BrandMark.vue'
 import SearchBox from './SearchBox.vue'
@@ -12,7 +11,6 @@ import IconButton from '@/components/ui/IconButton.vue'
 
 defineProps<{ mobile: boolean }>()
 const { t, locale, setLocale } = useI18n()
-const prefs = usePreferences()
 const ui = useUi()
 
 const localeModel = computed<Locale>({
@@ -25,18 +23,6 @@ const localeOptions = computed(() =>
     label: LOCALE_LABELS[value].native,
     hint: LOCALE_LABELS[value].short,
   })),
-)
-const themeOptions = computed(() => [
-  { value: 'light' as const, label: t('prefs.themeLight') },
-  { value: 'dark' as const, label: t('prefs.themeDark') },
-  { value: 'system' as const, label: t('prefs.themeSystem') },
-])
-const themeModel = computed<ThemePreference>({
-  get: () => prefs.theme,
-  set: (value) => (prefs.theme = value),
-})
-const ThemeIcon = computed(() =>
-  prefs.theme === 'system' ? Monitor : prefs.resolvedTheme === 'dark' ? Moon : Sun,
 )
 </script>
 
@@ -56,9 +42,6 @@ const ThemeIcon = computed(() =>
       <template v-if="!mobile">
         <MenuButton v-model="localeModel" :label="t('prefs.language')" :options="localeOptions">
           <template #trigger>{{ LOCALE_LABELS[locale].short }}</template>
-        </MenuButton>
-        <MenuButton v-model="themeModel" :label="t('prefs.theme')" :options="themeOptions">
-          <template #trigger><component :is="ThemeIcon" aria-hidden="true" /></template>
         </MenuButton>
         <IconButton
           :label="t('prefs.info')"

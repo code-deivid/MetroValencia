@@ -6,19 +6,14 @@ import {
   buildStyle,
   type StyleOptions,
 } from '@/map/style/buildStyle'
-import { PALETTES } from '@/map/style/palettes'
-import {
-  LANE_SCALE,
-  lineColours,
-  parseStationImageName,
-  stationFeatures,
-  stationImageName,
-  stationRank,
-} from '@/map/style/network'
+import { PALETTE } from '@/map/style/palettes'
+import { lineColours, stationFeatures, STATION_LABEL_LAYER } from '@/map/style/network'
+import { LANE_SCALE, MODE_WIDTH, lineWidth } from '@/map/rail/scale'
+import { stationRank } from '@/map/rail/marks'
 import { contrast } from '@/map/style/color'
 import { sampleNetwork } from './fixtures/network'
 
-const base: StyleOptions = { theme: 'light', locale: 'es', dimension: '3d', lowPower: false }
+const base: StyleOptions = { locale: 'es', dimension: '3d', lowPower: false }
 
 function layer(style: ReturnType<typeof buildStyle>, id: string) {
   const found = style.layers.find((l) => l.id === id)
@@ -27,13 +22,8 @@ function layer(style: ReturnType<typeof buildStyle>, id: string) {
 }
 
 describe('buildStyle', () => {
-  it.each([
-    ['light', '3d'],
-    ['dark', '3d'],
-    ['light', '2d'],
-    ['dark', '2d'],
-  ] as const)('produces a valid MapLibre style (%s, %s)', (theme, dimension) => {
-    const errors = validateStyleMin(buildStyle({ ...base, theme, dimension }))
+  it.each(['3d', '2d'] as const)('produces a valid MapLibre style (%s)', (dimension) => {
+    const errors = validateStyleMin(buildStyle({ ...base, dimension }))
     expect(errors.map((e) => e.message)).toEqual([])
   })
 
@@ -49,13 +39,6 @@ describe('buildStyle', () => {
   it('never extrudes buildings in low-power mode', () => {
     const style = buildStyle({ ...base, lowPower: true })
     expect(layer(style, BUILDING_3D_LAYER).layout?.visibility).toBe('none')
-  })
-
-  it('uses a distinct night cartography for the dark theme', () => {
-    const light = buildStyle(base)
-    const dark = buildStyle({ ...base, theme: 'dark' })
-    expect(layer(dark, 'background').paint).toEqual({ 'background-color': PALETTES.dark.ground })
-    expect(layer(light, 'water').paint).not.toEqual(layer(dark, 'water').paint)
   })
 
   it('labels places in the interface language with a local-name fallback', () => {
@@ -85,23 +68,25 @@ describe('buildStyle', () => {
     const network = sampleNetwork()
     const ids = (style: ReturnType<typeof buildStyle>) => style.layers.map((l) => l.id)
 
-    it.each([
-      ['light', '3d'],
-      ['dark', '2d'],
-    ] as const)('stays a valid style with the network (%s, %s)', (theme, dimension) => {
-      const errors = validateStyleMin(buildStyle({ ...base, theme, dimension, network }))
+    it.each(['3d', '2d'] as const)('stays a valid style with the network (%s)', (dimension) => {
+      const errors = validateStyleMin(buildStyle({ ...base, dimension, network }))
       expect(errors.map((e) => e.message)).toEqual([])
     })
 
-    it('draws lanes once, over the 3D city and street names, with stations on top', () => {
+    it('keeps station names over the city and the itinerary lines', () => {
       const order = ids(buildStyle({ ...base, network }))
       const at = (id: string) => order.indexOf(id)
-      expect(at('network-lane')).toBeGreaterThan(at(BUILDING_3D_LAYER))
-      expect(at('network-lane')).toBeGreaterThan(at('label-road-minor'))
-      // A single drawing of each lane: no translucent copy that could read as a doubled line.
-      expect(order.filter((id) => id.startsWith('network-') && id.includes('xray'))).toEqual([])
-      expect(at('network-station-node')).toBeGreaterThan(at('label-city'))
-      expect(at('network-station-label')).toBeGreaterThan(at('label-city'))
+      expect(at(STATION_LABEL_LAYER)).toBeGreaterThan(at('label-city'))
+      expect(at('route-line')).toBeGreaterThan(at(BUILDING_3D_LAYER))
+      expect(at('route-line')).toBeGreaterThan(at('label-road-minor'))
+      expect(at(STATION_LABEL_LAYER)).toBeGreaterThan(at('route-line'))
+    })
+
+    it('never dashes a railway line: dashes mean approximate or future', () => {
+      const dashed = buildStyle({ ...base, network })
+        .layers.filter((l) => /^(network|route)-/.test(l.id))
+        .filter((l) => 'line-dasharray' in (l.paint ?? {}))
+      expect(dashed).toEqual([])
     })
 
     it('only uses extrusion properties the MapLibre runtime implements', () => {
@@ -123,32 +108,28 @@ describe('buildStyle', () => {
         expect(s.spacing).toBeGreaterThan(s.width)
         // The halo fills the gap between neighbouring lanes.
         expect(2 * s.halo).toBeGreaterThanOrEqual(s.spacing - s.width)
+        // Metro is clearly thicker than tram, and still fits its lane.
+        expect(lineWidth(s, 'metro')).toBeLessThan(s.spacing)
+        expect(lineWidth(s, 'tram') / lineWidth(s, 'metro')).toBeLessThan(0.75)
       }
+      expect(MODE_WIDTH.tram).toBeGreaterThan(0.6)
     })
 
-    it.each(['light', 'dark'] as const)(
-      'gives every line a contour with at least 3:1 against the %s ground',
-      (theme) => {
-        const palette = PALETTES[theme]
-        for (const hex of ['#FEC601', '#82CEE6', '#B7DD79', '#014A99', '#DD052C']) {
-          const line = { ...network.lines[0]!, color: hex }
-          expect(
-            contrast(lineColours(line, palette).contour, palette.ground),
-          ).toBeGreaterThanOrEqual(3)
-        }
-      },
-    )
+    it('gives every line a contour with at least 3:1 against the ground', () => {
+      for (const hex of ['#FEC601', '#82CEE6', '#B7DD79', '#014A99', '#DD052C'])
+        expect(
+          contrast(lineColours({ color: hex }).contour, PALETTE.ground),
+        ).toBeGreaterThanOrEqual(3)
+    })
 
     it('keeps the approved colour as the lane fill', () => {
-      const colours = lineColours(network.lines[0]!, PALETTES.light)
-      expect(colours.fill).toBe('#FEC601')
-      expect(colours.tunnel).not.toBe('#FEC601')
+      expect(lineColours(network.lines[0]!).fill).toBe('#FEC601')
     })
 
     it('joins GTFS names and ranks to the OSM-derived station nodes', () => {
       const [node] = stationFeatures(network).features
-      expect(node!.properties).toMatchObject({ name: 'Tres', stationKind: 'interchange', rank: 0 })
-      // Same object for the same dataset: theme changes do not re-upload the source.
+      expect(node!.properties).toMatchObject({ station: 'S3', name: 'Tres', rank: 0 })
+      // Same object for the same dataset: style changes do not re-upload the source.
       expect(stationFeatures(network)).toBe(stationFeatures(network))
     })
 
@@ -157,14 +138,6 @@ describe('buildStyle', () => {
       expect(stationRank('single', true)).toBe(1)
       expect(stationRank('shared', false)).toBe(2)
       expect(stationRank('single', false)).toBe(3)
-    })
-
-    it('round-trips station image names, including negative lane centres', () => {
-      const spec = { theme: 'dark' as const, strong: true, ring: null, span: 1.5, center: -0.25 }
-      const ringed = { ...spec, strong: false, ring: 'fec601' }
-      expect(parseStationImageName(stationImageName(ringed))).toEqual(ringed)
-      expect(parseStationImageName(stationImageName(spec))).toEqual(spec)
-      expect(parseStationImageName('other-image')).toBeNull()
     })
   })
 })

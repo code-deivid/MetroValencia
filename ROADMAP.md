@@ -18,7 +18,7 @@
 **Objetivo:** el mapa de Valencia, propio, rápido y bonito en claro y oscuro, dentro del layout definitivo, todavía sin red ferroviaria.
 
 - [x] Proyecto Vite + Vue 3 + TS estricto; ESLint, Prettier, Vitest, Playwright; `vercel.json` (SPA, cabeceras de caché).
-- [x] Tokens SCSS + custom properties; temas claro/oscuro con `prefers-color-scheme` y preferencia guardada; Barlow autoalojada.
+- [x] Tokens SCSS + custom properties; temas claro/oscuro _(el oscuro se retiró el 17/12/2026)_; Barlow autoalojada.
 - [x] i18n propio tipado (es por defecto, ca-ES-valencia, en) con preferencia guardada (docs/decisions/0002-i18n.md).
 - [x] Layout: cabecera, panel izquierdo plegable, panel derecho contextual, hoja inferior móvil con tres posiciones.
 - [x] `MapEngine` + estilo cartográfico propio sobre OpenFreeMap, con cartografía oscura propia (docs/decisions/0001-motor-de-mapa.md).
@@ -99,6 +99,21 @@ Por decisión del autor se pausan las iteraciones estéticas: primero el mapa 2D
 - [ ] Filtros metro/tranvía
 - [ ] Estado en la URL (`/planificar?de=…&a=…`)
 - [ ] Revisión con lector de pantalla
+
+### Revisión visual y de navegación (17/12/2026) 🟡 (entregada, pendiente de revisión)
+
+Capturas antes/después, soluciones y resultados: [docs/revision-navegacion/](docs/revision-navegacion/README.md).
+
+- [x] Modo oscuro eliminado: selector, estado, persistencia, variables, paletas, traducciones y pruebas
+- [x] Líneas agrupadas en Metro y Tranvía; en el mapa, dos grosores de trazo continuo
+- [x] Vista de línea sin la sección «Destinos»
+- [x] Estaciones seleccionables por símbolo, nombre, fila del panel y fila del itinerario, con prioridad sobre la línea
+- [x] Modelo de dirección y señalización (`src/domain/signage.ts`) e instrucciones de andén
+- [x] Líneas como cintas continuas (datos `r2` + capas WebGL propias); sin escalones ni grietas en toda la red
+- [x] Cápsulas de correspondencia con un punto por línea
+- [ ] **Aprobación del autor**
+- [ ] Confirmar en el andén qué carteles conservan nombres antiguos (SOURCES.md §7 bis)
+- [ ] Medir el coste de las capas nuevas en un móvil real
 
 ### Fase 2.4 — Diagramas ferroviarios
 

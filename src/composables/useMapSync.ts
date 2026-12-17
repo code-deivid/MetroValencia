@@ -6,22 +6,19 @@ import { routeDrawing } from '@/map/route'
 import { NO_FOCUS, type MapFocus } from '@/map/style/focus'
 import { useExplore } from '@/stores/explore'
 import { useNetwork } from '@/stores/network'
-import { usePreferences } from '@/stores/preferences'
 import { useUi } from '@/stores/ui'
 
 type Coord = [number, number]
 
 const pointCache = new WeakMap<NetworkData, Map<string, Coord>>()
 
-/** Where a station sits on the map: its main track node (one capsule for near platforms). */
+/** Where a station sits on the map: the point its name is anchored to. */
 export function stationPoints(network: NetworkData): Map<string, Coord> {
   const cached = pointCache.get(network)
   if (cached) return cached
   const points = new Map<string, Coord>()
   for (const f of network.stationGeometry.features) {
-    const p = f.properties
-    if (p.kind !== 'node' || p.scale === 'detail' || f.geometry.type !== 'Point') continue
-    if (p.primary || !points.has(p.station)) points.set(p.station, f.geometry.coordinates as Coord)
+    points.set(f.properties.station, f.geometry.coordinates as Coord)
   }
   for (const s of network.stations.values()) if (!points.has(s.id)) points.set(s.id, s.position)
   pointCache.set(network, points)
@@ -43,7 +40,6 @@ export function lineStations(network: NetworkData, lineId: string): string[] {
 export function useMapSync(engine: ShallowRef<MapEngine | null>) {
   const explore = useExplore()
   const network = useNetwork()
-  const prefs = usePreferences()
   const ui = useUi()
   const router = useRouter()
 
@@ -51,7 +47,7 @@ export function useMapSync(engine: ShallowRef<MapEngine | null>) {
     const data = network.data
     const journey = explore.journey
     if (!explore.plannerOpen || !data || !journey || !explore.track) return null
-    return routeDrawing(journey, explore.track, data, prefs.resolvedTheme)
+    return routeDrawing(journey, explore.track, data)
   })
 
   const focus = computed<MapFocus>(() => {
@@ -62,22 +58,16 @@ export function useMapSync(engine: ShallowRef<MapEngine | null>) {
       const passed = drawing.value.features.features
         .filter((f) => f.properties.kind === 'stop')
         .map((f) => (f.properties as { station: string }).station)
-      return { lines: [], nodes: [], labels: passed }
+      return { lines: [], nodes: [], labels: passed, hidden: drawing.value.stations }
     }
     if (explore.lineId) {
       const stations = lineStations(data, explore.lineId)
-      return { lines: [explore.lineId], nodes: stations, labels: stations }
+      return { lines: [explore.lineId], nodes: stations, labels: stations, hidden: [] }
     }
     return NO_FOCUS
   })
 
-  const selectedPoint = computed<Coord | null>(() => {
-    const data = network.data
-    const id = explore.stationId
-    return data && id && ui.contextPanel === 'station'
-      ? (stationPoints(data).get(id) ?? null)
-      : null
-  })
+  const selected = computed(() => (ui.contextPanel === 'station' ? explore.stationId : null))
 
   watch([engine, focus], ([e, f]) => e?.setFocus(f), { immediate: true })
   watch(
@@ -88,7 +78,7 @@ export function useMapSync(engine: ShallowRef<MapEngine | null>) {
     },
     { immediate: true },
   )
-  watch([engine, selectedPoint], ([e, p]) => e?.setSelected(p), { immediate: true })
+  watch([engine, selected], ([e, id]) => e?.setSelected(id), { immediate: true })
 
   // Camera --------------------------------------------------------------------------------------
 

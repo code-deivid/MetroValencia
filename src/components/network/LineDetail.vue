@@ -4,30 +4,28 @@ import { ArrowLeft } from 'lucide-vue-next'
 import { useI18n } from '@/i18n'
 import { useNetwork } from '@/stores/network'
 import { useExplore } from '@/stores/explore'
-import { lineDestinations, lineRoutes } from '@/domain/service'
+import { lineRoutes } from '@/domain/service'
 import type { NetworkLine } from '@/data/network'
 import { lineColours } from '@/map/style/network'
-import { PALETTES } from '@/map/style/palettes'
-import { usePreferences } from '@/stores/preferences'
 import LinePlate from './LinePlate.vue'
+import ModeIcon from './ModeIcon.vue'
 
 /**
- * A selected line: its destinations and its stations in route order, as a vertical rail with a
- * node per station (first version of the Git-Graph line diagram of phase 2.4). Branches follow
- * the trunk as their own groups. Stations are buttons: they open the station card.
+ * A selected line: what it is, between which terminals it runs, and its stations in route order as
+ * a vertical rail with a node per station. Branches follow the trunk as their own groups, named
+ * after where they go. Every station row is a button: it opens the station card.
  */
 const props = defineProps<{ lineId: string }>()
 const { t } = useI18n()
 const network = useNetwork()
 const explore = useExplore()
-const prefs = usePreferences()
 
 const line = computed(() => network.data?.lines.find((l) => l.id === props.lineId) ?? null)
-const colours = computed(() =>
-  line.value ? lineColours(line.value, PALETTES[prefs.resolvedTheme]) : null,
-)
-const destinations = computed(() =>
-  network.data ? lineDestinations(props.lineId, network.data) : [],
+const colours = computed(() => (line.value ? lineColours(line.value) : null))
+const terminals = computed(() =>
+  (line.value?.destinations ?? [])
+    .map((side) => side.map((id) => network.stationName(id)).join(' / '))
+    .join(' – '),
 )
 
 /** Trunk (busiest full route) then each branch: the stations it adds, after the shared part. */
@@ -77,24 +75,14 @@ function otherLines(stationId: string) {
       <LinePlate :ref-label="line.ref" :color="line.color" :text-color="line.textColor" />
       <div>
         <h2 class="detail__title">{{ line.name }}</h2>
+        <p class="detail__terminals">{{ terminals }}</p>
         <p class="detail__meta">
+          <ModeIcon :mode="line.mode" />
           {{ t(line.mode === 'metro' ? 'network.modeMetro' : 'network.modeTram') }} ·
           {{ t('line.stationsCount', { n: stationCount }) }}
         </p>
       </div>
     </header>
-
-    <section class="detail__section">
-      <h3 class="detail__section-title">{{ t('line.destinationsTitle') }}</h3>
-      <ul class="detail__dests">
-        <li v-for="d in destinations" :key="d.station">
-          <button type="button" class="detail__dest" @click="explore.selectStation(d.station)">
-            {{ network.stationName(d.station) }}
-            <span v-if="d.occasional" class="detail__tag">{{ t('line.occasional') }}</span>
-          </button>
-        </li>
-      </ul>
-    </section>
 
     <section class="detail__section">
       <h3 class="detail__section-title">{{ t('line.stationsTitle') }}</h3>
@@ -167,7 +155,7 @@ function otherLines(stationId: string) {
 .detail__header {
   display: grid;
   grid-template-columns: auto 1fr;
-  align-items: center;
+  align-items: start;
   gap: var(--space-3);
 }
 
@@ -177,9 +165,26 @@ function otherLines(stationId: string) {
   line-height: 1.2;
 }
 
+.detail__terminals {
+  margin-top: 0.125rem;
+  font-size: var(--text-sm);
+  line-height: 1.3;
+  text-wrap: pretty;
+}
+
 .detail__meta {
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+  margin-top: var(--space-1);
   color: var(--ink-2);
   font-size: var(--text-xs);
+
+  svg {
+    width: 0.9375rem;
+    height: 0.9375rem;
+    stroke-width: 2;
+  }
 }
 
 .detail__section {
@@ -190,39 +195,6 @@ function otherLines(stationId: string) {
 .detail__section-title {
   font-size: var(--text-sm);
   font-weight: 700;
-}
-
-.detail__dests {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.detail__dest {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  min-height: 1.75rem;
-  padding: 0 var(--space-2);
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: var(--paper-sunk);
-  box-shadow: inset 0 0 0 var(--rule) var(--rule-color);
-  color: var(--ink);
-  font-size: var(--text-xs);
-  font-weight: 600;
-
-  @include hover {
-    box-shadow: inset 0 0 0 var(--rule) var(--rule-strong);
-  }
-}
-
-.detail__tag {
-  color: var(--ink-2);
-  font-weight: 400;
 }
 
 .rail-group__title {
@@ -270,9 +242,18 @@ function otherLines(stationId: string) {
   background: transparent;
   color: var(--ink);
   text-align: left;
+  transition: background-color var(--dur-fast) ease;
+
+  @media (pointer: coarse) {
+    min-height: 2.75rem;
+  }
 
   @include hover {
     background: var(--hover-wash);
+  }
+
+  &:active {
+    background: var(--press-wash);
   }
 
   &[aria-current='true'] {

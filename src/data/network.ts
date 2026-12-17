@@ -48,28 +48,34 @@ export interface NetworkVariant {
   legSeconds: number[]
 }
 
+/**
+ * A continuous run of a line: its trunk, or a branch. Distances are metres along the geometry.
+ * Lanes are counted to the right of the direction of the geometry (see scripts/network/render.ts).
+ */
 export interface LaneProperties {
+  id: string
   line: string
-  /** Lane offset in lane units, positive to the right of the geometry direction. */
-  offset: number
-  tunnel: boolean
+  length: number
+  /** Part to draw; the rest is context from the trunk, so a branch leaves it smoothly. */
+  draw: [number, number]
+  /** Lane taken from each distance on. */
+  lanes: [number, number][]
+  /** Runs next to the track of other lines, with the real gap between both tracks. */
+  beside: { shift: number; need: number; gap: [number, number][] }[]
+  tunnels: [number, number][]
 }
 
-export interface StationNodeProperties {
-  kind: 'node'
-  station: string
-  bearing: number
-  center: number
-  span: number
-  lines: string[]
-  primary: boolean
-  /** Near-contiguous platforms: one capsule in the overview, each platform when zoomed in. */
-  scale?: 'overview' | 'detail'
+/** Where a line stops: a distance along one of its paths. */
+export interface StationStop {
+  line: string
+  path: string
+  at: number
 }
 
-export interface StationLinkProperties {
-  kind: 'link'
+export interface StationSymbolProperties {
   station: string
+  /** Lines stopping on the same track, together; separate tracks, in separate groups. */
+  groups: StationStop[][]
 }
 
 export interface NetworkManifest {
@@ -96,10 +102,7 @@ export interface NetworkData {
   stations: Map<string, NetworkStation>
   variants: NetworkVariant[]
   lanes: FeatureCollection<LineString, LaneProperties>
-  stationGeometry: FeatureCollection<
-    Point | LineString,
-    StationNodeProperties | StationLinkProperties
-  >
+  stationGeometry: FeatureCollection<Point, StationSymbolProperties>
 }
 
 interface RawLine extends NetworkLine {

@@ -1,15 +1,20 @@
 import type { NetworkData, TrackGeometry } from '@/data/network'
 import { mainRide, type Journey } from '@/domain/planner'
-import { lengthOf, rideGeometry, type Coord } from '@/domain/routeGeometry'
+import { lengthOf, pointAt, project, rideGeometry, type Coord } from '@/domain/routeGeometry'
+import { item } from '@/domain/assert'
+import { smoothTrack } from './rail/geometry'
 import { lineColours } from './style/network'
-import { PALETTES, type ThemeName } from './style/palettes'
 import type { RouteFeatures, RouteStopKind } from './style/focus'
 
 /**
  * Map drawing of an itinerary: one line per ride, in the colour of the line taken (the first
  * option of each leg), and a marker per station passed. Origin, transfers and destination are
- * distinct kinds. Built once per itinerary and theme, never per frame.
+ * distinct kinds. The track is smoothed like the network's, once: the line, its chevrons and its
+ * stations share the same coordinates. Built once per itinerary, never per frame.
  */
+
+/** Platforms further apart than this are joined by a link at the transfer (m). */
+const LINK_MIN_METERS = 12
 
 export interface RouteDrawing {
   features: RouteFeatures
@@ -25,9 +30,7 @@ export function routeDrawing(
   journey: Journey,
   track: TrackGeometry,
   network: Pick<NetworkData, 'lines' | 'stations'>,
-  theme: ThemeName,
 ): RouteDrawing | null {
-  const palette = PALETTES[theme]
   const features: RouteFeatures['features'] = []
   const stops: RouteFeatures['features'] = []
   const legs: RouteDrawing['legs'] = []
@@ -40,8 +43,19 @@ export function routeDrawing(
     if (!line) return null
     const geometry = rideGeometry(track, ride)
     if (!geometry) return null
-    const colours = lineColours(line, palette)
-    const length = lengthOf(geometry.coordinates)
+    const colours = lineColours(line)
+    const coordinates = smoothTrack(geometry.coordinates)
+    const length = lengthOf(coordinates)
+    const previous = legs[legs.length - 1]
+    if (previous) {
+      const platforms = [item(previous.coordinates, -1), item(coordinates, 0)]
+      if (lengthOf(platforms) > LINK_MIN_METERS)
+        stops.push({
+          type: 'Feature',
+          properties: { kind: 'link' },
+          geometry: { type: 'LineString', coordinates: platforms },
+        })
+    }
     features.push({
       type: 'Feature',
       properties: {
@@ -52,15 +66,15 @@ export function routeDrawing(
         index,
         length,
       },
-      geometry: { type: 'LineString', coordinates: geometry.coordinates },
+      geometry: { type: 'LineString', coordinates },
     })
     legs.push({
-      coordinates: geometry.coordinates,
+      coordinates,
       color: colours.fill,
       ink: line.textColor,
       length,
     })
-    extent.push(...geometry.coordinates)
+    extent.push(...coordinates)
 
     for (const [i, station] of geometry.stations.entries()) {
       const first = i === 0
@@ -84,7 +98,10 @@ export function routeDrawing(
           name: network.stations.get(station.id)?.name ?? station.id,
           color: colours.contour,
         },
-        geometry: { type: 'Point', coordinates: station.position },
+        geometry: {
+          type: 'Point',
+          coordinates: pointAt(coordinates, project(coordinates, station.position)),
+        },
       })
     }
   }

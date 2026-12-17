@@ -17,6 +17,30 @@ async function plan(page: Page, from: string, to: string) {
   await choose(page, 'Destino', to)
 }
 
+/**
+ * Where the map answers around a point, along a horizontal line: the stretch in which the cursor is
+ * a hand. Real mouse moves, so it checks hovering as well.
+ */
+async function handStretch(page: Page, centre: { x: number; y: number }) {
+  const canvas = page.locator('.stage-map canvas').first()
+  let from: number | null = null
+  let to: number | null = null
+  for (let x = centre.x - 40; x <= centre.x + 160; x += 8) {
+    await page.mouse.move(x, centre.y)
+    const cursor = await canvas.evaluate(
+      (c) =>
+        new Promise<string>((done) =>
+          requestAnimationFrame(() => setTimeout(() => done((c as HTMLElement).style.cursor))),
+        ),
+    )
+    if (cursor === 'pointer') {
+      from ??= x
+      to = x
+    } else if (from !== null) break
+  }
+  return { from: from ?? 0, to: to ?? 0 }
+}
+
 const diagram = (page: Page) => page.getByRole('list', { name: 'Diagrama del itinerario' })
 
 test.describe('search and selection', () => {
@@ -54,7 +78,58 @@ test.describe('search and selection', () => {
     await expect(page.getByRole('heading', { name: /5$/ })).toBeVisible()
     await expect(page.getByRole('button', { name: /Aeroport/ }).first()).toBeVisible()
     await page.getByRole('button', { name: 'Toda la red' }).click()
-    await expect(page.getByRole('list', { name: 'Líneas de Metrovalencia' })).toBeVisible()
+    await expect(page.getByRole('group', { name: 'Líneas de Metrovalencia' })).toBeVisible()
+  })
+
+  test('line view: terminals and stations, without a list of destinations', async ({ page }) => {
+    await page.goto('/')
+    await waitForMap(page)
+    await page.getByRole('button', { name: /^Línea 3/ }).click()
+    const panel = page.locator('.detail')
+    await expect(panel.getByText('Metro · 27 estaciones')).toBeVisible()
+    await expect(panel.getByText('Rafelbunyol – Aeroport')).toBeVisible()
+    await expect(panel.getByText('Destinos')).toHaveCount(0)
+    // The whole row answers, not only the name: click on its right half.
+    const row = panel.getByRole('button', { name: 'Ver Alameda en el mapa' })
+    const box = await row.boundingBox()
+    await row.click({ position: { x: (box?.width ?? 0) * 0.6, y: (box?.height ?? 0) / 2 } })
+    const card = page.getByRole('complementary', { name: 'Ficha de estación' })
+    await expect(card.getByRole('heading', { name: 'Alameda' })).toBeVisible()
+    await expect(row).toHaveAttribute('aria-current', 'true')
+  })
+
+  test('on the map, the symbol and the name of a station open the same card', async ({ page }) => {
+    await page.goto('/')
+    await waitForMap(page)
+    const card = page.getByRole('complementary', { name: 'Ficha de estación' })
+    // Selecting a station centres it: from there its symbol and its name are at known places.
+    await page.keyboard.press('/')
+    await page.keyboard.type('empalme')
+    await expect(page.getByRole('option', { name: /Empalme/ })).toBeVisible()
+    await page.keyboard.press('Enter')
+    await expect(card.getByRole('heading', { name: 'Empalme' })).toBeVisible()
+    for (const part of ['symbol', 'name'] as const) {
+      await page.keyboard.press('Escape')
+      await expect(card).toBeHidden()
+      // Without the card, the station is in the middle of what the left panel leaves free.
+      const { width, height, left } = await page.evaluate(() => ({
+        width: innerWidth,
+        height: innerHeight,
+        left: document.querySelector('.side-panel')?.getBoundingClientRect().right ?? 0,
+      }))
+      const header = await page.evaluate(
+        () => document.querySelector('main')?.getBoundingClientRect().top ?? 0,
+      )
+      const centre = { x: (left + width) / 2, y: (header + height) / 2 }
+      // Symbol and name form one area that answers: much wider than the symbol alone.
+      let stretch = { from: 0, to: 0 }
+      await expect(async () => {
+        stretch = await handStretch(page, centre)
+        expect(stretch.to - stretch.from).toBeGreaterThan(70)
+      }).toPass()
+      await page.mouse.click(part === 'symbol' ? centre.x : stretch.to - 8, centre.y)
+      await expect(card.getByRole('heading', { name: 'Empalme' })).toBeVisible()
+    }
   })
 })
 
@@ -73,9 +148,11 @@ test.describe('planner', () => {
   test('Paterna → Aeroport explains the transfer', async ({ page }) => {
     await plan(page, 'paterna', 'aeroport')
     await expect(page.getByText('1 transbordo').first()).toBeVisible()
-    await expect(diagram(page).getByText('Transbordo · bájate aquí')).toBeVisible()
+    await expect(diagram(page).getByText('Baja y haz transbordo en')).toBeVisible()
     await expect(diagram(page).getByRole('button', { name: 'Àngel Guimerà' })).toBeVisible()
-    await expect(diagram(page).getByText('Cambia a la línea 3')).toBeVisible()
+    await expect(diagram(page).getByText('Sube al metro de la Línea 2')).toBeVisible()
+    await expect(diagram(page).getByText('Sube al metro de la Línea 3')).toBeVisible()
+    await expect(diagram(page).locator('.sign__name').last()).toHaveText('Aeroport')
   })
 
   test('Bétera → Alacant is honestly unavailable', async ({ page }) => {
@@ -90,14 +167,44 @@ test.describe('planner', () => {
     await expect(page.getByRole('combobox', { name: 'Origen', exact: true })).toHaveValue('')
   })
 
-  test('the itinerary survives a theme change', async ({ page }) => {
+  test('says which tram, direction, next stop and where to get off, both ways', async ({
+    page,
+  }) => {
     const errors = trackErrors(page)
-    await plan(page, 'torrent av', 'maritim')
-    await expect(diagram(page)).toBeVisible()
-    await page.getByRole('button', { name: 'Tema' }).click()
-    await page.getByRole('menuitemradio', { name: /Oscuro/ }).click()
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
-    await expect(diagram(page)).toBeVisible()
+    await plan(page, 'estadi ciutat', 'benimaclet')
+    const d = diagram(page)
+    const sign = d.locator('.sign__name')
+    await expect(d.getByText('Sube al tranvía de la Línea 6')).toBeVisible()
+    await expect(sign).toHaveText('Marítim')
+    await expect(d.getByText('En carteles antiguos: Marítim-Serrería')).toBeVisible()
+    await expect(d.locator('.ride__next')).toHaveText(/Siguiente parada:\s*Orriols/)
+    await expect(d.getByRole('listitem').last()).toHaveText(/Baja en\s*Benimaclet/)
+    // The partial service is its own alternative, not part of the destination.
+    await expect(d.getByText('Dirección Tarongers - Ernest Lluch')).toBeVisible()
+    // Still honest about what it is.
+    await expect(page.getByText('Itinerario teórico.')).toBeVisible()
+
+    await page.getByRole('button', { name: 'Intercambiar origen y destino' }).click()
+    await expect(sign).toHaveText('Tossal del Rei')
+    await expect(d.locator('.ride__next')).not.toContainText('Orriols')
+    await expect(d.getByRole('listitem').last()).toHaveText(/Baja en\s*Estadi Ciutat de València/)
     expect(errors).toEqual([])
+  })
+
+  test('every station of the itinerary opens its card, by mouse and keyboard', async ({ page }) => {
+    await plan(page, 'estadi ciutat', 'benimaclet')
+    const card = page.getByRole('complementary', { name: 'Ficha de estación' })
+    // Clicking the node on the rail, outside the text.
+    const origin = diagram(page).getByRole('listitem').first()
+    await origin.click({ position: { x: 14, y: 14 } })
+    await expect(card.getByRole('heading', { name: 'Estadi Ciutat de València' })).toBeVisible()
+    await page.keyboard.press('Escape')
+    await diagram(page)
+      .getByRole('button', { name: /paradas/ })
+      .click()
+    const stop = diagram(page).getByRole('button', { name: 'Orriols' })
+    await stop.focus()
+    await page.keyboard.press('Enter')
+    await expect(card.getByRole('heading', { name: 'Orriols' })).toBeVisible()
   })
 })

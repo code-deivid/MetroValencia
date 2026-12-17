@@ -75,35 +75,53 @@ describe.skipIf(!dir)('red generada (data/build/web)', () => {
     expect(empalme.kind).toBe('interchange')
   })
 
-  it('dibuja los carriles sin dientes de sierra (revisión 2.2-R)', () => {
-    // Por cadena y línea, el desplazamiento solo cambia de sentido donde la vía lo pide: nunca
-    // sube y baja varias veces seguidas en escalones de 0,1 (antes: L5/L7 junto a Alameda).
-    const byLane = new Map<string, number[]>()
-    for (const f of out.lanes.features) {
-      const k = `${f.properties.chain}|${f.properties.line}`
-      byLane.set(k, [...(byLane.get(k) ?? []), f.properties.offset])
-    }
-    const zigzag = [...byLane].filter(([, o]) => {
-      const d = o
-        .slice(1)
-        .map((v, i) => v - o[i]!)
-        .filter((x) => Math.abs(x) > 1e-6)
-      return d.slice(1).filter((x, i) => x * d[i]! < 0).length > 2
-    })
-    expect(zigzag.map(([k]) => k)).toEqual([])
+  it('cada línea es un recorrido continuo; solo las ramas reales van aparte', () => {
+    const byLine = new Map<string, number>()
+    for (const { properties: p } of out.lanes.features)
+      byLine.set(p.line, (byLine.get(p.line) ?? 0) + 1)
+    expect(byLine.size).toBe(10)
+    // L4 (Ll. Llarga - Terramelar) y L6 tienen un segundo ramal.
+    expect([...byLine].filter(([, n]) => n > 1).map(([l]) => l)).toEqual(['L4', 'L6'])
   })
 
-  it('une los andenes casi contiguos en una cápsula de vista general (Alameda, Empalme)', () => {
-    for (const name of ['Alameda', 'Empalme']) {
-      const station = out.stations.find((s) => s.name === name)!
-      const nodes = out.renderStations.features.filter(
-        (f) => f.properties.kind === 'node' && f.properties.station === station.id,
-      )
-      const overview = nodes.filter((f) => f.properties.scale === 'overview')
-      expect(overview).toHaveLength(1)
-      expect(overview[0]!.properties.primary).toBe(true)
-      expect(nodes.filter((f) => f.properties.scale === 'detail')).toHaveLength(2)
+  it('los cambios de carril están lejos unos de otros: nada de escalones', () => {
+    for (const { properties: p } of out.lanes.features) {
+      const back = p.lanes.filter(([from, lane], i) => {
+        const before = p.lanes[i - 1]
+        const after = p.lanes[i + 1]
+        // Ida y vuelta al mismo carril en menos de 40 m: se vería como un diente.
+        return (
+          before && after && before[1] === after[1] && lane !== after[1] && after[0] - from < 40
+        )
+      })
+      expect([p.id, back]).toEqual([p.id, []])
     }
+  })
+
+  it('un símbolo por estación, con todas sus líneas; los andenes separados, en grupos', () => {
+    const symbols = new Map(
+      out.renderStations.features.map((f) => [f.properties.station, f.properties.groups]),
+    )
+    expect(symbols.size).toBe(143)
+    expect(out.renderStations.features).toHaveLength(143)
+    for (const s of out.stations)
+      expect([
+        s.name,
+        [
+          ...new Set(
+            symbols
+              .get(s.id)!
+              .flat()
+              .map((x) => x.line),
+          ),
+        ].sort(),
+      ]).toEqual([s.name, [...s.lines].sort()])
+    const groupsOf = (name: string) =>
+      symbols
+        .get(out.stations.find((s) => s.name === name)!.id)!
+        .map((g) => g.map((x) => x.line).sort())
+    expect(groupsOf('Empalme')).toEqual([['L1', 'L2'], ['L4']])
+    expect(groupsOf('Colón')).toEqual([['L3', 'L5', 'L7', 'L9']])
   })
 
   it.skipIf(!existsSync(BASELINE))('no presenta regresiones respecto a la línea base', () => {

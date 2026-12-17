@@ -1,5 +1,7 @@
 import type { CustomLayerInterface, CustomRenderMethodInput, Map as MapLibreMap } from 'maplibre-gl'
-import { LANE_SCALE } from './style/network'
+import { toMercator } from './mercator'
+import { createProgram, floatAttributes, isWebGL2, matrixAt, overlayState, rgb } from './rail/gl'
+import { laneSizeAt } from './rail/scale'
 import { ROUTE_WIDTH } from './style/focus'
 import { item, must } from '@/domain/assert'
 
@@ -27,14 +29,6 @@ export interface ChevronLeg {
 const SPEED = 24
 const FRAME_MS = 1000 / 30
 
-/** Web Mercator in [0, 1] world units (as MapLibre's main matrix expects). */
-export function toMercator([lon, lat]: [number, number]): [number, number] {
-  const x = (lon + 180) / 360
-  const s = Math.sin((lat * Math.PI) / 180)
-  const y = 0.5 - (0.25 * Math.log((1 + s) / (1 - s))) / Math.PI
-  return [x, y]
-}
-
 export interface ChevronGeometry {
   /** Mercator origin the positions are relative to (keeps float32 precise at street zoom). */
   origin: [number, number]
@@ -45,20 +39,13 @@ export interface ChevronGeometry {
 
 export const STRIDE = 9
 
-function parseColour(hex: string): [number, number, number] {
-  const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim())
-  if (!m) return [1, 1, 1]
-  const n = parseInt(item(m, 1), 16)
-  return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255]
-}
-
 /**
  * Ribbons for the legs. Distance runs on across legs, so the flow continues through transfers;
  * each leg keeps its own ribbon (and colour), never joined to the next one.
  */
 export function chevronGeometry(legs: ChevronLeg[]): ChevronGeometry | null {
   const paths = legs
-    .map((leg) => ({ points: leg.coordinates.map(toMercator), colour: parseColour(leg.ink) }))
+    .map((leg) => ({ points: leg.coordinates.map(toMercator), colour: rgb(leg.ink) }))
     .filter((p) => p.points.length >= 2)
   if (!paths.length) return null
   const origin = item(item(paths, 0).points, 0)
@@ -119,18 +106,7 @@ export function chevronGeometry(legs: ChevronLeg[]): ChevronGeometry | null {
 
 /** Width in pixels of the itinerary's coloured core at a zoom (as in the route-line layer). */
 export function routeCoreWidth(zoom: number): number {
-  const scale = LANE_SCALE
-  const first = item(scale, 0)
-  if (zoom <= first.zoom) return first.width * ROUTE_WIDTH * 0.78
-  for (let i = 1; i < scale.length; i++) {
-    const a = item(scale, i - 1)
-    const b = item(scale, i)
-    if (zoom <= b.zoom) {
-      const t = (zoom - a.zoom) / (b.zoom - a.zoom)
-      return (a.width + (b.width - a.width) * t) * ROUTE_WIDTH * 0.78
-    }
-  }
-  return item(scale, -1).width * ROUTE_WIDTH * 0.78
+  return laneSizeAt(zoom).width * ROUTE_WIDTH * 0.78
 }
 
 const VERTEX = `#version 300 es
@@ -221,23 +197,10 @@ export class ChevronLayer implements CustomLayerInterface {
 
   onAdd(map: MapLibreMap, gl: WebGLRenderingContext | WebGL2RenderingContext): void {
     this.map = map
-    if (!(typeof WebGL2RenderingContext !== 'undefined' && gl instanceof WebGL2RenderingContext))
-      return
+    if (!isWebGL2(gl)) return
     this.gl = gl
-    const compile = (type: number, source: string) => {
-      const shader = must(gl.createShader(type), 'shader')
-      gl.shaderSource(shader, source)
-      gl.compileShader(shader)
-      return shader
-    }
-    const program = gl.createProgram()
-    gl.attachShader(program, compile(gl.VERTEX_SHADER, VERTEX))
-    gl.attachShader(program, compile(gl.FRAGMENT_SHADER, FRAGMENT))
-    gl.linkProgram(program)
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-      console.warn('[chevrons]', gl.getProgramInfoLog(program))
-      return
-    }
+    const program = createProgram(gl, 'chevrons', VERTEX, FRAGMENT)
+    if (!program) return
     this.program = program
     for (const name of [
       'u_matrix',
@@ -281,18 +244,13 @@ export class ChevronLayer implements CustomLayerInterface {
     const vbo = must(gl.createBuffer(), 'buffer')
     gl.bindBuffer(gl.ARRAY_BUFFER, vbo)
     gl.bufferData(gl.ARRAY_BUFFER, g.vertices, gl.STATIC_DRAW)
-    const bytes = STRIDE * 4
-    const attr = (name: string, size: number, offset: number) => {
-      const loc = gl.getAttribLocation(program, name)
-      if (loc < 0) return
-      gl.enableVertexAttribArray(loc)
-      gl.vertexAttribPointer(loc, size, gl.FLOAT, false, bytes, offset * 4)
-    }
-    attr('a_pos', 2, 0)
-    attr('a_normal', 2, 2)
-    attr('a_side', 1, 4)
-    attr('a_dist', 1, 5)
-    attr('a_color', 3, 6)
+    floatAttributes(gl, program, [
+      ['a_pos', 2],
+      ['a_normal', 2],
+      ['a_side', 1],
+      ['a_dist', 1],
+      ['a_color', 3],
+    ])
     const ibo = must(gl.createBuffer(), 'buffer')
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo)
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, g.indices, gl.STATIC_DRAW)
@@ -318,26 +276,16 @@ export class ChevronLayer implements CustomLayerInterface {
     const scale = 512 * 2 ** zoom
     const phase = this.still ? 0 : (((performance.now() - this.start) / 1000) * SPEED) % spacing
 
-    // Main matrix moved to the geometry's origin, in float64, before going to the GPU.
-    const m = args.defaultProjectionData.mainMatrix as ArrayLike<number>
-    const [ox, oy] = g.origin
-    const matrix = new Float32Array(16)
-    for (let i = 0; i < 16; i++) matrix[i] = item(m, i)
-    for (let r = 0; r < 4; r++)
-      matrix[12 + r] = item(m, r) * ox + item(m, 4 + r) * oy + item(m, 12 + r)
-
     const canvas = map.getCanvas()
     gl.useProgram(program)
-    gl.uniformMatrix4fv(this.uniforms.u_matrix ?? null, false, matrix)
+    gl.uniformMatrix4fv(this.uniforms.u_matrix ?? null, false, matrixAt(args, g.origin))
     gl.uniform2f(this.uniforms.u_viewport ?? null, canvas.clientWidth / 2, canvas.clientHeight / 2)
     gl.uniform1f(this.uniforms.u_half ?? null, half)
     gl.uniform1f(this.uniforms.u_scale ?? null, scale)
     gl.uniform1f(this.uniforms.u_phase ?? null, phase)
     gl.uniform1f(this.uniforms.u_spacing ?? null, spacing)
     gl.uniform1f(this.uniforms.u_opacity ?? null, 0.92)
-    gl.enable(gl.BLEND)
-    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
-    gl.disable(gl.DEPTH_TEST)
+    overlayState(gl)
     gl.bindVertexArray(this.vao)
     gl.drawElements(gl.TRIANGLES, this.count, gl.UNSIGNED_INT, 0)
     gl.bindVertexArray(null)

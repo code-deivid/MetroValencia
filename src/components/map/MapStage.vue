@@ -53,7 +53,6 @@ async function createEngine() {
   if (!container.value) return
   const engine: MapEngine = markRaw(
     new MapEngine(container.value, {
-      theme: prefs.resolvedTheme,
       locale: locale.value,
       dimension: ui.dimension,
       lowPower: lowPower.value,
@@ -102,10 +101,6 @@ onBeforeUnmount(() => {
   handle.status.value = 'idle'
 })
 
-watch(
-  () => prefs.resolvedTheme,
-  (theme) => handle.engine.value?.setTheme(theme),
-)
 watch(locale, (value) => {
   handle.engine.value?.setLocale(value)
   handle.engine.value?.setTitle(t('map.regionLabel'))

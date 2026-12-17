@@ -65,7 +65,8 @@ MetroValencia/
 │  ├─ main.ts · App.vue · router.ts
 │  ├─ map/
 │  │  ├─ MapEngine.ts            ciclo de vida de la instancia, API imperativa
-│  │  ├─ style/                  estilo base claro/oscuro (MapLibre Style Spec, TS)
+│  │  ├─ style/                  estilo base (MapLibre Style Spec, TS)
+│  │  ├─ rail/                   red ferroviaria: geometría suavizada, símbolos y capas WebGL
 │  │  ├─ layers/                 network.ts, stations.ts, buildings.ts, expansion.ts, trains.ts, route.ts
 │  │  ├─ camera.ts               encuadres, padding por paneles, reduced-motion
 │  │  ├─ interaction.ts          hover, clic, teclado sobre features
@@ -81,10 +82,10 @@ MetroValencia/
 │  ├─ services/
 │  │  ├─ dataRepository.ts       carga perezosa + caché en memoria + Cache Storage
 │  │  └─ departures/             DepartureProvider, ScheduledDepartureProvider
-│  ├─ stores/                    selection.ts, filters.ts, preferences.ts (tema, idioma, 2D/3D)
+│  ├─ stores/                    selection.ts, filters.ts, preferences.ts (modo ligero, movimiento)
 │  ├─ composables/               useMapEngine, useStation, useDepartures, useBottomSheet, useMediaQuery
 │  ├─ components/
-│  │  ├─ shell/                  AppHeader, SearchBox, LocaleSwitch, ThemeSwitch
+│  │  ├─ shell/                  AppHeader, SearchBox, LocaleSwitch
 │  │  ├─ network/                LinePanel, LineBadge, LineDiagram (Git Graph)
 │  │  ├─ station/                StationSheet, DepartureBoard, StationPhoto
 │  │  ├─ expansion/              HorizonSelector, ProjectSheet
@@ -92,7 +93,7 @@ MetroValencia/
 │  │  └─ ui/                     BottomSheet, SidePanel, SegmentedControl, IconButton
 │  ├─ views/                     MapView, PlannerView, FutureView, AboutView (rutas perezosas)
 │  ├─ i18n/                      index.ts + es.ts · ca-ES-valencia.ts · en.ts (tipados)
-│  ├─ styles/                    tokens.scss, themes.scss, base.scss, mixins.scss
+│  ├─ styles/                    tokens.scss, theme.scss, base.scss, mixins.scss
 │  ├─ types/                     tipos de datos generados compartidos con scripts/
 │  └─ utils/                     geo.ts, text.ts (búsqueda sin acentos), format.ts
 ├─ tests/
@@ -151,12 +152,12 @@ Los scripts se ejecutan con Node 24 (eliminación nativa de tipos), sin `tsx`.
 
 ## 4. Integración de MapLibre
 
-- `MapEngine` recibe el contenedor y un objeto de opciones; expone métodos (`setTheme`, `setDimension('2d'|'3d')`, `selectLine`, `selectStation`, `setHorizon`, `fitTo`, `resetCamera`) y emite eventos tipados (`station:click`, `line:click`, `camera:idle`).
+- `MapEngine` recibe el contenedor y un objeto de opciones; expone métodos (`setDimension('2d'|'3d')`, `selectLine`, `selectStation`, `setHorizon`, `fitTo`, `resetCamera`) y emite eventos tipados (`station:click`, `line:click`, `camera:idle`).
 - Cada capa es un módulo con `add(map, ctx)`, `update(state)` y `remove(map)`. Las capas no dependen de Vue.
-- El estilo base es un objeto TS generado por `buildStyle({ theme, locale, dimension, lowPower })` sobre el esquema OpenMapTiles, con paleta propia para claro y oscuro (`palettes.ts`). El cambio de tema o idioma aplica el estilo nuevo con `setStyle(..., { diff: true })`: MapLibre solo actualiza lo que cambia (medido: 0 teselas descargadas). Ver docs/decisions/0001-motor-de-mapa.md.
+- El estilo base es un objeto TS generado por `buildStyle({ locale, dimension, lowPower, network })` sobre el esquema OpenMapTiles, con una paleta propia (`palettes.ts`). El cambio de idioma aplica el estilo nuevo con `setStyle(..., { diff: true })`: MapLibre solo actualiza lo que cambia (medido: 0 teselas descargadas). Ver docs/decisions/0001-motor-de-mapa.md.
 - El worker de MapLibre se registra con `setWorkerUrl` y una importación `?worker&url` de Vite.
 - `useMapEngine()` crea la instancia en `onMounted`, la guarda en `shallowRef(markRaw(engine))` y la destruye en `onBeforeUnmount`.
-- La selección se representa con `feature-state` y expresiones de pintura: cambiar de línea no regenera geometrías.
+- La selección vive en `RailScene` (`map/rail/scene.ts`): atenuar, resaltar o seleccionar cambia uniformes, no geometrías. Los nombres se filtran con `global-state`.
 
 ## 5. Estrategia de rendimiento cartográfico
 
@@ -164,8 +165,8 @@ Los scripts se ejecutan con Node 24 (eliminación nativa de tipos), sin `tsx`.
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Teselas vectoriales      | OpenFreeMap; nunca modelos 3D completos                                                                                                                                                                      |
 | Edificios progresivos    | `fill-extrusion` desde z 14 (OpenFreeMap solo trae edificios desde z 14); altura de 0 a `render_height` entre z 14 y 14,4; pose inicial z 14,6; degradado vertical y luz anclada al mapa (2.2-R)             |
-| Red ferroviaria en WebGL | Una fuente GeoJSON por tipo (corredores, estaciones); capas `line` y `circle`/`symbol`. Cero marcadores DOM                                                                                                  |
-| Tramos compartidos       | `line-offset` precalculado por segmento de corredor en la importación (no en el cliente)                                                                                                                     |
+| Red ferroviaria en WebGL | Dos capas propias (`map/rail/LanesLayer.ts`, `MarksLayer.ts`): una malla por nivel de detalle, subida una vez; al hacer zoom solo cambian uniformes. Nombres en una capa `symbol`. Cero marcadores DOM       |
+| Tramos compartidos       | Orden de carriles precalculado en la importación; el desplazamiento es un atributo por vértice que varía de forma continua (no `line-offset`, que es constante por pieza)                                    |
 | Etiquetas                | Prioridad por importancia (intercambiadores primero), aparición por zoom, colisiones nativas de MapLibre                                                                                                     |
 | Geometrías               | Simplificación Douglas-Peucker en la importación con tolerancia validada visualmente a z 16                                                                                                                  |
 | Carga diferida           | MapLibre y la vista de mapa en un chunk propio; planificador y futuro como rutas perezosas; horarios por estación a demanda                                                                                  |
@@ -358,7 +359,7 @@ Los tamaños reales se medirán tras la primera importación.
 
 ## 8. Algoritmos
 
-- **Tramos compartidos:** en la importación se proyectan todas las `shapes` sobre un grafo de corredores (se fusionan tramos casi coincidentes con tolerancia de pocos metros); cada corredor recibe la lista ordenada de líneas; el orden de carril se elige para minimizar cruces entre corredores contiguos. En el cliente, `line-offset` = (índice − (n−1)/2) × ancho.
+- **Tramos compartidos:** en la importación se proyectan todas las `shapes` sobre un grafo de corredores (se fusionan tramos casi coincidentes con tolerancia de pocos metros); cada corredor recibe la lista ordenada de líneas; el orden de carril se elige para minimizar cruces entre corredores contiguos. En el cliente, el desplazamiento se suaviza a lo largo de la línea (§8 ter).
 - **Planificador:** RAPTOR (Delling et al., 2012) por rondas = número de transbordos, con `transfers.txt` si existe o entre andenes de la misma estación. Devuelve el frente de Pareto (llegada más temprana × transbordos). La red (143 estaciones, ~12.000 viajes) cabe en el cliente; se medirá antes de decidir si usa un Worker. Detalle en §8 bis.
 - **Simulación:** para cada viaje activo, la posición es la interpolación lineal en distancia a lo largo de la `shape` entre la salida de la parada anterior y la llegada a la siguiente; detenido durante el tiempo de parada. Siempre con leyenda «Simulación a partir de horarios programados».
 
@@ -377,8 +378,8 @@ Requisitos del autor (17/12/2026).
     - El tiempo es la suma de medianas GTFS a bordo y se presenta como tal: sin esperas ni horarios.
   - `routeGeometry.ts`: recorte de la geometría OSM de la variante entre las estaciones (proyección monótona). Si falla, no se dibuja nada (nunca una recta).
 - **Estado** en `stores/explore.ts` (estación, línea, origen, destino, resultado, petición de cámara). `composables/useMapSync.ts` lo traduce al motor del mapa.
-- **Atenuación** con `global-state` de MapLibre (`mvlcLines`, `mvlcNodes`, `mvlcLabels`): `setGlobalStateProperty` cambia la opacidad sin reconstruir capas ni fuentes.
-- **Itinerario** en las fuentes `mvlc-route` / `mvlc-selected` (`map/route.ts`, `map/style/focus.ts`).
+- **Atenuación** en las capas propias de la red (`RailScene.setFocus`, 200 ms) y con `global-state` (`mvlcLabels`) para los nombres: sin reconstruir capas ni fuentes.
+- **Itinerario** en la fuente `mvlc-route` (`map/route.ts`, `map/style/focus.ts`).
 - **Chevrones**: capa WebGL personalizada (`map/chevrons.ts`, opción 3 abajo).
   - Una cinta por tramo con su distancia acumulada; por fotograma solo cambian dos uniformes.
   - Bucle limitado a 30 fps, solo con itinerario, página visible y sin movimiento reducido (entonces quedan estáticas).
@@ -413,6 +414,36 @@ Requisitos del autor (17/12/2026).
 **Cámara:** al calcular, un único encuadre suave del itinerario descontando los paneles; después la cámara no se mueve sola. Vista previa opcional, a petición del usuario, que recorre el trayecto (no es el seguimiento de un tren real).
 
 **Panel de resultados:** resumen (salida, llegada, duración, transbordos, paradas, líneas, esperas, destino de cada tren) y diagrama vertical del itinerario con la gramática de los diagramas de línea (Fase 2.4); estaciones intermedias plegables; pulsar una estación la encuadra. Todos los horarios llevan la etiqueta «Programado». En móvil, hoja inferior con el resumen arriba y el diagrama al desplegar.
+
+## 8 ter. Dibujo de la red y dirección de viaje (17/12/2026)
+
+### Por qué capas propias
+
+MapLibre aplica a cada pieza de línea un `line-offset` constante. Para cambiar de carril había que partir la línea en piezas con desplazamientos escalonados; cada junta era un posible corte, y se veía como una grieta al acercarse (Empalme). Otras causas sumaban: ancho distinto en túnel, contorno solo en algunas líneas, extremos redondos superpuestos al atenuar y coordenadas cuantizadas por tesela. Ensanchar el trazo solo las tapaba.
+
+Ahora el canal de datos publica cada línea como un recorrido único con funciones de la distancia (carril, vecinos, túneles), y el cliente lo dibuja como una cinta:
+
+1. `rail/geometry.ts` remuestrea la vía, suaviza posición, carril y distancia a las vías vecinas, y descarta los vértices que una recta no necesita. Nueve niveles de detalle (z8–z16), calculados la primera vez que se usan.
+2. `rail/LanesLayer.ts` sube una malla por nivel. El desplazamiento se calcula en el sombreador, así que el ancho y la separación son exactos a cualquier zoom.
+3. `rail/marks.ts` coloca los símbolos sobre los carriles reales; `rail/MarksLayer.ts` los dibuja como campos de distancia (bordes nítidos, sin imágenes).
+4. `rail/scene.ts` guarda el estado común (foco, resalte, selección) y responde qué estación o línea hay bajo un punto con la misma geometría que se dibuja.
+
+La geometría del grafo (`segments.geojson`, `variant-paths.json`) no cambia. La desviación del dibujo se limita a 8 m a escala de calle (`MAX_DEVIATION_METERS`), comprobada sobre la red real en `tests/unit/rail.spec.ts`.
+
+### Dirección de un trayecto
+
+`domain/signage.ts` es el único lugar que decide cómo se nombra una dirección. `rideDirection(ride, network)` separa lo que antes era un solo texto:
+
+| Campo                              | Qué es                                                                                          |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `line`                             | Identificador de la línea                                                                       |
+| `destination`                      | Destino de la mayoría de los servicios que hacen el trayecto y llegan a la estación del usuario |
+| `destination.partial` / `terminal` | Si ese servicio termina antes, y cuál es el terminal comercial de la línea en ese sentido       |
+| `destination.formerName`           | Nombre anterior, si ayuda a reconocer un cartel (SOURCES.md §7 bis)                             |
+| `alternatives`                     | Otros destinos que también sirven (≥ 5 % de los servicios), por separado                        |
+| `nextStop`, `alight`               | Siguiente parada en el sentido de la marcha y estación donde bajar                              |
+
+El texto anterior («hacia Marítim, Tarongers - Ernest Lluch») salía de unir los dos destinos más frecuentes de la variante. Los trenes a Tarongers son un servicio parcial de L6.
 
 ## 9. Riesgos y limitaciones
 

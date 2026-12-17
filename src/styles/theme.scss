@@ -43,9 +43,10 @@
   --dur-panel: 280ms;
   --dur-sheet: 500ms;
 
-  color-scheme: light;
+  /* One appearance, always light: `only` also opts out of automatic darkening by the browser. */
+  color-scheme: only light;
 
-  /* Light theme */
+  /* Colour */
   --paper: #ffffff;
   --paper-raised: #ffffff;
   --paper-sunk: #f4f4f1;
@@ -68,30 +69,4 @@
   --danger: #a3271c;
   --selection: rgb(26 28 31 / 0.14);
   --map-ground: #f2f1ed;
-}
-
-:root[data-theme='dark'] {
-  color-scheme: dark;
-
-  --paper: #1b1e22;
-  --paper-raised: #23272c;
-  --paper-sunk: #15181b;
-  --ink: #edeae3;
-  --ink-2: #b3b0a9;
-  --ink-3: #8f8c86;
-  --rule-color: #2f343a;
-  --rule-strong: #40464d;
-  --hover-wash: rgb(237 234 227 / 0.06);
-  --press-wash: rgb(237 234 227 / 0.11);
-  --selected-wash: rgb(237 234 227 / 0.09);
-  --focus-ring: #edeae3;
-  --focus-gap: #1b1e22;
-  --shadow-raised: 0 1px 2px rgb(0 0 0 / 0.3), 0 6px 18px rgb(0 0 0 / 0.32);
-  --shadow-panel: 0 0 1px rgb(0 0 0 / 0.5), 0 8px 28px rgb(0 0 0 / 0.3);
-  --shadow-sheet: 0 -2px 6px rgb(0 0 0 / 0.25), 0 -10px 30px rgb(0 0 0 / 0.35);
-  --warn: #e2b45e;
-  --warn-wash: #33291a;
-  --danger: #ef8a7d;
-  --selection: rgb(237 234 227 / 0.2);
-  --map-ground: #1b1e22;
 }

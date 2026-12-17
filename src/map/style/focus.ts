@@ -4,26 +4,24 @@ import type {
   LayerSpecification,
   SourceSpecification,
 } from 'maplibre-gl'
-import type { MapPalette, ThemeName } from './palettes'
-import { LANE_SCALE, labelPlateName } from './network'
+import { LABEL_PLATE_IMAGE } from '../labelPlate'
+import { LANE_SCALE } from '../rail/scale'
+import { PALETTE } from './palettes'
 
 /**
- * Focus (selected line, itinerary) and selection layers (delivery A/B).
+ * Focus (selected line, itinerary) and itinerary layers.
  *
- * Dimming the rest of the network is a global-state change read by paint expressions: MapLibre
- * re-evaluates paint values without rebuilding the network (no setData, no style rebuild). The
+ * Lines and station symbols are dimmed by their own layers (src/map/rail/scene.ts). Names are
+ * filtered through the global state: MapLibre places them again without rebuilding the style. The
  * itinerary has its own small source, replaced once per calculation.
  */
 
-/** Global-state keys. Each holds '' (no focus) or a comma-wrapped list: ',L3,L9,'. */
-export const FOCUS_LINES = 'mvlcLines'
-export const FOCUS_NODES = 'mvlcNodes'
+/** Global-state key: '' (no focus) or a comma-wrapped list of stations: ',S3,S9,'. */
 export const FOCUS_LABELS = 'mvlcLabels'
 
 export const ROUTE_SOURCE = 'mvlc-route'
-export const SELECTED_SOURCE = 'mvlc-selected'
 
-/** Opacity of what is out of focus. */
+/** Strength of what is out of focus. */
 export const DIM = { lane: 0.16, node: 0.28 }
 
 export interface MapFocus {
@@ -33,18 +31,16 @@ export interface MapFocus {
   nodes: string[] | null
   /** Station names that may show; null = all. */
   labels: string[] | null
+  /** Stations drawn by the itinerary itself: their network symbol is left out. */
+  hidden: string[]
 }
 
-export const NO_FOCUS: MapFocus = { lines: null, nodes: null, labels: null }
+export const NO_FOCUS: MapFocus = { lines: null, nodes: null, labels: null, hidden: [] }
 
 const encode = (ids: string[] | null) => (ids === null ? '' : `,${ids.join(',')},`)
 
 export function focusState(focus: MapFocus): Record<string, string> {
-  return {
-    [FOCUS_LINES]: encode(focus.lines),
-    [FOCUS_NODES]: encode(focus.nodes),
-    [FOCUS_LABELS]: encode(focus.labels),
-  }
+  return { [FOCUS_LABELS]: encode(focus.labels) }
 }
 
 /** True when the feature's `prop` is in the focus list held by `key` (or there is no focus). */
@@ -54,10 +50,6 @@ export function inFocus(key: string, prop: string): ExpressionSpecification {
     ['==', ['global-state', key], ''],
     ['in', ['concat', ',', ['to-string', ['get', prop]], ','], ['global-state', key]],
   ] as unknown as ExpressionSpecification
-}
-
-export function focusOpacity(key: string, prop: string, dim: number): ExpressionSpecification {
-  return ['case', inFocus(key, prop), 1, dim] as unknown as ExpressionSpecification
 }
 
 export const labelFocusFilter: ExpressionSpecification = inFocus(FOCUS_LABELS, 'station')
@@ -83,35 +75,20 @@ export interface RouteStopProperties {
   color: string
 }
 
+/** Between the two platforms of a transfer, when they are on separate tracks. */
+export interface RouteLinkProperties {
+  kind: 'link'
+}
+
 export type RouteFeatures = GeoJSON.FeatureCollection<
   GeoJSON.LineString | GeoJSON.Point,
-  RouteLegProperties | RouteStopProperties
+  RouteLegProperties | RouteStopProperties | RouteLinkProperties
 >
 
 export const EMPTY_ROUTE: RouteFeatures = { type: 'FeatureCollection', features: [] }
 
-export function focusSources(
-  route: RouteFeatures,
-  selected: [number, number] | null,
-): Record<string, SourceSpecification> {
-  return {
-    [ROUTE_SOURCE]: { type: 'geojson', data: route },
-    [SELECTED_SOURCE]: {
-      type: 'geojson',
-      data: {
-        type: 'FeatureCollection',
-        features: selected
-          ? [
-              {
-                type: 'Feature',
-                properties: {},
-                geometry: { type: 'Point', coordinates: selected },
-              },
-            ]
-          : [],
-      },
-    },
-  }
+export function routeSources(route: RouteFeatures): Record<string, SourceSpecification> {
+  return { [ROUTE_SOURCE]: { type: 'geojson', data: route } }
 }
 
 const byZoom = (value: (s: (typeof LANE_SCALE)[number]) => number) =>
@@ -130,7 +107,7 @@ const kindIs = (...kinds: RouteStopKind[]): FilterSpecification =>
 export const ROUTE_WIDTH = 1.55
 
 /** Itinerary lines: over the dimmed lanes, under every station marker. */
-export function routeLineLayers(palette: MapPalette): LayerSpecification[] {
+export function routeLineLayers(): LayerSpecification[] {
   const width = (s: (typeof LANE_SCALE)[number]) => s.width * ROUTE_WIDTH
   return [
     {
@@ -140,7 +117,7 @@ export function routeLineLayers(palette: MapPalette): LayerSpecification[] {
       filter: isLeg,
       layout: { 'line-cap': 'round', 'line-join': 'round' },
       paint: {
-        'line-color': palette.laneHalo,
+        'line-color': PALETTE.laneHalo,
         'line-width': byZoom((s) => width(s) + 2 * s.halo + 1),
       },
     },
@@ -163,37 +140,29 @@ export function routeLineLayers(palette: MapPalette): LayerSpecification[] {
   ]
 }
 
-/** Selected station: a soft ink ring under its node. */
-export function selectedLayers(palette: MapPalette): LayerSpecification[] {
-  return [
-    {
-      id: 'selected-station-halo',
-      type: 'circle',
-      source: SELECTED_SOURCE,
-      paint: {
-        'circle-color': palette.stationStroke,
-        'circle-opacity': 0.12,
-        'circle-radius': byZoom((s) => s.spacing * 2.6),
-        'circle-stroke-color': palette.stationStroke,
-        'circle-stroke-width': 1.5,
-        'circle-stroke-opacity': 0.55,
-        'circle-pitch-alignment': 'map',
-      },
-    },
-  ]
-}
-
 /** Itinerary stations: above every network node; names of origin, transfers and destination. */
-export function routeStopLayers(palette: MapPalette, theme: ThemeName): LayerSpecification[] {
+export function routeStopLayers(): LayerSpecification[] {
   const r = (s: (typeof LANE_SCALE)[number]) => s.spacing * 0.62
+  const link = (id: string, color: string, width: (s: (typeof LANE_SCALE)[number]) => number) =>
+    ({
+      id,
+      type: 'line',
+      source: ROUTE_SOURCE,
+      filter: ['==', ['get', 'kind'], 'link'],
+      layout: { 'line-cap': 'round' },
+      paint: { 'line-color': color, 'line-width': byZoom(width) },
+    }) satisfies LayerSpecification
   return [
+    // The walk between the platforms of a transfer: the same capsule as an interchange.
+    link('route-link', PALETTE.stationStroke, (s) => s.spacing * 1.9),
+    link('route-link-core', PALETTE.stationFill, (s) => s.spacing * 1.25),
     {
       id: 'route-stop',
       type: 'circle',
       source: ROUTE_SOURCE,
       filter: kindIs('stop'),
       paint: {
-        'circle-color': palette.stationFill,
+        'circle-color': PALETTE.stationFill,
         'circle-radius': byZoom(r),
         'circle-stroke-color': ['get', 'color'],
         'circle-stroke-width': byZoom((s) => Math.max(1.2, s.spacing * 0.22)),
@@ -211,16 +180,16 @@ export function routeStopLayers(palette: MapPalette, theme: ThemeName): LayerSpe
           'match',
           ['get', 'kind'],
           'destination',
-          palette.stationStroke,
-          palette.stationFill,
+          PALETTE.stationStroke,
+          PALETTE.stationFill,
         ],
         'circle-radius': byZoom((s) => r(s) * 1.75),
         'circle-stroke-color': [
           'match',
           ['get', 'kind'],
           'destination',
-          palette.stationFill,
-          palette.stationStroke,
+          PALETTE.stationFill,
+          PALETTE.stationStroke,
         ],
         'circle-stroke-width': byZoom((s) => Math.max(2, s.spacing * 0.34)),
       },
@@ -235,8 +204,8 @@ export function routeStopLayers(palette: MapPalette, theme: ThemeName): LayerSpe
           'match',
           ['get', 'kind'],
           'destination',
-          palette.stationFill,
-          palette.stationStroke,
+          PALETTE.stationFill,
+          PALETTE.stationStroke,
         ],
         'circle-radius': byZoom((s) => Math.max(1.6, r(s) * 0.55)),
       },
@@ -250,7 +219,7 @@ export function routeStopLayers(palette: MapPalette, theme: ThemeName): LayerSpe
         'text-field': ['get', 'name'],
         'text-font': ['literal', ['Noto Sans Bold']],
         'text-size': ['interpolate', ['linear'], ['zoom'], 10, 12, 16, 14.5],
-        'icon-image': labelPlateName(theme),
+        'icon-image': LABEL_PLATE_IMAGE,
         'icon-text-fit': 'both',
         'icon-text-fit-padding': [3, 7, 3, 7],
         'text-variable-anchor': ['left', 'right', 'top', 'bottom'],
@@ -260,9 +229,7 @@ export function routeStopLayers(palette: MapPalette, theme: ThemeName): LayerSpe
         'text-allow-overlap': false,
         'symbol-sort-key': ['match', ['get', 'kind'], 'origin', 0, 'destination', 1, 2],
       },
-      paint: { 'text-color': palette.stationLabel },
+      paint: { 'text-color': PALETTE.stationLabel },
     },
   ]
 }
-
-export const ROUTE_INTERACTIVE_LAYERS = ['route-key-stop', 'route-stop', 'route-line']

@@ -163,3 +163,24 @@ Chrome (Playwright, 1440×900, servidor de desarrollo), itinerario Mas del Rosar
 - Planificador sobre datos reales: de 1 a 6 ms por consulta en los trayectos habituales y 21 ms en el peor caso probado (Mas del Rosari → Neptú, 3 transbordos explorados).
 - Atenuación de la red con `setGlobalStateProperty`: transición de pintura, sin recargar fuentes ni capas.
 - Pendiente: repetir la medida con la CPU ralentizada ×6 y en un móvil real.
+
+## Revisión de navegación · 17/12/2026 — capas propias de la red
+
+| Archivo                            |   Tamaño |     gzip |
+| ---------------------------------- | -------: | -------: |
+| `geometry/render-lanes.geojson`    | 66,1 KiB | 17,1 KiB |
+| `geometry/render-stations.geojson` | 26,5 KiB |  3,1 KiB |
+
+Playwright con Chrome a 1440×900 sobre el mismo equipo (RTX 3070 Ti), servidor de desarrollo, mapa 2D:
+
+| Prueba                                             | Resultado                                                |
+| -------------------------------------------------- | -------------------------------------------------------- |
+| Red completa en reposo (2 s)                       | **0 fotogramas pintados**                                |
+| Acercar hasta z16 en 3 s                           | 223 fotogramas/s, p95 4,3 ms                             |
+| Alejar hasta z10,5 en 3 s                          | 240 fotogramas/s, p95 4,3 ms                             |
+| Itinerario en reposo con movimiento reducido (2 s) | **0 fotogramas pintados**                                |
+| Avance de los chevrones, medido en píxeles         | 24 px/s en el sentido del viaje, también al intercambiar |
+
+- La malla de cada nivel de detalle se calcula y se sube la primera vez que se usa; al hacer zoom solo cambian uniformes.
+- Ya no se generan imágenes de estación: quedan una placa de nombre estirable y una imagen transparente que reserva el hueco de las correspondencias.
+- Sin medir: CPU ralentizada y móvil real. Las cifras no son comparables con las de la pose 3D de la Fase 2.2-R.

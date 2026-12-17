@@ -176,8 +176,8 @@ Los 14 intercambiadores son Torrent, Jesús, Àngel Guimerà, Empalme, Alboraia 
 | `geometry/segments.geojson`        | 604 tramos (LineString) con líneas, calidad, túnel/puente, corredor y vías OSM | ODbL     | 261,3 KiB | 48,5 KiB |
 | `geometry/variant-paths.json`      | Variante → lista de tramos con sentido (`-T…` = inverso)                       | ODbL     |  62,5 KiB |  6,3 KiB |
 | `geometry/station-positions.json`  | Posición sobre la vía de cada estación, general y por línea                    | ODbL     |  17,9 KiB |  2,6 KiB |
-| `geometry/render-lanes.geojson`    | Carriles de dibujo (Fase 2.2): línea, desplazamiento, túnel                    | ODbL     | 137,1 KiB | 19,0 KiB |
-| `geometry/render-stations.geojson` | Nodos y cápsulas de estación (Fase 2.2) y enlaces entre andenes separados      | ODbL     |  29,2 KiB |  2,8 KiB |
+| `geometry/render-lanes.geojson`    | Recorridos de dibujo por línea: carriles, vías vecinas y túneles por distancia | ODbL     |  66,1 KiB | 17,1 KiB |
+| `geometry/render-stations.geojson` | Un símbolo por estación: en qué recorrido y a qué distancia para cada línea    | ODbL     |  26,5 KiB |  3,1 KiB |
 | `manifest.json`                    | Versión, fuentes, fechas, atribuciones, licencias y SHA-256 de cada archivo    | —        |   3,0 KiB |  1,3 KiB |
 
 `service/lines.json` incluye desde la Fase 2.2 los destinos principales de cada línea (`destinations`): las cabeceras de sus variantes completas que no son parada intermedia de otra, por sentido y ordenadas por viajes.
@@ -197,17 +197,15 @@ Originales: GTFS 1,2 MB; PBF 142 MB; extracto intermedio 2,4 MB.
 1. **Una vía por tramo.** En doble vía, cada sentido recorre una vía distinta. Para cada línea y par de estaciones se elige una sola: la que ya usa otra línea (en orden L1…L10) o, si no, la del sentido 0. Así una línea no se dibuja dos veces y las que comparten tronco comparten vía.
 2. **Cadenas.** Los tramos se unen mientras el conjunto de líneas no cambia. Resultado: 58 cadenas, 28 de ellas compartidas.
 3. **Orden de carriles.** En cada cadena compartida se busca la permutación con menos conflictos: para cada par de líneas se recorre la vía hasta donde se separan y se mira cuál gira a cada lado. Resultado: 0 conflictos. Sin separación (tronco hasta la cabecera), orden por número de línea.
-4. **Transiciones.** Donde una línea entra o sale de un tramo compartido, su desplazamiento cambia en escalones (8 por carril) a lo largo de 140 m a cada lado del nudo: 70 transiciones.
-5. **Vías paralelas.** Dos cadenas con líneas distintas que corren a menos de 22 m, paralelas (±25°) durante al menos 150 m, se apartan entre sí medio haz cada una: 7 cadenas (L4 junto a L1/L2 en Empalme, L3/L9 junto a L5/L7 en Alameda…).
-6. **Túneles.** Las piezas se cortan donde cambia `tunnel` de la vía OSM.
-7. **Estaciones.** Cada línea se ancla al nodo de vía de su parada. Las líneas que paran en el mismo nodo comparten cápsula; su centro y anchura salen de los carriles en ese punto y su rumbo, de la vía ±25 m. Cinco estaciones tienen andenes separados por líneas y llevan un enlace: Àngel Guimerà (119 m), Benimaclet (62 m), Marítim (30 m), Alameda (15 m) y Empalme (14 m).
+4. **Recorridos continuos (`r2`, 17/12/2026).** Las cadenas de cada línea se encadenan de terminal a terminal eligiendo la continuación más recta. Cada ramal va aparte, con hasta 400 m de vía común a cada lado para que el carril entre ya colocado; `draw` dice qué parte se dibuja. Resultado: 12 recorridos (uno por línea, más un ramal en L4 y otro en L6).
+5. **Carriles por distancia.** `lanes` es una lista `[desde, carril]` en metros desde el inicio. Los datos dicen dónde cambia el carril; la transición suave la hace el cliente.
+6. **Vías vecinas.** `beside` describe los tramos en que otra vía corre a menos de 60 m y casi paralela (±35°), a cada lado por separado: distancia real a lo largo del tramo, carriles que hacen falta para no solaparse y hacia dónde apartarse. El cliente aplica solo lo que falta a cada zoom. Una línea puede ser vecina de sí misma (bucle de L4 en Pont de Fusta, unos 20 m entre ida y vuelta).
+7. **Túneles.** Intervalos `[desde, hasta]` sobre el recorrido. No cortan la línea.
+8. **Estaciones.** Un símbolo por estación con sus paradas agrupadas por vía: `{línea, recorrido, distancia}`. Cinco estaciones tienen dos grupos: Àngel Guimerà, Empalme, Benimaclet, Alameda y Marítim.
 
-8. **Composición continua (2.2-R).** Las transiciones del paso 4 y los apartamientos del paso 5 se expresan como funciones lineales a trozos del desplazamiento a lo largo de la cadena, se **suman** y solo entonces se escalonan (`stepPieces`). Antes se sumaban dos escaleras ya escalonadas con escalones desfasados, lo que producía dientes de sierra (L5/L7 junto a Alameda). Un último filtro iguala al anterior cualquier escalón aislado que retroceda menos de 0,1 carriles (quedaba uno, L4 junto a Empalme, de 0,06). Una prueba sobre la red publicada exige que ninguna línea cambie de sentido más de dos veces seguidas en una cadena.
-9. **Andenes casi contiguos (2.2-R).** Si dos nodos de una estación distan ≤ 25 m y sus vías son paralelas (±25°), se marcan como `scale: "detail"` y se añade un nodo `scale: "overview"` en el punto medio con la cápsula que cubre los carriles de ambos, que pasa a ser el principal. El mapa dibuja el de vista general hasta z15,5 y los de detalle, con su enlace, desde z15,5. Así Alameda y Empalme muestran una sola cápsula a zoom medio (antes, dos superpuestas) y sus andenes reales al acercarse.
+El formato anterior (piezas con desplazamiento constante, escalones de transición y nodos de «vista general» y «detalle») se retiró: cada junta entre piezas podía verse como una grieta. La versión de los datos lleva el sufijo `-r2` para que la caché inmutable no mezcle formatos.
 
-Resultado (2.2-R): 409 piezas de carril (451 antes de la composición continua), 150 nodos (2 de vista general y 4 de detalle) y 5 enlaces, en unos 120 ms. El desplazamiento se guarda en unidades de carril (positivo a la derecha del sentido de la geometría, como `line-offset`); el cliente lo multiplica por la separación del zoom.
-
-`checks.ts` comprueba además: cada línea tiene carriles; |desplazamiento| ≤ 2; cada estación de una variante completa tiene un nodo principal y nodo para todas sus líneas; cada nodo está a ≤ 75 m de su estación; enlaces ≤ 200 m.
+`checks.ts` comprueba además: longitud y tramo dibujado de cada recorrido; |carril| ≤ 2; vecinos e intervalos ordenados y dentro del recorrido; las diez líneas dibujadas; un símbolo por estación con todas sus líneas, sobre su recorrido y a distancia admisible de la estación.
 
 `npm run data:publish` valida la última construcción y la copia, verificando el SHA-256 de cada archivo, a `public/data/<versión>/`, con `public/data/latest.json` apuntando a ella. Se publican todos los archivos del manifiesto, no solo los que usa el cliente: la ODbL (§4.6) exige ofrecer la base de datos derivada.
 
@@ -228,23 +226,22 @@ Se comprobó que detecta errores: al quitar un tramo y desordenar una variante s
 
 Pruebas en `tests/unit/data/` (110 en total en el proyecto tras la Fase 2.2, todas en verde):
 
-| Archivo                  | Cubre                                                                                                  |
-| ------------------------ | ------------------------------------------------------------------------------------------------------ |
-| `gtfs.spec.ts`           | ZIP, CSV, horas > 24:00, calendario, feed incompleto o mal formado                                     |
-| `graph.spec.ts`          | Topología, filtro de anchos, prohibición de invertir la marcha, orden de paradas, aguja y vía paralela |
-| `segments.spec.ts`       | Tramos compartidos, ids estables, cortes en estaciones, conectores aproximados, corredores             |
-| `stations.spec.ts`       | Nombres y abreviaturas, asociación por nombre, alias y orden, revisión manual y su caducidad           |
-| `service.spec.ts`        | Variantes, sentido, papeles, viajes y tiempos, compartidas, intercambiadores, bifurcación              |
-| `render.spec.ts`         | Una vía por tramo, orden de carriles por divergencia, escalones, túneles, cápsulas, vías paralelas     |
-| `network-output.spec.ts` | La red real: integridad, paleta, 143 estaciones, 108 variantes, 8 revisiones, continuidad y línea base |
+| Archivo                  | Cubre                                                                                                       |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| `gtfs.spec.ts`           | ZIP, CSV, horas > 24:00, calendario, feed incompleto o mal formado                                          |
+| `graph.spec.ts`          | Topología, filtro de anchos, prohibición de invertir la marcha, orden de paradas, aguja y vía paralela      |
+| `segments.spec.ts`       | Tramos compartidos, ids estables, cortes en estaciones, conectores aproximados, corredores                  |
+| `stations.spec.ts`       | Nombres y abreviaturas, asociación por nombre, alias y orden, revisión manual y su caducidad                |
+| `service.spec.ts`        | Variantes, sentido, papeles, viajes y tiempos, compartidas, intercambiadores, bifurcación                   |
+| `render.spec.ts`         | Recorridos continuos, una vía por tramo, orden de carriles por divergencia, túneles, vías vecinas, símbolos |
+| `network-output.spec.ts` | La red real: integridad, paleta, 143 estaciones, 108 variantes, 8 revisiones, continuidad y línea base      |
 
 `network-output.spec.ts` se omite si no hay construcción local, porque los datos originales no están en Git.
 
 ## 12. Limitaciones pendientes
 
 - **Posición de estación en cruces a dos niveles:** la posición general es el centro de todas sus paradas (Àngel Guimerà queda a 54 m de cada línea). Para dibujar se usará la posición por línea (`byLine`).
-- **Corredores:** la agrupación de vías paralelas es heurística. En la Fase 2.2 se resuelve para dibujar (§10 bis, paso 5) con umbrales fijos; un caso nuevo de vías paralelas fuera de esos umbrales podría solaparse.
-- **Escalones cortos:** en algunos tramos con muchas uniones seguidas (L5/L7 junto a Alameda) los escalones de transición se encadenan y el carril ondula ligeramente a zoom alto.
+- **Corredores:** la agrupación de vías paralelas es heurística. En la Fase 2.2 se resuelve para dibujar (§10 bis, paso 6) con umbrales fijos; un caso nuevo de vías paralelas fuera de esos umbrales podría solaparse.
 - **Horarios por estación:** no se generan todavía. Las variantes ya llevan viajes por servicio y tiempos; las tablas por estación son trabajo de la Fase 3.
 - **Etiquetas de tipo de día:** `calendar.json` da la distribución de fechas por día de la semana de cada servicio, pero sin nombres («laborable», etc.). Ponerlos requiere confirmar con el calendario oficial de FGV.
 - **Accesibilidad, transbordos y tarifas:** no están en el GTFS (ver [gtfs-analisis.md](gtfs-analisis.md)).

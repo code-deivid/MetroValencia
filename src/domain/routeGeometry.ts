@@ -68,7 +68,7 @@ export function project(path: Coord[], p: Coord, from: Along = { index: 0, t: 0 
   return { index: best.index, t: best.t }
 }
 
-function pointAt(path: Coord[], { index, t }: Along): Coord {
+export function pointAt(path: Coord[], { index, t }: Along): Coord {
   const a = item(path, index)
   const b = path[index + 1] ?? a
   return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]
