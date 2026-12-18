@@ -2,9 +2,12 @@ import { describe, expect, it } from 'vitest'
 import layoutFile from '../../../data/manual/schematic.json'
 import { buildSchematic, type SchematicLayout } from '@/domain/schematic'
 import {
-  FARE_ZONES,
+  areasAt,
+  areasOf,
+  insidePolygon,
   parseFareZone,
-  splitHalf,
+  roundedPolygon,
+  ZONE_AREAS,
   zoneLayer,
   zoneMembership,
   type FareZone,
@@ -53,26 +56,87 @@ describe('fare zones', () => {
     expect(named('Rafelbunyol')).toBe('AB')
   })
 
-  it('splits a stretch at half its length', () => {
-    const [a, b] = splitHalf([
+  it('tells points inside a polygon, concave ones included', () => {
+    const notch: [number, number][] = [
       [0, 0],
-      [10, 0],
-      [10, 10],
-    ])
-    expect(a.at(-1)).toEqual([10, 0])
-    expect(b[0]).toEqual([10, 0])
-    expect(b.at(-1)).toEqual([10, 10])
+      [100, 0],
+      [100, 100],
+      [50, 100],
+      [50, 50],
+      [0, 50],
+    ]
+    expect(insidePolygon([75, 75], notch)).toBe(true)
+    expect(insidePolygon([25, 75], notch)).toBe(false)
+    expect(insidePolygon([25, 25], notch)).toBe(true)
   })
 
-  it('draws a band per zone on the plan, and letters clear of track, symbols and names', () => {
-    const plan = buildSchematic(layoutFile as unknown as SchematicLayout, network)
-    const layer = zoneLayer(plan, network, zoneOf)
-    expect(layer.bands.map((b) => b.zone)).toEqual([...FARE_ZONES])
-    for (const band of layer.bands) expect(band.d).toMatch(/^M/)
-    expect(new Set(layer.markers.map((m) => m.zone))).toEqual(new Set(FARE_ZONES))
-    for (const { at } of layer.markers)
+  it('rounds every corner of an area and closes it', () => {
+    const d = roundedPolygon([
+      [0, 0],
+      [100, 0],
+      [100, 100],
+      [0, 100],
+    ])
+    expect(d).toMatch(/^M.*Z$/)
+    expect(d.match(/Q/g)).toHaveLength(4)
+  })
+})
+
+describe('fare zone areas on the plan', () => {
+  const plan = buildSchematic(layoutFile as unknown as SchematicLayout, network)
+  const layer = zoneLayer(plan)
+
+  it('draws three areas (A, B and +): the overlap is where A and B meet, not a fourth', () => {
+    expect(layer.areas.map((a) => a.zone)).toEqual(['A', 'B', 'plus'])
+    expect([...ZONE_AREAS]).not.toContain('AB')
+    for (const area of layer.areas) expect(area.d).toMatch(/^M.*Z$/)
+  })
+
+  it('puts every station, every dot of it, in exactly the areas of its zone', () => {
+    const wrong: string[] = []
+    for (const mark of plan.marks) {
+      const zone = zoneOf(mark.station)!
+      const expected = areasOf(zone)
+      const points = [plan.stationAt.get(mark.station)!, ...mark.groups.flat().map((d) => d.at)]
+      for (const point of points) {
+        const found = areasAt(point, plan.zones)
+        if (found.join() !== expected.join())
+          wrong.push(`${mark.station} (${zone}) at ${point.join()} is in [${found.join()}]`)
+      }
+    }
+    expect(wrong).toEqual([])
+  })
+
+  it('keeps every station well inside its areas, not on an edge', () => {
+    const near: string[] = []
+    const edges = Object.values(plan.zones).flatMap((polygon) =>
+      polygon.map((p, i) => [p, polygon[(i + 1) % polygon.length]!] as const),
+    )
+    const distance = (
+      [x, y]: [number, number],
+      [a, b]: readonly [[number, number], [number, number]],
+    ) => {
+      const [dx, dy] = [b[0] - a[0], b[1] - a[1]]
+      const t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy)))
+      return Math.hypot(x - a[0] - t * dx, y - a[1] - t * dy)
+    }
+    for (const [station, at] of plan.stationAt)
+      for (const edge of edges) if (distance(at, edge) < 12) near.push(station)
+    expect(near).toEqual([])
+  })
+
+  it('writes each letter inside its own area only, in free space', () => {
+    expect(new Set(layer.marks.map((m) => m.zone))).toEqual(new Set(ZONE_AREAS))
+    for (const { zone, at } of layer.marks) {
+      expect(areasAt(at, plan.zones)).toEqual([zone])
       for (const station of plan.stationAt.values())
-        expect(Math.hypot(at[0] - station[0], at[1] - station[1])).toBeGreaterThanOrEqual(34)
+        expect(Math.hypot(at[0] - station[0], at[1] - station[1])).toBeGreaterThanOrEqual(90)
+    }
+  })
+
+  it('keeps Aeroport alone in its «+» area', () => {
+    const inside = [...plan.stationAt].filter(([, at]) => insidePolygon(at, plan.zones.plus))
+    expect(inside.map(([id]) => id)).toEqual([AIRPORT_STATION_ID])
   })
 })
 

@@ -470,8 +470,8 @@ function names(ids: { station: string }[]) {
   }
 
   &--AB {
-    --chip: linear-gradient(90deg, var(--zone-a) 50%, var(--zone-b) 50%);
-    --chip-edge: var(--zone-ab-edge);
+    --chip: var(--zone-ab);
+    --chip-edge: var(--zone-b-edge);
   }
 
   &--plus {

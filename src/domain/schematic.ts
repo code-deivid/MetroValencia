@@ -21,6 +21,12 @@ export interface SchematicLayout {
   /** Drawing of each walking connection, by its id, and where its sign goes. */
   walks: Record<string, { path: (string | Point)[]; plate: Point }>
   plates: { line: string; at: Point }[]
+  /**
+   * Large areas of the fare zones, as polygons in plan units (rounded when drawn), and where their
+   * letters go. Drawn from the plan's own positions; the tests check each station against them.
+   */
+  zones: Record<'A' | 'B' | 'plus', Point[]>
+  zoneMarks: { zone: 'A' | 'B' | 'plus'; at: Point }[]
 }
 
 /** Distance between neighbouring lanes, and stroke widths. */
@@ -64,6 +70,8 @@ export interface Schematic {
   marks: SchematicMark[]
   walks: { id: string; from: string; to: string; path: string; points: Point[]; plate: Point }[]
   plates: SchematicLayout['plates']
+  zones: SchematicLayout['zones']
+  zoneMarks: SchematicLayout['zoneMarks']
   /** Centre of each station's symbol. */
   stationAt: Map<string, Point>
   /** Rounded path of a line through consecutive stops of a train. */
@@ -372,6 +380,8 @@ export function buildSchematic(
     marks,
     walks,
     plates: layout.plates,
+    zones: layout.zones,
+    zoneMarks: layout.zoneMarks,
     stationAt,
     path: (line, stops) => route(line, stops).d,
     route,

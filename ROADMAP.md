@@ -210,6 +210,15 @@ Pedida tras la prueba del autor en un iPhone. Sin cambios en el motor de planifi
 - [ ] Revisión del autor en escritorio y en un iPhone real.
 - [ ] Fotos pendientes (35) y direcciones: completar solo con fuentes abiertas.
 
+## Rediseño del plano esquemático y tarifario (18/12/2026, pendiente de aprobación)
+
+Pedido tras revisar el plano: composición y zonas con el plano zonal de FGV (FGV-01/2026) como referencia visual, sin usarlo como fondo. Solo la representación esquemática: ni el motor de planificación ni el mapa geográfico cambian.
+
+- [x] **Composición vertical nueva.** Todas las coordenadas de `schematic.json` rehechas: Llíria arriba a la izquierda, L4 al noroeste, Bétera arriba en el centro, Rafelbunyol a la derecha, Empalme uniendo los ramales del norte, núcleo Benimaclet–Alameda–Colón–Xàtiva, costa a la derecha, L10 al sureste, Riba-roja y Aeroport a la izquierda y la L1 en vertical hasta Castelló. El ramal de Fira València que aparece en la referencia no se dibuja: no está en los datos actuales.
+- [x] **Zonas como grandes áreas.** A (amarillo, filo ocre) y B (azul, filo azul) ocupan el plano y se solapan por transparencia, sin rayas; + es un recinto vertical para Aeroport con placas 3 y 5, nombre, avión y un «+» grande. Letras grandes en los espacios libres. Capas separadas: áreas, filos, letras, líneas, conexiones a pie, estaciones, nombres, itinerario, chevrones.
+- [x] **Comprobado.** Prueba unitaria: cada punto de cada estación cae exactamente en las áreas de su zona del GTFS y lejos de los bordes; Playwright lo repite sobre el dibujo. 266 pruebas unitarias y 60 de Playwright. Capturas en `docs/revision-plano/`.
+- [ ] Aprobación del autor.
+
 ## Fase 4 — Valencia del futuro
 
 1. `projects.json` con todos los proyectos publicados, con fuente por proyecto y estado sin exagerar.

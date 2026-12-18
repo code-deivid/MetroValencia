@@ -177,8 +177,16 @@ const short: Record<FareZone, Key> = {
   }
 
   &--AB {
-    background: repeating-linear-gradient(45deg, var(--zone-a) 0 4px, var(--zone-b) 4px 8px);
-    box-shadow: inset 0 0 0 1px var(--zone-ab-edge);
+    // Both washes overlapping, as on the plan: no pattern, no third zone.
+    background:
+      linear-gradient(
+        90deg,
+        transparent 0 0.5rem,
+        var(--zone-ab) 0.5rem calc(100% - 0.5rem),
+        transparent 0
+      ),
+      linear-gradient(90deg, var(--zone-a) 0 50%, var(--zone-b) 50%);
+    box-shadow: inset 0 0 0 1px var(--zone-b-edge);
   }
 
   &--plus {

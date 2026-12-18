@@ -36,11 +36,7 @@ const { t } = useI18n()
 const ROW = 18
 
 /** Built once, the first time the layer is shown. */
-const zoneData = computed(() =>
-  props.zones
-    ? zoneLayer(props.plan, props.network, (id) => props.network.stations.get(id)?.zone ?? null)
-    : null,
-)
+const zoneData = computed(() => (props.zones ? zoneLayer(props.plan) : null))
 
 const lineOf = computed(() => new Map(props.network.lines.map((l) => [l.id, l])))
 const walks = computed(() =>
@@ -179,46 +175,40 @@ const selectedRadius = computed(() => {
     :class="{ 'plan--focus': focus, 'plan--route': route }"
     :data-line-focus="lineId ?? undefined"
   >
+    <!-- Fare zones, under everything: the areas, then their edges, then the big letters. -->
     <g v-if="zoneData" class="zones" aria-hidden="true" data-layer="fare-zones">
-      <defs>
-        <!-- Overlap: both washes in fine stripes, so it reads as «A and B», not as a third zone. -->
-        <pattern
-          id="zone-ab"
-          width="12"
-          height="12"
-          patternUnits="userSpaceOnUse"
-          patternTransform="rotate(45)"
+      <g class="zone-areas" data-layer="zone-areas">
+        <path
+          v-for="area in zoneData.areas"
+          :key="area.zone"
+          class="zone-area"
+          :class="`zone-area--${area.zone}`"
+          :d="area.d"
+          :data-zone="area.zone"
+        />
+      </g>
+      <g class="zone-edges" data-layer="zone-edges">
+        <path
+          v-for="area in zoneData.areas"
+          :key="area.zone"
+          class="zone-edge"
+          :class="`zone-edge--${area.zone}`"
+          :d="area.d"
+        />
+      </g>
+      <g class="zone-letters" data-layer="zone-letters">
+        <text
+          v-for="(mark, i) in zoneData.marks"
+          :key="i"
+          class="zone-letter"
+          :class="`zone-letter--${mark.zone}`"
+          :x="mark.at[0]"
+          :y="mark.at[1]"
+          :data-zone-mark="mark.zone"
         >
-          <rect width="12" height="12" style="fill: var(--zone-b)" />
-          <rect width="6" height="12" style="fill: var(--zone-a)" />
-        </pattern>
-      </defs>
-      <g v-for="band in zoneData.bands" :key="band.zone" :data-zone="band.zone">
-        <path class="zone-edge" :class="`zone-edge--${band.zone}`" :d="band.d" />
-        <path class="zone-fill" :class="`zone-fill--${band.zone}`" :d="band.d" />
+          {{ ZONE_MARK[mark.zone] }}
+        </text>
       </g>
-      <g
-        v-for="(marker, i) in zoneData.markers"
-        :key="i"
-        class="zone-mark"
-        :class="`zone-mark--${marker.zone}`"
-        :transform="`translate(${marker.at.join(' ')})`"
-        :data-zone-mark="marker.zone"
-      >
-        <circle r="15" />
-        <text y="5.5">{{ ZONE_MARK[marker.zone] }}</text>
-      </g>
-    </g>
-
-    <g class="walks">
-      <path
-        v-for="walk in walks"
-        :key="walk.id"
-        class="walk"
-        :class="{ off: walkOff(walk.id) }"
-        :d="walk.path"
-        :data-walk="walk.id"
-      />
     </g>
 
     <g class="lines">
@@ -249,6 +239,17 @@ const selectedRadius = computed(() => {
         />
         <path v-for="d in line.paths" :key="`hit${d}`" class="hit" :d="d" />
       </g>
+    </g>
+
+    <g class="walks">
+      <path
+        v-for="walk in walks"
+        :key="walk.id"
+        class="walk"
+        :class="{ off: walkOff(walk.id) }"
+        :d="walk.path"
+        :data-walk="walk.id"
+      />
     </g>
 
     <g class="marks">
@@ -404,87 +405,65 @@ const selectedRadius = computed(() => {
   opacity: 0.28;
 }
 
-// Fare zones: wide, soft bands that follow the track, with a fine edge. Opaque washes, so the
-// stretches of one zone merge into a single area.
-.zone-edge,
-.zone-fill {
-  fill: none;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+// Fare zones: large washes. B multiplies over A, so where they overlap a third, softer tone
+// appears without a pattern: it reads as «both», not as a zone of its own.
+.zone-area {
+  stroke: none;
+}
+
+.zone-area--A {
+  fill: var(--zone-a);
+}
+
+.zone-area--B {
+  fill: var(--zone-b);
+  mix-blend-mode: multiply;
+}
+
+.zone-area--plus {
+  fill: var(--zone-plus);
 }
 
 .zone-edge {
-  stroke-width: 66;
-}
-
-.zone-fill {
-  stroke-width: 63;
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
 }
 
 .zone-edge--A {
   stroke: var(--zone-a-edge);
 }
-.zone-fill--A {
-  stroke: var(--zone-a);
-}
+
 .zone-edge--B {
   stroke: var(--zone-b-edge);
 }
-.zone-fill--B {
-  stroke: var(--zone-b);
-}
-.zone-edge--AB {
-  stroke: var(--zone-ab-edge);
-}
-.zone-fill--AB {
-  stroke: url(#zone-ab);
-}
+
 .zone-edge--plus {
   stroke: var(--zone-plus-edge);
-}
-.zone-fill--plus {
-  stroke: var(--zone-plus);
+  stroke-width: 3;
 }
 
-.zone-mark {
+.zone-letter {
+  font-family: var(--font-plate);
+  font-size: 150px;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
   pointer-events: none;
-
-  circle {
-    fill: var(--paper);
-    stroke-width: 2;
-  }
-
-  text {
-    fill: var(--zone-ink);
-    font-size: 15px;
-    font-weight: 700;
-    text-anchor: middle;
-  }
+  user-select: none;
 }
 
-.zone-mark--A circle {
-  stroke: var(--zone-a-edge);
+.zone-letter--A {
+  fill: var(--zone-a-ink);
 }
-.zone-mark--B circle {
-  stroke: var(--zone-b-edge);
+
+.zone-letter--B {
+  fill: var(--zone-b-ink);
 }
-.zone-mark--AB {
-  circle {
-    stroke: var(--zone-ab-edge);
-  }
-  text {
-    font-size: 11.5px;
-    transform: translateY(-1px);
-  }
-}
-.zone-mark--plus {
-  circle {
-    stroke: var(--zone-plus-edge);
-  }
-  text {
-    font-size: 20px;
-    transform: translateY(1.5px);
-  }
+
+.zone-letter--plus {
+  fill: var(--zone-plus-ink);
+  font-size: 170px;
 }
 
 // Under a selection or an itinerary the zones step back with everything else.
@@ -603,10 +582,8 @@ const selectedRadius = computed(() => {
   fill: var(--ink);
   font-size: 16.5px;
   font-weight: 500;
-  stroke: var(--paper);
-  stroke-width: 4;
-  stroke-linejoin: round;
-  paint-order: stroke;
+  stroke: none;
+ 
 }
 
 .strong {

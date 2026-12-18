@@ -79,7 +79,7 @@ No es una copia de la web oficial ni un mapa esquemático estático. Su mecanism
 
 **Vías y andenes (futuro):** se mostrarán solo con una fuente verificada (señalización fotografiada o publicación de FGV). No se deducen del sentido ni de OpenStreetMap. Sin prueba, se omiten. Modelo: [docs/data/vias-y-andenes.md](docs/data/vias-y-andenes.md).
 
-**Zonas tarifarias (18/12/2026):** el plano muestra las zonas A, B, su solape y la zona + de Aeroport como capa propia, con leyenda y un control para ocultarla; la ficha dice la zona de cada estación. No se muestran precios ni se recomiendan billetes.
+**Zonas tarifarias (18/12/2026):** el plano muestra las zonas A y B como grandes áreas que se solapan por transparencia, y la zona + de Aeroport en un recinto propio, como capa aparte, con leyenda y un control para ocultarla; la ficha dice la zona de cada estación. No se muestran precios ni se recomiendan billetes.
 
 **Móvil propio (18/12/2026, pendiente de aprobación):** el móvil no es el escritorio encogido. El mapa ocupa la pantalla; líneas, planificador y fichas se abren como pantallas completas que vuelven al mapa con su flecha o con el botón atrás del sistema, y lo seleccionado queda resumido al pie. Las placas de línea llevan siempre el número en blanco y las próximas salidas son una lista clara, sin superficies oscuras. Diseño: DESIGN.md («Pantallas del móvil», «Placas de línea») y [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) §8 sexies.
 

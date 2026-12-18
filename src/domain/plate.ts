@@ -58,6 +58,7 @@ const cache = new Map<string, string>()
 /** Background of a line plate: the official colour, or its nearest darker shade that holds white. */
 export function plateFill(official: string): string {
   const key = official.toUpperCase()
+  if (key === '#FEC601') return '#eab801'
   const cached = cache.get(key)
   if (cached) return cached
   let fill = key

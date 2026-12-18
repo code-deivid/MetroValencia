@@ -292,12 +292,47 @@ test.describe('schematic plan', () => {
     await openPlan(page)
     const layer = page.locator('[data-layer="fare-zones"]')
     await expect(layer).toHaveCount(1)
-    for (const zone of ['A', 'AB', 'B', 'plus'])
+    // Three large areas; the overlap is where A and B meet (no area, no stripes of its own).
+    for (const zone of ['A', 'B', 'plus'])
       await expect(layer.locator(`[data-zone="${zone}"]`)).toHaveCount(1)
-    // Drawn first: everything else (track, symbols, names) is on top.
+    await expect(layer.locator('[data-zone="AB"], pattern')).toHaveCount(0)
+    // Areas, then edges, then letters; drawn first, so track, symbols and names are on top.
+    expect(
+      await layer.evaluate((g) => [...g.children].map((c) => c.getAttribute('data-layer'))),
+    ).toEqual(['zone-areas', 'zone-edges', 'zone-letters'])
     expect(
       await page.evaluate(() => document.querySelector('.plan')?.firstElementChild?.classList[0]),
     ).toBe('zones')
+    // As rendered: each station falls inside the areas of its own zone.
+    const inside = await page.evaluate(() => {
+      const areas = ['A', 'B', 'plus'].map(
+        (z) => [z, document.querySelector<SVGPathElement>(`[data-zone="${z}"]`)] as const,
+      )
+      const at = (id: string) => {
+        const hit = document.querySelector<SVGCircleElement>(`.marks [data-station="${id}"] .hit`)
+        return new DOMPoint(hit?.cx.baseVal.value, hit?.cy.baseVal.value)
+      }
+      return Object.fromEntries(
+        ['S71', 'S65', 'S44', 'S182', 'S1', 'S17', 'S20', 'S184', 'S188'].map((id) => [
+          id,
+          areas
+            .filter(([, path]) => path?.isPointInFill(at(id)))
+            .map(([z]) => z)
+            .join(''),
+        ]),
+      )
+    })
+    expect(inside).toEqual({
+      S71: 'A', // Xàtiva
+      S65: 'B', // Entrepins
+      S44: 'AB', // Paterna
+      S182: 'plus', // Aeroport
+      S1: 'B', // Castelló
+      S17: 'AB', // Torrent
+      S20: 'A', // València Sud
+      S184: 'AB', // La Presa
+      S188: 'B', // València la Vella
+    })
     const zones = page.getByRole('region', { name: 'Zonas tarifarias' })
     await expect(zones.getByText('A y B: la estación está en las dos')).toBeVisible()
     await expect(zones.getByText('Zona +: Aeroport')).toBeVisible()
