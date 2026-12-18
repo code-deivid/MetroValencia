@@ -82,3 +82,18 @@ export function weekdayOf(date: string): number {
 export const toIso = (date: string): string =>
   `${date.slice(0, 4)}-${date.slice(4, 6)}-${date.slice(6, 8)}`
 export const fromIso = (iso: string): string => iso.replace(/-/g, '')
+
+/**
+ * Instant of a wall-clock time (HH:MM) on a date in Valencia: what a date and a time field mean.
+ * In the hour the clocks go back it is the first of the two; in the hour skipped in spring, the
+ * same clock time an hour later.
+ */
+export function instantAt(date: string, time: string): number {
+  const [h = 0, m = 0] = time.split(':').map(Number)
+  const wall = utcNoon(date) - 12 * HOUR + (h * 60 + m) * MINUTE
+  // The offset before and after a possible change that night; a candidate is right when its own
+  // offset gives it back.
+  const candidates = [wall - offsetAt(wall - 3 * HOUR), wall - offsetAt(wall + 3 * HOUR)]
+  const valid = candidates.filter((c) => wall - offsetAt(c) === c)
+  return valid.length ? Math.min(...valid) : Math.max(...candidates)
+}

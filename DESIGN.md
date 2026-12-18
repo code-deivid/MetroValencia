@@ -291,7 +291,7 @@ Blanco y tinta casi negra. Sin color de marca: el acento de interacción es la t
 - **Caption** (400, 0.75rem/12 px): pie de estado de datos, pistas de teclado (600).
 - **Micro** (400, 0.6875rem/11 px, 1,5): atribución del mapa.
 - **Brand** (17 px, «MetroVLC» 700 en tinta + «Explorer» 400 en tinta segunda).
-- **Placa de línea** (Barlow Condensed 700, 15 px, cifras tabulares): número **siempre en blanco** (#ffffff) sobre el color de su línea, o sobre su variante accesible cuando el blanco no alcanza 4,5:1 (ver «Placas de línea»). Esquina `plate` de 3 px, sin filete.
+- **Placa de línea** (Barlow Condensed 700, 15 px, cifras tabulares): número **siempre en blanco** (#ffffff) sobre el color de su línea, o sobre su variante accesible cuando el blanco no alcanza 4,5:1, salvo la excepción documentada de la L1 (ver «Placas de línea»). Esquina `plate` de 3 px, sin filete.
 - **Nombres de estación** (Noto Sans Bold): tinta sobre una placa redondeada blanca con sombra suave, que se estira con el texto; aparecen por rango: correspondencias desde z10, cabeceras desde z12,2, estaciones compartidas o de bifurcación desde z13,4 y el resto desde z14,3. La placa y el texto aparecen juntos: nunca hay placas vacías.
 - **Etiquetas de mapa** (Noto Sans): lugares #2f2f2d, barrios #55534e (12→16 px), calles #7a776f, con halo; ciudad en Bold versal espaciada 14→21 px.
 
@@ -413,7 +413,22 @@ En el panel, cada trayecto dice lo que hace falta en el andén, en el orden en q
 
 **A pie entre dos estaciones.** Es un paso propio, sin color de línea: «Camina por el pasillo subterráneo hasta Alacant», el tiempo y los metros, sobre un carril discontinuo fino de tinta segunda con un peatón. Cada estación conserva su nodo y su nombre («Baja en Xàtiva», «Llegas a pie a Alacant»). Se avisa solo si el tiempo es estimado, si hay que volver a validar o si la recta del mapa no es el recorrido exacto. En el mapa los guiones avanzan a 10 px/s, menos de la mitad que los chevrones; con movimiento reducido quedan quietos. En las opciones, el peatón ocupa el lugar de una placa.
 
-Avisos en tinta segunda solo cuando aportan: nombre antiguo que puede seguir en los carteles, servicio parcial que termina antes del final de la línea, servicio ocasional. «Itinerario teórico» está siempre visible. Nunca se indican andén, vía, lado ni acceso: no hay fuente verificada.
+Avisos en tinta segunda solo cuando aportan: nombre antiguo que puede seguir en los carteles, servicio parcial que termina antes del final de la línea, servicio ocasional. Nunca se indican andén, vía, lado ni acceso: no hay fuente verificada.
+
+**Con horarios (Entrega F, 18/12/2026).**
+
+- **Cuándo salir:** bajo los campos de estación, un control segmentado pequeño, «Salir ahora» / «Elegir día y hora». La segunda opción abre dos campos nativos (fecha y hora) en papel hundido de 40 px, con texto de 16 px para que iOS no amplíe la página. La fecha queda limitada a la vigencia publicada.
+- **Antes de cualquier hora:** el aviso «Horario programado. … No es información en tiempo real». Si los horarios no cargan, «Itinerario teórico» y el motivo. Debajo, en tinta segunda de 12 px, el momento pedido («Saliendo el viernes, 25 de diciembre desde las 10:00»).
+- **Opciones:**
+  - Primero «10:08 → 11:28», con la salida en tinta 700 y la llegada en tinta segunda, en cifras tabulares. Debajo, placas, duración y transbordos.
+  - Dos etiquetas en píldora: «Último del día» en tinta sólida y el día abreviado («sáb 19») cuando el tren ya es del día siguiente.
+- **Resumen:** «salida → llegada» en 18 px / 700, duración total, transbordos y paradas. Debajo, una frase en tinta: cuándo sale el primer tren, «No hay trenes hasta las 05:47» o «Ese día ya no quedan trenes…». Si el paso a pie puede cerrar sin aviso esos días, un recuadro con el icono de advertencia.
+- **Diagrama:**
+  - Cada estación clave lleva su hora a la derecha, en 15 px / 700 tabular: la salida en el origen y la llegada en los transbordos y en el destino.
+  - Cada tren después del primero empieza con su hora de salida y «Espera N min». El primer transbordo en la misma estación explica una vez que los 2 min de margen son nuestros.
+  - Las paradas plegadas llevan la hora del tren en tinta segunda. El tramo a pie dice «De 10:30 a 10:33» y los minutos que se cuentan hasta el siguiente tren.
+  - El destino del rótulo es el del tren concreto, así que un servicio parcial se ve como tal.
+- Sin animaciones nuevas: los cambios de opción reutilizan el redibujo y los chevrones existentes.
 
 ### Departure Board
 
@@ -435,7 +450,7 @@ El número va siempre en blanco. Las vías y los trazados conservan el color ofi
 
 | Línea | Color oficial (vías) | Blanco sobre él | Placa     | Blanco sobre la placa |
 | ----- | -------------------- | --------------- | --------- | --------------------- |
-| 1     | #FEC601              | 1,58:1          | #937204   | 4,52:1                |
+| 1     | #FEC601              | 1,58:1          | #EAB801\* | 1,85:1\*              |
 | 2     | #E60096              | 4,37:1          | #E10393   | 4,53:1                |
 | 3     | #DD052C              | 5,08:1          | = oficial | 5,08:1                |
 | 4     | #014A99              | 8,60:1          | = oficial | 8,60:1                |
@@ -446,7 +461,9 @@ El número va siempre en blanco. Las vías y los trazados conservan el color ofi
 | 9     | #B8804F              | 3,37:1          | #A06A39   | 4,55:1                |
 | 10    | #B7DD79              | 1,54:1          | #608115   | 4,52:1                |
 
-Los amarillos, naranjas y verdes claros (1, 7, 10) se notan más oscuros en la placa que en la vía: es el precio de leer un número blanco. El chevrón del itinerario sigue usando el color de texto del GTFS sobre el trazo oficial.
+\* **Excepción de accesibilidad: línea 1.** Por decisión estética expresa del autor (18/12/2026), la placa de la L1 usa #EAB801 con el número blanco, aunque el contraste (1,85:1) no alcanza WCAG AA (4,5:1) ni el mínimo para texto grande (3:1). Es la única excepción: está en `PLATE_EXCEPTIONS` (`src/domain/plate.ts`) y la prueba `plate.spec.ts` la fija tal cual, mientras sigue exigiendo 4,5:1 a las otras nueve líneas. Afecta a todo lo que toma el tono de placa: `LinePlate`, las placas del plano, la señal de dirección del itinerario y el botón «Ir hasta aquí» en estaciones de la L1. No se cambia sin decisión del autor.
+
+Los naranjas y verdes claros (7, 10) se notan más oscuros en la placa que en la vía: es el precio de leer un número blanco. El chevrón del itinerario sigue usando el color de texto del GTFS sobre el trazo oficial.
 
 ### Station Card Action
 

@@ -39,6 +39,7 @@ import {
 } from './stations.ts'
 import { checkPlatforms, type PlatformRegister } from './platforms.ts'
 import { buildTimetables, type TimetableIndex } from './timetable.ts'
+import { buildTrips } from './trips.ts'
 import { buildTransfers, type FootWay, type ManualTransfers } from './transfers.ts'
 
 const started = performance.now()
@@ -382,10 +383,10 @@ for (const s of segments) {
 // ── Salidas ─────────────────────────────────────────────────────────────────────────────────
 const osmDate = (osm.dataTimestamp ?? osm.extractedAt).slice(0, 10).replace(/-/g, '')
 /**
- * Formato de los archivos (r4: horarios por estación). Los archivos publicados son inmutables (caché de un
+ * Formato de los archivos (r4: horarios por estación; r5: viajes por variante para el planificador). Los archivos publicados son inmutables (caché de un
  * año): si cambia su forma sin cambiar las fuentes, la versión tiene que cambiar también.
  */
-const RENDER_FORMAT = 'r4'
+const RENDER_FORMAT = 'r5'
 const version = `g${gtfs.sha256.slice(0, 8)}-o${osmDate}-${RENDER_FORMAT}`
 const outDir = join(OUT_ROOT, version)
 rmSync(outDir, { recursive: true, force: true })
@@ -612,6 +613,8 @@ const serviceFiles = {
   'service/stations.json': service.stations,
   'service/variants.json': service.variants,
   'service/calendar.json': service.calendar,
+  // Cada viaje con su hora en todas sus paradas: el planificador con horarios (Entrega F).
+  'service/trips.json': buildTrips(gtfs).file,
   'service/transfers.json': transfers.records,
   'timetable/index.json': timetableIndex,
 }

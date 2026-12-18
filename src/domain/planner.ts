@@ -65,6 +65,38 @@ export interface Journey {
   stops: number
   /** Some leg is only possible with occasional services. */
   occasional: boolean
+  /**
+   * Scheduled times of the itinerary (planner with timetables, domain/schedulePlanner.ts): the
+   * departures of real trips of the GTFS, never live. Absent in a theoretical itinerary.
+   */
+  schedule?: JourneySchedule
+}
+
+/** Scheduled time of one leg, as instants (epoch ms). A walk starts when the train is left. */
+export interface LegSchedule {
+  depart: number
+  arrive: number
+  /** Minutes waiting before this leg: at the origin for the first train, on the platform later. */
+  wait: number
+  /** A ride: the scheduled time of the train at each of its stops, boarding to alighting. */
+  stops?: number[]
+}
+
+export interface JourneySchedule {
+  /** When the user asked to leave. */
+  requested: number
+  /** First train (or walk) and arrival at the destination. */
+  depart: number
+  arrive: number
+  legs: LegSchedule[]
+  /** Service day (YYYYMMDD) of the first train, or of the request for a walk only. */
+  serviceDate: string
+  /** The first train belongs to a later service day than the one requested: none ran tonight. */
+  nextDay: boolean
+  /** No later departure on the same service day reaches the destination. */
+  last: boolean
+  /** Walking connections used on a day when the operator may close them without notice yet. */
+  unconfirmed: string[]
 }
 
 export type PlanResult =
@@ -74,7 +106,14 @@ export type PlanResult =
    * No itinerary. `disconnected`: no chain of trains, same-station changes and official walking
    * connections joins the two stations.
    */
-  | { status: 'none'; reason: 'disconnected' | 'no-route' }
+  | {
+      status: 'none'
+      /**
+       * `no-service`: no train runs in the hours searched (the night, or a day without service).
+       * `out-of-range`: the date is outside the published timetable.
+       */
+      reason: 'disconnected' | 'no-route' | 'no-service' | 'out-of-range'
+    }
   | { status: 'ok'; journeys: Journey[] }
 
 /** What the planner needs: the services and, if any, the walking connections. */

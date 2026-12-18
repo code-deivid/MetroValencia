@@ -381,7 +381,37 @@ Requisitos del autor (17/12/2026).
   - Los tramos a pie van en la misma capa con un atributo por vértice: el shader dibuja guiones neutros a 10 px/s en lugar de chevrones a 24.
   - Bucle limitado a 30 fps, solo con itinerario, página visible y sin movimiento reducido (entonces quedan estáticas).
   - Las capas personalizadas no forman parte del documento de estilo: se vuelven a añadir tras cada carga completa (`style.load`), justo encima de la línea del itinerario.
-- **Pendiente del diseño de abajo**: RAPTOR con horarios y calendarios (Fase 3), estado en la URL y vista previa del recorrido.
+- **Pendiente del diseño de abajo**: estado en la URL y vista previa del recorrido. RAPTOR con horarios: hecho en la v2.
+
+### Implementado (v2, 18/12/2026): planificador con horarios
+
+- **Datos:** `service/trips.json` (versión de datos `r5`, ≈ 63 KiB, 7 KiB comprimido). Contiene todos los viajes de cada variante con su hora en cada parada. Formato y comprobaciones: [horarios.md](data/horarios.md) §7. Se descarga en la primera búsqueda (`loadPlannerData`) junto con `calendar.json`.
+- **Motor** (`domain/schedulePlanner.ts`, puro, `planScheduled`): RAPTOR sobre rutas = variante × patrón de tiempos. Con rondas ≤ 4 trenes.
+  - **Días de servicio:** el anterior (sus trenes pasadas las 24:00), el pedido y el siguiente (primer tren tras la noche). Cada día usa el único servicio que el calendario da a esa fecha, así que los festivos y las excepciones salen solos. Las horas cuentan desde «mediodía menos 12 h» (`serviceTime.ts`), también los días de cambio de hora.
+  - **Transbordos:**
+    - En la misma estación, al menos `CHANGE_MINUTES` (2 min). Es un margen nuestro: el GTFS no trae `transfers.txt`.
+    - A pie, solo las conexiones oficiales, con su `minTransferSeconds`. Nunca mientras están cerradas (`walkStatus`). Los días de cierre probable sin anunciar, el itinerario lo avisa (`unconfirmed`).
+    - Una espera entre dos trenes de más de `MAX_TRANSFER_WAIT` (60 min) no se ofrece; la búsqueda pasa a una salida posterior.
+  - **Alternativas:**
+    - El frente de Pareto (llegada × trenes) a la hora pedida; una opción con menos trenes entra si no llega más de 10 min (o un 30 %) después.
+    - Después, las dos salidas siguientes.
+    - Cada opción sale lo más tarde posible para la misma llegada (`tighten`).
+    - La recomendada va primero: la llegada más temprana, contando cada transbordo como 5 min. El resto va por hora de salida.
+  - **Marcas:** `last` cuando ninguna salida posterior del mismo día de servicio llega al destino. `nextDay` cuando el primer tren ya es del día siguiente.
+  - **Casos límite:** `out-of-range` (fuera de la vigencia), `no-service`, `same`, `disconnected`. Un trayecto solo a pie devuelve una única respuesta.
+- **Salida:** la misma estructura `Journey` que la v1. Así el mapa, el plano, los chevrones y la cámara no cambian.
+  - Cada tramo a bordo es un único tren real (`options` de un elemento), con su variante. Su destino es el del tren: se marcan los servicios parciales.
+  - `Journey.schedule` añade instantes de salida y llegada, la espera de cada tramo, la hora en cada parada, el día de servicio y las marcas.
+- **Estado y UI:**
+  - `stores/explore.ts`: `departure` («ahora» o día y hora), `instantAt` (hora de reloj de Valencia → instante) y una búsqueda asíncrona.
+  - Si los horarios no cargan, vuelve al itinerario teórico de la v1 y lo dice.
+  - El panel tiene un control segmentado y campos nativos de fecha y hora, limitados a la vigencia. Las opciones muestran salida → llegada, duración y las marcas «Último del día» y día siguiente.
+  - El resumen dice cuándo sale el primer tren. El diagrama pone la hora en cada estación clave, la espera antes de cada tren y la hora en las paradas plegadas.
+  - El aviso «Horario programado… no es información en tiempo real» va antes de cualquier hora. La barra móvil muestra salida → llegada.
+- **Pruebas:**
+  - `tests/unit/domain/schedulePlanner.spec.ts`: rutas reales. Cada hora se contrasta con los horarios por estación, que a su vez se comparan con el GTFS original.
+  - `checkTrips` (validación de datos).
+  - e2e de escritorio y móvil, con el reloj fijado (`fixClock`) para que «Salir ahora» no dependa del momento de la prueba.
 
 ### Diseño completo (horarios, Fase 3.5)
 

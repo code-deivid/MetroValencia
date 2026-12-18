@@ -55,10 +55,17 @@ function atLightness([, a, b]: Lab, L: number): string {
 
 const cache = new Map<string, string>()
 
+/**
+ * Plates kept on a chosen colour although white does not reach 4.5:1 on it: an aesthetic decision
+ * of the author (18/12/2026), documented in DESIGN.md («Placas de línea»). Line 1 only.
+ */
+export const PLATE_EXCEPTIONS: Readonly<Record<string, string>> = { '#FEC601': '#eab801' }
+
 /** Background of a line plate: the official colour, or its nearest darker shade that holds white. */
 export function plateFill(official: string): string {
   const key = official.toUpperCase()
-  if (key === '#FEC601') return '#eab801'
+  const chosen = PLATE_EXCEPTIONS[key]
+  if (chosen) return chosen
   const cached = cache.get(key)
   if (cached) return cached
   let fill = key

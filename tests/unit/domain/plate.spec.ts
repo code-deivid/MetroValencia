@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { PLATE_CONTRAST, PLATE_TEXT, plateFill } from '@/domain/plate'
+import { PLATE_CONTRAST, PLATE_EXCEPTIONS, PLATE_TEXT, plateFill } from '@/domain/plate'
 import { contrast } from '@/map/style/color'
 
 // Official colours of the ten lines (GTFS route_color), as on the tracks.
@@ -31,10 +31,18 @@ function hue(hex: string): number {
 }
 
 describe('line plates', () => {
-  it('white numbers reach WCAG AA on every plate', () => {
-    for (const color of Object.values(OFFICIAL)) {
+  it('white numbers reach WCAG AA on every plate but the documented exception', () => {
+    for (const [line, color] of Object.entries(OFFICIAL)) {
+      if (line === 'L1') continue
       expect(contrast(plateFill(color), PLATE_TEXT)).toBeGreaterThanOrEqual(PLATE_CONTRAST)
     }
+  })
+
+  it('keeps line 1 on the colour chosen by the author, the only exception (DESIGN.md)', () => {
+    expect(Object.keys(PLATE_EXCEPTIONS)).toEqual(['#FEC601'])
+    expect(plateFill(OFFICIAL.L1 ?? '')).toBe('#eab801')
+    // Below AA on purpose: recorded here so any change to it is deliberate.
+    expect(contrast(plateFill(OFFICIAL.L1 ?? ''), PLATE_TEXT)).toBeCloseTo(1.85, 2)
   })
 
   it('keeps the official colour when white already reads on it', () => {
@@ -43,8 +51,10 @@ describe('line plates', () => {
   })
 
   it('darkens the others only as far as needed, keeping their hue', () => {
-    const darkened = Object.values(OFFICIAL).filter((color) => plateFill(color) !== color)
-    expect(darkened).toHaveLength(8)
+    const darkened = Object.entries(OFFICIAL)
+      .filter(([line, color]) => line !== 'L1' && plateFill(color) !== color)
+      .map(([, color]) => color)
+    expect(darkened).toHaveLength(7)
     // Just past the threshold: no darker than it has to be.
     const contrasts = darkened.map((color) => contrast(plateFill(color), PLATE_TEXT))
     expect(Math.max(...contrasts)).toBeLessThan(PLATE_CONTRAST + 0.2)

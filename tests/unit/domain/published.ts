@@ -8,6 +8,7 @@ import type {
   WalkTransfer,
 } from '@/data/network'
 import { parseFareZone } from '@/domain/fareZones'
+import { decodeTrips, type ServiceCalendar } from '@/data/timetable'
 
 /** The network version published in public/data (what the app serves), for tests on real data. */
 const root = join(__dirname, '../../../public/data')
@@ -62,5 +63,13 @@ export function publishedTrack(): TrackGeometry {
     paths: read('geometry/variant-paths.json'),
     segments: new Map(segments.features.map((f) => [f.properties.id, f.geometry.coordinates])),
     anchors: read('geometry/station-positions.json'),
+  }
+}
+
+/** Calendar and trips of the published version, for the planner with timetables. */
+export function publishedSchedule() {
+  return {
+    calendar: read<ServiceCalendar>('service/calendar.json'),
+    trips: decodeTrips(read('service/trips.json')),
   }
 }

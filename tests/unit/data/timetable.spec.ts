@@ -16,7 +16,12 @@ import {
   type Departure,
 } from '@/domain/timetable'
 import { buildTimetables } from '../../../scripts/network/timetable.ts'
-import { checkTimetables, loadOutput, type NetworkOutput } from '../../../scripts/network/checks.ts'
+import {
+  checkTimetables,
+  checkTrips,
+  loadOutput,
+  type NetworkOutput,
+} from '../../../scripts/network/checks.ts'
 import { parseCsv } from '../../../scripts/lib/gtfs.ts'
 import { readZip } from '../../../scripts/lib/zip.ts'
 import type { Gtfs } from '../../../scripts/lib/gtfs.ts'
@@ -85,6 +90,16 @@ describe.skipIf(!published)('horarios publicados', () => {
     const broken: NetworkOutput = structuredClone(out)
     Object.values(broken.timetables[0]!.services)[0]![0]!.pop()
     expect(checkTimetables(broken).length).toBeGreaterThan(0)
+  })
+
+  it('los viajes por variante reproducen salida a salida los horarios por estación', () => {
+    const out = loadOutput(published!)
+    expect(checkTrips(out)).toEqual([])
+    // Un minuto de más en un patrón se detecta.
+    const broken: NetworkOutput = structuredClone(out)
+    const first = Object.values(broken.trips!.variants)[0]!
+    first.patterns[0]![1]! += 1
+    expect(checkTrips(broken).length).toBeGreaterThan(0)
   })
 
   it('reconocen festivos, laborables reducidos y días especiales', () => {

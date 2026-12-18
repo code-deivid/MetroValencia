@@ -8,6 +8,7 @@ import { useNetwork } from '@/stores/network'
 import { useExplore } from '@/stores/explore'
 import { useScreens, type Screen } from '@/composables/useScreens'
 import { useJourneySummary } from '@/composables/useJourneySummary'
+import { clockAt } from '@/domain/serviceTime'
 import LinePlate from '@/components/network/LinePlate.vue'
 import StationName from '@/components/station/StationName.vue'
 import WalkIcon from '@/components/ui/WalkIcon.vue'
@@ -163,7 +164,16 @@ onBeforeUnmount(() => {
               <template v-else>{{ t('mobile.planning') }}</template>
             </span>
             <span class="peek__meta tabular">
-              <template v-if="explore.journey">
+              <template v-if="explore.journey?.schedule"
+                >{{
+                  t('planner.times', {
+                    depart: clockAt(explore.journey.schedule.depart),
+                    arrive: clockAt(explore.journey.schedule.arrive),
+                  })
+                }}
+                · {{ summary.transfers(explore.journey) }}
+              </template>
+              <template v-else-if="explore.journey">
                 <template v-if="explore.journey.seconds"
                   >{{ t('planner.minutes', { n: summary.minutes(explore.journey) }) }} ·
                 </template>

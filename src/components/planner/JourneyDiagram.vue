@@ -9,6 +9,8 @@ import { item, must } from '@/domain/assert'
 import { mainRide, type Journey, type RideOption } from '@/domain/planner'
 import { rideDirection } from '@/domain/signage'
 import { walkMinutes } from '@/domain/walks'
+import { clockAt, MINUTE } from '@/domain/serviceTime'
+import { CHANGE_MINUTES } from '@/domain/schedulePlanner'
 import type { NetworkLine } from '@/data/network'
 import { lineColours } from '@/map/style/network'
 import LinePlate from '@/components/network/LinePlate.vue'
@@ -28,6 +30,10 @@ import StationName from '@/components/station/StationName.vue'
  * tram, the destination shown on the train (set like a platform sign) and
  * where to get off. The stations in between are in the diagram itself (folded), so the ride no
  * longer repeats the next stop in words.
+ *
+ * With a scheduled itinerary every key station carries its time (departure at the origin, arrival
+ * at a transfer and at the destination), each later train its departure and the wait before it,
+ * and each folded stop the time the train calls there. All scheduled, never live.
  */
 const props = defineProps<{ journey: Journey }>()
 const { t } = useI18n()
@@ -46,7 +52,9 @@ const steps = computed(() => {
     ),
     direction: rideDirection(ride, data),
   })
-  return props.journey.legs.map((leg) => {
+  const legTimes = props.journey.schedule?.legs ?? []
+  return props.journey.legs.map((leg, i) => {
+    const times = legTimes[i]
     if (leg.kind === 'walk') {
       const name = network.stationName(leg.to)
       const { transfer } = leg
@@ -56,6 +64,12 @@ const steps = computed(() => {
         name,
         minutes: walkMinutes(transfer),
         transfer,
+        times,
+        // Minutes counted before the next train (walk and margin), when one follows.
+        margin:
+          props.journey.legs[i + 1]?.kind === 'ride'
+            ? Math.ceil(transfer.minTransferSeconds / 60)
+            : null,
         color: undefined,
         contour: undefined,
       }
@@ -77,7 +91,12 @@ const steps = computed(() => {
         .filter((o) => !o.occasional || ride.occasional)
         .map(describe),
       between: ride.stops.slice(1, -1),
-      minutes: Math.max(1, Math.round(ride.seconds / 60)),
+      /** Scheduled time at each stop in between, in the same order. */
+      betweenTimes: times?.stops?.slice(1, -1) ?? [],
+      times,
+      minutes: times
+        ? Math.max(1, Math.round((times.arrive - times.depart) / MINUTE))
+        : Math.max(1, Math.round(ride.seconds / 60)),
     }
   })
 })
@@ -92,6 +111,22 @@ function actionAt(i: number): string {
 }
 
 const arrival = computed(() => item(props.journey.legs, -1).to)
+
+/** Time shown at the station where step `i` starts, or at the destination past the last one. */
+function timeAt(i: number): string | null {
+  const legs = props.journey.schedule?.legs
+  if (!legs) return null
+  const before = legs[i - 1]
+  const at = before ? before.arrive : legs[0]?.depart
+  return at === undefined ? null : clockAt(at)
+}
+
+/** The first change between two trains in the same station: where our margin is explained. */
+const firstChange = computed(() =>
+  props.journey.legs.findIndex(
+    (leg, i) => i > 0 && leg.kind === 'ride' && props.journey.legs[i - 1]?.kind === 'ride',
+  ),
+)
 
 function toggle(i: number) {
   const next = new Set(open.value)
@@ -141,6 +176,7 @@ const isCurrent = (id: string) => (explore.stationId === id ? 'true' : undefined
             <StationName :id="step.leg.from" />
           </button>
         </div>
+        <span v-if="timeAt(i)" class="row__time tabular">{{ timeAt(i) }}</span>
       </li>
 
       <!-- On foot to another station: no line, no colour, dashed like on the map. -->
@@ -162,6 +198,17 @@ const isCurrent = (id: string) => (explore.stationId === id ? 'true' : undefined
           </p>
           <p class="walk__time">
             {{ t('planner.walkTime', { min: step.minutes, m: step.transfer.meters }) }}
+          </p>
+          <p v-if="step.times" class="walk__time tabular">
+            {{
+              t('planner.walkTimes', {
+                depart: clockAt(step.times.depart),
+                arrive: clockAt(step.times.arrive),
+              })
+            }}
+          </p>
+          <p v-if="step.times && step.margin" class="ride__note">
+            {{ t('planner.walkMargin', { min: step.margin }) }}
           </p>
           <p v-if="step.transfer.walkBasis === 'estimated'" class="ride__note">
             {{ t('planner.walkEstimated') }}
@@ -188,6 +235,15 @@ const isCurrent = (id: string) => (explore.stationId === id ? 'true' : undefined
       >
         <span class="gutter" aria-hidden="true"><span class="rail rail--through" /></span>
         <div class="row__body ride">
+          <p v-if="step.times && i > 0" class="ride__when">
+            <strong class="tabular">{{ clockAt(step.times.depart) }}</strong>
+            <span>{{
+              step.times.wait ? t('planner.wait', { n: step.times.wait }) : t('planner.waitNone')
+            }}</span>
+          </p>
+          <p v-if="step.times && i === firstChange" class="ride__note">
+            {{ t('planner.changeMargin', { min: CHANGE_MINUTES }) }}
+          </p>
           <p class="ride__board">
             {{
               t(step.line.mode === 'metro' ? 'planner.boardMetro' : 'planner.boardTram', {
@@ -242,18 +298,25 @@ const isCurrent = (id: string) => (explore.stationId === id ? 'true' : undefined
             :aria-expanded="open.has(i)"
             @click="toggle(i)"
           >
-            {{ t('planner.ride', { n: step.ride.stops.length - 1, min: step.minutes }) }}
+            {{
+              t(step.times ? 'planner.rideScheduled' : 'planner.ride', {
+                n: step.ride.stops.length - 1,
+                min: step.minutes,
+              })
+            }}
             <ChevronDown aria-hidden="true" />
           </button>
           <p v-else class="ride__note">
-            {{ t('planner.rideOne', { min: step.minutes }) }}
+            {{
+              t(step.times ? 'planner.rideOneScheduled' : 'planner.rideOne', { min: step.minutes })
+            }}
           </p>
         </div>
       </li>
 
       <template v-if="step.kind === 'ride' && open.has(i)">
         <li
-          v-for="stop in step.between"
+          v-for="(stop, k) in step.between"
           :key="`${i}-${stop}`"
           class="row row--stop"
           :style="{ '--out': step.color, '--out-contour': step.contour }"
@@ -272,6 +335,9 @@ const isCurrent = (id: string) => (explore.stationId === id ? 'true' : undefined
               <StationName :id="stop" />
             </button>
           </div>
+          <span v-if="step.betweenTimes[k]" class="row__time row__time--stop tabular">{{
+            clockAt(step.betweenTimes[k] ?? 0)
+          }}</span>
         </li>
       </template>
     </template>
@@ -295,6 +361,7 @@ const isCurrent = (id: string) => (explore.stationId === id ? 'true' : undefined
           <StationName :id="arrival" />
         </button>
       </div>
+      <span v-if="timeAt(steps.length)" class="row__time tabular">{{ timeAt(steps.length) }}</span>
     </li>
   </ol>
 </template>
@@ -311,7 +378,7 @@ const isCurrent = (id: string) => (explore.stationId === id ? 'true' : undefined
 .row {
   position: relative;
   display: grid;
-  grid-template-columns: 2rem minmax(0, 1fr);
+  grid-template-columns: 2rem minmax(0, 1fr) auto;
   gap: var(--space-2);
   min-height: 2rem;
 }
@@ -442,6 +509,40 @@ const isCurrent = (id: string) => (explore.stationId === id ? 'true' : undefined
 
 .row--station .row__body {
   padding: 0.4375rem 0 0.25rem;
+}
+
+// Scheduled time, right-aligned on the station name's line.
+.row__time {
+  align-self: end;
+  padding-bottom: 0.3125rem;
+  color: var(--ink);
+  font-size: var(--text-md);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.row__time--stop {
+  align-self: center;
+  padding-bottom: 0;
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+// A later train: its departure and the wait on the platform before it.
+.ride__when {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  color: var(--ink-2);
+  font-size: var(--text-xs);
+  font-weight: 600;
+
+  strong {
+    color: var(--ink);
+    font-size: var(--text-md);
+    font-weight: 700;
+  }
 }
 
 .row__action {

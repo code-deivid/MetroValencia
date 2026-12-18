@@ -77,3 +77,50 @@ export async function loadTimetable(
   ])
   return { calendar, timetable }
 }
+
+/**
+ * Every trip of every variant with its time at each stop (service/trips.json), for the planner with
+ * timetables. Built by `scripts/network/trips.ts`; one small file (≈ 7 KiB gzip), fetched the first
+ * time an itinerary is searched.
+ */
+export interface VariantTrips {
+  /** Minutes from the first stop to each stop of the variant, one list per distinct pattern. */
+  patterns: number[][]
+  /** Service id → trips: pattern and first departure, in minutes of the service day. */
+  services: Map<string, { pattern: number; start: number }[]>
+}
+
+export type TripsData = Map<string, VariantTrips>
+
+interface RawTrips {
+  variants: Record<string, { patterns: number[][]; services: Record<string, number[][]> }>
+}
+
+export function decodeTrips(raw: unknown): TripsData {
+  const out: TripsData = new Map()
+  for (const [id, { patterns, services }] of Object.entries((raw as RawTrips).variants)) {
+    const decoded = new Map<string, { pattern: number; start: number }[]>()
+    for (const [service, rows] of Object.entries(services)) {
+      const trips: { pattern: number; start: number }[] = []
+      for (const [pattern = -1, ...deltas] of rows) {
+        if (!patterns[pattern]) throw new Error(`Bad trip row in ${id}`)
+        let start = 0
+        for (const delta of deltas) trips.push({ pattern, start: (start += delta) })
+      }
+      decoded.set(service, trips)
+    }
+    out.set(id, { patterns, services: decoded })
+  }
+  return out
+}
+
+export async function loadPlannerData(
+  baseUrl: string,
+  fetcher: typeof fetch = globalThis.fetch.bind(globalThis),
+): Promise<{ calendar: ServiceCalendar; trips: TripsData }> {
+  const [calendar, trips] = await Promise.all([
+    once(`${baseUrl}service/calendar.json`, (body) => body as ServiceCalendar, fetcher),
+    once(`${baseUrl}service/trips.json`, decodeTrips, fetcher),
+  ])
+  return { calendar, trips }
+}

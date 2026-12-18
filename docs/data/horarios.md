@@ -74,4 +74,26 @@ El filtro de dirección agrupa todas las líneas que salen hacia el mismo lado. 
 - **Solo programado.** Ni retrasos, ni cancelaciones, ni cambios posteriores a la publicación del GTFS. La ficha lo dice siempre y muestra la fecha de publicación.
 - **Estaciones cerradas.** En Fallas de 2026, FGV cerró Xàtiva y Colón de 12:30 a 14:30. El GTFS no lo refleja y los cierres de 2027 no están anunciados: la ficha mostrará salidas a esas horas. Está pendiente decidir cómo registrar avisos de estación.
 - **Caducidad.** Después del 30/06/2027 la ficha dice que no hay datos. Para actualizarlos: [red-ferroviaria.md](red-ferroviaria.md) §3.
-- **Para la Entrega F.** Estos archivos no identifican el viaje, así que no sirven para seguir un tren de una estación a otra. El planificador necesitará un archivo propio por viaje.
+- **Para la Entrega F.** Estos archivos no identifican el viaje, así que no sirven para seguir un tren de una estación a otra. El planificador usa su propio archivo de viajes (§7).
+
+## 7. Viajes por variante (Entrega F)
+
+`service/trips.json` lo usa el planificador con horarios (`scripts/network/trips.ts`, desde la versión de datos `r5`). Cada viaje conserva su hora en todas sus paradas.
+
+```jsonc
+{
+  "variants": {
+    "L3-…": {
+      // Minutos desde la salida de la primera parada hasta cada parada (uno por parada de la variante).
+      "patterns": [[0, 2, 4, 6, …]],
+      // service_id → [patrón, primera salida, incrementos…] (minutos del día de servicio, pueden pasar de 1440).
+      "services": { "3395": [[0, 330, 20, 20, 15, …]] }
+    }
+  }
+}
+```
+
+- 11.904 viajes y 214 patrones distintos en las 108 variantes: unos 63 KiB, 7 KiB comprimido.
+- La construcción se detiene si una hora tiene segundos o si las horas de un viaje retroceden.
+- `npm run data:validate` (`checkTrips`) reconstruye cada salida desde los viajes y la compara con los horarios por estación, salida a salida. Además comprueba que el total coincide con el del calendario y que cada patrón tiene una hora por parada sin retrocesos.
+- El planificador ([ARCHITECTURE.md](../ARCHITECTURE.md) §8 bis, v2) solo usa estas horas programadas. Los márgenes de transbordo son nuestros y se presentan como tales.

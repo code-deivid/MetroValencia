@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { trackErrors, waitForMap } from './helpers'
+import { fixClock, trackErrors, waitForMap } from './helpers'
 
 /** The schematic plan inside the app: same state as the map, its own camera. */
 
@@ -13,7 +13,9 @@ async function box(locator: Locator) {
   return rect
 }
 
-async function openPlan(page: Page, path = '/') {
+/** Opens the plan view, with the clock fixed inside the published timetable (`at`, ISO). */
+async function openPlan(page: Page, path = '/', at?: string) {
+  await fixClock(page, at)
   await page.goto(path)
   await page.getByRole('radio', { name: 'Plano' }).click()
   await expect(page.locator('.stage-plan')).toHaveAttribute('data-ready', 'true')
@@ -226,6 +228,66 @@ test.describe('schematic plan', () => {
     expect(errors).toEqual([])
   })
 
+  test('plans on the timetable of a chosen day: times, waits, real trains, never live', async ({
+    page,
+  }) => {
+    const errors = trackErrors(page)
+    await openPlan(page, '/planificar')
+    await choose(page, 'Origen', 'Llíria')
+    await choose(page, 'Destino', 'Dr. Lluch')
+    await page.getByRole('radio', { name: 'Elegir día y hora' }).click()
+    await page.getByTestId('planner-date').fill('2026-12-25')
+    await page.getByTestId('planner-time').fill('10:00')
+    await page.getByTestId('planner-time').blur()
+    await page.getByRole('button', { name: 'Buscar trayecto' }).click()
+
+    // Labelled as scheduled, with the day asked for.
+    await expect(page.getByTestId('planner-scheduled')).toContainText(
+      'No es información en tiempo real',
+    )
+    await expect(
+      page.getByText('Saliendo el viernes, 25 de diciembre desde las 10:00'),
+    ).toBeVisible()
+    // Several departures, each with its times; the chosen one sums up and fills the diagram.
+    const options = page.getByRole('radiogroup', { name: 'Itinerarios' }).getByRole('radio')
+    expect(await options.count()).toBeGreaterThan(1)
+    await expect(options.first()).toContainText(/\d\d:\d\d\s*→\s*\d\d:\d\d/)
+    const summary = page.getByTestId('planner-summary')
+    await expect(summary).toContainText(/^10:\d\d → \d\d:\d\d/)
+    await expect(summary).toContainText('después de la hora elegida')
+    const diagram = page.getByRole('list', { name: 'Diagrama del itinerario' })
+    await expect(diagram).toContainText(/Espera \d+ min/)
+    await expect(diagram).toContainText('Torrent Avinguda')
+    await expect(diagram.locator('.row__time').first()).toHaveText(/^10:\d\d$/)
+    // The folded stops carry the time the train calls there.
+    await diagram
+      .getByRole('button', { name: /paradas · \d+ min/ })
+      .first()
+      .click()
+    expect(await diagram.locator('.row__time--stop').count()).toBeGreaterThan(5)
+    // Another option redraws the plan with its own lines.
+    await expect.poll(() => routeStops(page)).toContain('origin:S54')
+    await options.nth(1).click()
+    await expect(options.nth(1)).toHaveAttribute('aria-checked', 'true')
+    await expect(page.locator('.route')).toHaveAttribute('data-animating', 'true')
+    expect(errors).toEqual([])
+  })
+
+  test('a day outside the published timetable says so', async ({ page }) => {
+    await openPlan(page, '/planificar')
+    await choose(page, 'Origen', 'Colón')
+    await choose(page, 'Destino', 'Benimaclet')
+    await page.getByRole('radio', { name: 'Elegir día y hora' }).click()
+    // The field is bounded by the timetable; a date typed past it still gets an answer.
+    await expect(page.getByTestId('planner-date')).toHaveAttribute('max', '2027-06-30')
+    await page.getByTestId('planner-date').fill('2027-07-15')
+    await page.getByRole('button', { name: 'Buscar trayecto' }).click()
+    await expect(page.getByRole('heading', { name: 'Fuera del horario publicado' })).toBeVisible()
+    await expect(
+      page.getByText(/cubre del 13 de diciembre de 2026 al 30 de junio de 2027/),
+    ).toBeVisible()
+  })
+
   test('transfers keep each line colour; walks have their own dashes', async ({ page }) => {
     await openPlan(page, '/planificar')
     await choose(page, 'Origen', 'Paterna')
@@ -246,11 +308,12 @@ test.describe('schematic plan', () => {
   })
 
   test('draws a train that runs on another line (L7 to Machado) whole', async ({ page }) => {
-    await openPlan(page, '/planificar')
+    // These trains run in the evening only (from 21:45 on the timetable of 18 December).
+    await openPlan(page, '/planificar', '2026-12-18T21:50:00+01:00')
     await choose(page, 'Origen', 'Torrent Avinguda')
     await choose(page, 'Destino', 'Machado')
     await page.getByRole('button', { name: 'Buscar trayecto' }).click()
-    await page.getByRole('radio', { name: /^Directo/ }).click()
+    await page.locator('.option', { hasText: 'Directo' }).first().click()
     await expect.poll(() => routeStops(page)).toContain('destination:S66')
     expect(await routeStops(page)).toHaveLength(15)
     await expect(page.locator('.route .core')).toHaveCount(1)

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { trackErrors, waitForMap } from './helpers'
+import { fixClock, trackErrors, waitForMap } from './helpers'
 
 /** No page scroll in either direction: the map and the screens scroll on their own. */
 async function pageScroll(page: Page) {
@@ -18,6 +18,11 @@ async function search(page: Page, text: string) {
 }
 
 test.describe('mobile', () => {
+  // «Leave now» itineraries: always at the same moment of the published timetable.
+  test.beforeEach(async ({ page }) => {
+    await fixClock(page)
+  })
+
   test('opens on a full-screen map, with no bottom panel', async ({ page }) => {
     const errors = trackErrors(page)
     await page.goto('/')
@@ -223,7 +228,8 @@ test.describe('mobile', () => {
     await searchButton.tap()
     await expect(planner).toBeHidden()
     await page.getByRole('button', { name: 'Planificar' }).tap()
-    await expect(page.locator('.sign__name')).toHaveText('Marítim')
+    // At 10:00 the next tram ends early, at Tarongers - Ernest Lluch (a partial service).
+    await expect(page.locator('.sign__name')).toHaveText('Tarongers - Ernest Lluch')
     expect(await pageScroll(page)).toEqual([0, 0])
   })
 
@@ -258,6 +264,8 @@ test.describe('mobile', () => {
     const peek = page.locator('.peek')
     await expect(peek).toContainText('Benimaclet → Aeroport')
     await expect(peek.locator('[data-landmark="airport"]')).toBeVisible()
+    // Scheduled departure and arrival, in the bar itself.
+    await expect(peek).toContainText(/\d\d:\d\d\s*→\s*\d\d:\d\d/)
     // On the plan the itinerary is drawn and animated; the plane follows the name.
     await page.getByRole('radio', { name: 'Plano' }).tap()
     await expect(page.locator('.route')).toHaveAttribute('data-animating', 'true')
@@ -266,6 +274,39 @@ test.describe('mobile', () => {
     await peek.getByRole('button', { name: 'Ver el itinerario' }).tap()
     await expect(planner.getByRole('list', { name: 'Diagrama del itinerario' })).toBeVisible()
     await expect(planner.getByText(/Siguiente parada/)).toHaveCount(0)
+    expect(errors).toEqual([])
+  })
+
+  test('a chosen day and time fit the screen, and the answer keeps its times', async ({ page }) => {
+    const errors = trackErrors(page)
+    await page.goto('/planificar')
+    await waitForMap(page)
+    const planner = page.getByRole('dialog', { name: 'Planificar trayecto' })
+    for (const [label, text, name] of [
+      ['Origen', 'castel', /Castelló/],
+      ['Destino', 'rafel', /Rafelbunyol/],
+    ] as const) {
+      const box = planner.getByRole('combobox', { name: label, exact: true })
+      await box.tap()
+      await box.fill(text)
+      await page.getByRole('option', { name }).first().tap()
+    }
+    await planner.getByRole('radio', { name: 'Elegir día y hora' }).tap()
+    await planner.getByTestId('planner-date').fill('2026-12-18')
+    await planner.getByTestId('planner-time').fill('23:15')
+    await planner.getByTestId('planner-time').blur()
+    expect(await pageScroll(page)).toEqual([0, 0])
+    const fields = await planner.locator('.when__fields').boundingBox()
+    expect(fields && fields.x + fields.width).toBeLessThanOrEqual(page.viewportSize()?.width ?? 0)
+    await planner.getByRole('button', { name: 'Buscar trayecto' }).tap()
+    await expect(planner).toBeHidden()
+    const peek = page.locator('.peek')
+    await expect(peek).toContainText(/\d\d:\d\d\s*→\s*\d\d:\d\d/)
+    // No trains left that night: the directions say when the first one leaves.
+    await peek.getByRole('button', { name: 'Ver el itinerario' }).tap()
+    await expect(planner.getByTestId('planner-summary')).toContainText(
+      'Ese día ya no quedan trenes',
+    )
     expect(errors).toEqual([])
   })
 

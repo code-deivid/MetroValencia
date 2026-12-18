@@ -159,9 +159,17 @@ Datos, reglas y comprobaciones: [docs/data/horarios.md](docs/data/horarios.md). 
 - [ ] Avisos de estación cerrada (Fallas: Xàtiva y Colón), que el GTFS no recoge
 - [ ] **Vías y andenes.** Empezar por Alboraia Palmaret con las fotos del autor. Solo asignaciones verificadas
 
-## Fase 3.5 — Planificador y navegación animada (Entrega F, no empezada; el dibujo del trayecto ya existe)
+## Fase 3.5 — Planificador y navegación animada (Entrega F, hecha el 18/12/2026, pendiente de aprobación)
 
-Diseño técnico: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) («Planificador y navegación animada»).
+Diseño técnico: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) («Planificador y navegación animada», «Implementado (v2)»).
+
+**Estado (18/12/2026):**
+
+- Hecho: puntos 1, 3, 5, 6, 9 y 10. Del 2, 4 y 8 ya estaba hecho todo lo necesario: las entradas, el dibujo, los chevrones y su rendimiento no cambian.
+- Pendiente:
+  - Estado en la URL (`fecha`, `hora`).
+  - Vista previa voluntaria del recorrido (punto 7).
+  - Avisos de estación cerrada: el GTFS no los trae ([docs/data/horarios.md](docs/data/horarios.md) §6).
 
 1. Motor de rutas RAPTOR sobre el GTFS (servicios, variantes, calendarios y correspondencias del GTFS); la infraestructura OSM solo dibuja el trayecto.
 2. Origen y destino entre las 143 estaciones desde el mapa, el buscador, el diagrama de línea, la ficha de estación y el panel del planificador; intercambio.

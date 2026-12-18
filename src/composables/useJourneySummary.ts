@@ -10,6 +10,11 @@ export function useJourneySummary() {
   const lineById = (id: string) => network.data?.lines.find((l) => l.id === id)
   const minutes = (j: Journey) => Math.max(1, Math.round(j.seconds / 60))
   const walkingMinutes = (j: Journey) => Math.max(1, Math.round(j.walkSeconds / 60))
+  /** Scheduled door-to-door minutes: first departure to arrival, waits and transfers included. */
+  const duration = (j: Journey) =>
+    j.schedule
+      ? Math.max(1, Math.round((j.schedule.arrive - j.schedule.depart) / 60_000))
+      : minutes(j)
 
   /** How many trains, in words. Walking to the first train is not a transfer, nor a direct ride. */
   function transfers(j: Journey): string {
@@ -24,5 +29,5 @@ export function useJourneySummary() {
   const legLines = (j: Journey) =>
     j.legs.map((leg) => (leg.kind === 'ride' ? (lineById(mainRide(leg).line) ?? null) : null))
 
-  return { lineById, minutes, walkingMinutes, transfers, legLines }
+  return { lineById, minutes, walkingMinutes, transfers, legLines, duration }
 }

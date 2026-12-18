@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto'
 import { PARALLEL_METERS, pointAt, type RenderPath, type RenderStation } from './render.ts'
 import { licenseOf } from './licenses.ts'
 import { rowMinutes, type StationTimetable, type TimetableIndex } from './timetable.ts'
+import type { TripsFile } from './trips.ts'
 import type { TransferGeometry, TransferRecord } from './transfers.ts'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -50,6 +51,8 @@ export interface NetworkOutput {
   }
   timetableIndex: TimetableIndex
   timetables: StationTimetable[]
+  /** Viajes por variante (r5); ausente en versiones anteriores. */
+  trips?: TripsFile
   segments: {
     type: string
     features: {
@@ -106,6 +109,9 @@ export function loadOutput(dir: string): NetworkOutput {
     calendar: read('service/calendar.json'),
     timetableIndex,
     timetables: Object.keys(timetableIndex.files).map((name) => read(name) as StationTimetable),
+    trips: existsSync(join(dir, 'service/trips.json'))
+      ? (read('service/trips.json') as TripsFile)
+      : undefined,
     segments: read('geometry/segments.geojson'),
     paths: read('geometry/variant-paths.json'),
     positions: read('geometry/station-positions.json'),
@@ -361,6 +367,7 @@ export function checkOutput(out: NetworkOutput): CheckResult {
     errors.push('Conexiones a pie y representaciones no coinciden')
 
   errors.push(...checkTimetables(out))
+  errors.push(...checkTrips(out))
 
   // Licencias: los archivos de servicio no llevan geometría derivada de OSM
   for (const [name, info] of Object.entries(out.manifest.files)) {
@@ -420,6 +427,63 @@ export function checkTimetables(
             `${v.id}: ${n} salidas en ${v.stops[i]} (servicio ${service}), hay ${trips} viajes`,
           )
       }
+  return errors
+}
+
+/**
+ * Viajes: reproducen salida a salida los horarios por estación (que ya se contrastan con el GTFS) y
+ * cada patrón tiene una hora por parada, sin retrocesos.
+ */
+export function checkTrips(
+  out: Pick<NetworkOutput, 'variants' | 'calendar' | 'timetables' | 'trips'>,
+): string[] {
+  const errors: string[] = []
+  if (!out.trips) return ['Falta service/trips.json']
+  const variants = new Map(out.variants.map((v) => [v.id, v]))
+  const fromTrips = new Map<string, number>()
+  let trips = 0
+  for (const [id, { patterns, services }] of Object.entries(out.trips.variants)) {
+    const v = variants.get(id)
+    if (!v) {
+      errors.push(`viajes: variante inexistente ${id}`)
+      continue
+    }
+    for (const p of patterns)
+      if (p.length !== v.stops.length || p[0] !== 0 || p.some((m, i) => i > 0 && m < p[i - 1]!))
+        errors.push(`${id}: patrón de horas no válido`)
+    for (const [service, rows] of Object.entries(services))
+      for (const row of rows) {
+        const pattern = patterns[row[0]!]
+        if (!pattern) {
+          errors.push(`${id}: patrón inexistente`)
+          continue
+        }
+        for (const start of rowMinutes(row)) {
+          trips++
+          for (let i = 0; i < pattern.length - 1; i++) {
+            const key = `${id}|${i}|${service}|${start + pattern[i]!}`
+            fromTrips.set(key, (fromTrips.get(key) ?? 0) + 1)
+          }
+        }
+      }
+  }
+  const total = out.calendar.services.reduce((s, x) => s + x.trips, 0)
+  if (trips !== total)
+    errors.push(`viajes: ${trips} en service/trips.json, el calendario suma ${total}`)
+  const fromStations = new Map<string, number>()
+  for (const t of out.timetables)
+    for (const [service, rows] of Object.entries(t.services))
+      for (const row of rows) {
+        const [variant, index] = t.calls[row[0]!] ?? []
+        for (const minute of rowMinutes(row)) {
+          const key = `${variant}|${index}|${service}|${minute}`
+          fromStations.set(key, (fromStations.get(key) ?? 0) + 1)
+        }
+      }
+  let differ = 0
+  for (const key of new Set([...fromTrips.keys(), ...fromStations.keys()]))
+    if (fromTrips.get(key) !== fromStations.get(key)) differ++
+  if (differ) errors.push(`viajes: ${differ} salidas no coinciden con los horarios por estación`)
   return errors
 }
 

@@ -1,7 +1,10 @@
 import { defineStore } from 'pinia'
 import { computed, markRaw, ref, shallowRef } from 'vue'
 import { loadTrackGeometry, type TrackGeometry } from '@/data/network'
+import { loadPlannerData } from '@/data/timetable'
 import { planJourneys, type Journey, type PlanResult } from '@/domain/planner'
+import { planScheduled, type ScheduleData } from '@/domain/schedulePlanner'
+import { instantAt } from '@/domain/serviceTime'
 import { router } from '@/router'
 import { useNetwork } from './network'
 import { useUi } from './ui'
@@ -16,6 +19,12 @@ export type CameraTarget =
 
 export type TrackStatus = 'idle' | 'loading' | 'ready' | 'error'
 
+/** When to leave: now (at the moment of searching) or at a chosen date and time (Europe/Madrid). */
+export type Departure = { mode: 'now' } | { mode: 'at'; date: string; time: string }
+
+/** Timetable data of the planner: loaded on the first search. */
+export type ScheduleStatus = 'idle' | 'loading' | 'ready' | 'error'
+
 export const useExplore = defineStore('explore', () => {
   const network = useNetwork()
   const ui = useUi()
@@ -26,6 +35,13 @@ export const useExplore = defineStore('explore', () => {
   const destination = ref<string | null>(null)
   const result = shallowRef<PlanResult | null>(null)
   const activeJourney = ref(0)
+  const departure = ref<Departure>({ mode: 'now' })
+  /** The departure instant the result on screen answers, and whether it was «now». */
+  const requestedAt = ref<number | null>(null)
+  const requestedMode = ref<Departure['mode']>('now')
+  const schedule = shallowRef<ScheduleData | null>(null)
+  const scheduleStatus = ref<ScheduleStatus>('idle')
+  const searching = ref(false)
 
   /** Track geometry, loaded the first time an itinerary is drawn. */
   const track = shallowRef<TrackGeometry | null>(null)
@@ -88,13 +104,34 @@ export const useExplore = defineStore('explore', () => {
     const answered = result.value !== null
     ;[origin.value, destination.value] = [destination.value, origin.value]
     result.value = null
-    if (answered) search()
+    if (answered) void search()
   }
 
   function clearPlan() {
     origin.value = null
     destination.value = null
     result.value = null
+  }
+
+  /** A new departure time puts the answer away, like a new station. */
+  function setDeparture(value: Departure) {
+    departure.value = value
+    result.value = null
+  }
+
+  async function ensureSchedule(): Promise<ScheduleData | null> {
+    if (schedule.value) return schedule.value
+    const data = network.data
+    if (!data) return null
+    scheduleStatus.value = 'loading'
+    try {
+      schedule.value = markRaw(await loadPlannerData(data.baseUrl))
+      scheduleStatus.value = 'ready'
+    } catch (error) {
+      if (import.meta.env.DEV) console.warn('[schedule]', error)
+      scheduleStatus.value = 'error'
+    }
+    return schedule.value
   }
 
   /**
@@ -120,15 +157,33 @@ export const useExplore = defineStore('explore', () => {
     return null
   })
 
-  /** Calculates the itinerary between the two chosen stations and frames it. */
-  function search(): PlanResult | null {
+  /**
+   * Calculates the itinerary between the two chosen stations, on the scheduled trips at the chosen
+   * time, and frames it. Without the timetable file (offline, an error) it falls back to the
+   * theoretical itinerary, labelled as such.
+   */
+  async function search(): Promise<PlanResult | null> {
     activeJourney.value = 0
     const data = network.data
-    if (!origin.value || !destination.value || !data || specialStop.value) {
+    const [from, to] = [origin.value, destination.value]
+    if (!from || !to || !data || specialStop.value) {
       result.value = null
       return null
     }
-    result.value = markRaw(planJourneys(origin.value, destination.value, data))
+    searching.value = true
+    const timetables = await ensureSchedule()
+    searching.value = false
+    // The stations changed while the timetables were loading: that search is no longer asked.
+    if (from !== origin.value || to !== destination.value) return null
+    const at =
+      departure.value.mode === 'now'
+        ? Date.now()
+        : instantAt(departure.value.date, departure.value.time)
+    requestedAt.value = timetables ? at : null
+    requestedMode.value = departure.value.mode
+    result.value = markRaw(
+      timetables ? planScheduled(from, to, at, data, timetables) : planJourneys(from, to, data),
+    )
     if (result.value.status === 'ok') {
       lineId.value = null
       void ensureTrack()
@@ -180,6 +235,14 @@ export const useExplore = defineStore('explore', () => {
     destination,
     result,
     activeJourney,
+    departure,
+    requestedAt,
+    requestedMode,
+    scheduleCalendar: computed(() => schedule.value?.calendar ?? null),
+    ensureSchedule,
+    scheduleStatus,
+    searching,
+    setDeparture,
     journey,
     track,
     trackStatus,

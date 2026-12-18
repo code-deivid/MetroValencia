@@ -1,6 +1,6 @@
 {
-  "version": "gb72fdd7b-o20261215-r4",
-  "generatedAt": "2026-12-17T17:30:02.991Z",
+  "version": "gb72fdd7b-o20261215-r5",
+  "generatedAt": "2026-12-18T11:36:43.345Z",
   "sources": {
     "gtfs": {
       "file": "metrovalencia.zip",
@@ -54,6 +54,11 @@
     "service/calendar.json": {
       "bytes": 2778,
       "sha256": "3068d32a34fca2995ddbb9760aadacd5bb347baef11254ed06594651febb65ab",
+      "license": "MITRAMS-NAP"
+    },
+    "service/trips.json": {
+      "bytes": 64542,
+      "sha256": "e6458a2e82527f674b31d46f23bc1bbe589bbc665c1428bb3adbcecd7d256fb9",
       "license": "MITRAMS-NAP"
     },
     "service/transfers.json": {

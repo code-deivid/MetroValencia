@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { trackErrors, waitForMap } from './helpers'
+import { fixClock, trackErrors, waitForMap } from './helpers'
 
 /** Chooses a station in a combobox by typing part of its name and pressing Enter. */
 async function choose(page: Page, label: string, text: string) {
@@ -11,6 +11,7 @@ async function choose(page: Page, label: string, text: string) {
 }
 
 async function plan(page: Page, from: string, to: string) {
+  await fixClock(page)
   await page.goto('/planificar')
   await waitForMap(page)
   await choose(page, 'Origen', from)
@@ -165,7 +166,7 @@ test.describe('planner', () => {
   test('Colón → Benimaclet is a direct ride, and reverses when swapped', async ({ page }) => {
     const errors = trackErrors(page)
     await plan(page, 'colon', 'benimaclet')
-    await expect(page.getByText('Itinerario teórico.')).toBeVisible()
+    await expect(page.getByText('Horario programado.')).toBeVisible()
     await expect(page.getByText('Directo').first()).toBeVisible()
     await expect(diagram(page).getByRole('button').first()).toHaveText('Colón')
     await page.getByRole('button', { name: 'Intercambiar origen y destino' }).click()
@@ -191,8 +192,11 @@ test.describe('planner', () => {
     await expect(d.getByText('Sube al metro de la Línea 3')).toBeVisible()
     await expect(walk).toContainText('Camina por el pasillo subterráneo hasta Alacant')
     await expect(walk).toContainText('≈ 3 min a pie · unos 260 m')
-    // Official time and no need to validate again: nothing to warn about.
-    await expect(walk.locator('.ride__note')).toHaveCount(0)
+    // Official time and no need to validate again: only the minutes counted before the tram.
+    await expect(walk).not.toContainText('Tiempo estimado')
+    await expect(walk).not.toContainText('valida de nuevo')
+    await expect(walk).toContainText('se cuentan 5 min hasta el siguiente tren')
+    await expect(walk).toContainText(/De \d\d:\d\d a \d\d:\d\d/)
     await expect(d.getByText('Llegas a pie a')).toBeVisible()
     await expect(d.getByText('Sube al tranvía de la Línea 10')).toBeVisible()
     await expect(d.locator('.sign__name').last()).toHaveText('Natzaret')
@@ -222,7 +226,7 @@ test.describe('planner', () => {
     await expect(diagram(page).locator('.ride')).toHaveCount(0)
   })
 
-  test('Natzaret → Bétera says when a walk leaves the network, and offers another way', async ({
+  test('Natzaret → Bétera says when a walk leaves the network, and offers later trains', async ({
     page,
   }) => {
     await plan(page, 'natzaret', 'betera')
@@ -230,8 +234,13 @@ test.describe('planner', () => {
     await expect(walk).toContainText('Camina por la calle hasta Pl. Espanya')
     await expect(walk).toContainText('Tiempo estimado por la distancia')
     await expect(walk).toContainText('antes de 20 minutos')
+    // The next departures, each with its own times.
+    const first = await page.getByTestId('planner-summary').locator('strong').first().textContent()
     await page.locator('.option').nth(1).click()
-    await expect(walk).toContainText('Camina por el pasillo subterráneo hasta Xàtiva')
+    await expect(page.getByTestId('planner-summary').locator('strong').first()).not.toHaveText(
+      first ?? '',
+    )
+    await expect(walk).toContainText('Camina por la calle hasta Pl. Espanya')
   })
 
   test('same origin and destination, and clearing', async ({ page }) => {
@@ -248,15 +257,18 @@ test.describe('planner', () => {
     const d = diagram(page)
     const sign = d.locator('.sign__name')
     await expect(d.getByText('Sube al tranvía de la Línea 6')).toBeVisible()
+    // Each option is one real train. At 10:00 the first one ends early, at Tarongers - Ernest
+    // Lluch, and says it is a partial service; the next one runs to Marítim.
+    await expect(sign).toHaveText('Tarongers - Ernest Lluch')
+    await expect(d.getByText(/Servicio parcial: termina antes de Marítim/)).toBeVisible()
+    await page.locator('.option').nth(1).click()
     await expect(sign).toHaveText('Marítim')
     await expect(d.getByText('En carteles antiguos: Marítim-Serrería')).toBeVisible()
     // The stations in between are in the diagram: no «Siguiente parada» sentence.
     await expect(page.getByText(/Siguiente parada/)).toHaveCount(0)
     await expect(d.getByRole('listitem').last()).toHaveText(/Baja en\s*Benimaclet/)
-    // The partial service is its own alternative, not part of the destination.
-    await expect(d.getByText('Dirección Tarongers - Ernest Lluch')).toBeVisible()
     // Still honest about what it is.
-    await expect(page.getByText('Itinerario teórico.')).toBeVisible()
+    await expect(page.getByText('Horario programado.')).toBeVisible()
 
     await page.getByRole('button', { name: 'Intercambiar origen y destino' }).click()
     await expect(sign).toHaveText('Tossal del Rei')
