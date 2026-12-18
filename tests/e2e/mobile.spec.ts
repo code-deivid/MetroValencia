@@ -233,6 +233,26 @@ test.describe('mobile', () => {
     expect(await pageScroll(page)).toEqual([0, 0])
   })
 
+  test('a shared link opens the itinerary; the preview runs over the map with its controls', async ({
+    page,
+  }) => {
+    const errors = trackErrors(page)
+    await page.goto('/planificar?de=S54&a=S67&fecha=2026-12-25&hora=10:00&opcion=2')
+    const planner = page.getByRole('dialog', { name: 'Planificar trayecto' })
+    await expect(planner.getByTestId('planner-summary')).toContainText(/10:48\s*→\s*11:46/)
+    await planner.getByTestId('preview-start').tap()
+    // The sheet folds away: the preview runs on the map, its controls over the bar.
+    await expect(planner).toBeHidden()
+    const peek = page.locator('.peek')
+    await expect(peek.getByTestId('preview-step')).toHaveText('Etapa 1 de 2')
+    await expect(peek.getByText('no indica dónde están los trenes')).toBeVisible()
+    await expect(page).toHaveURL(/de=S54&a=S67&fecha=2026-12-25&hora=10:00&opcion=2/)
+    await peek.getByTestId('preview-stop').tap()
+    await expect(peek.getByTestId('preview-controls')).toHaveCount(0)
+    expect(await pageScroll(page)).toEqual([0, 0])
+    expect(errors).toEqual([])
+  })
+
   test('Benimaclet → Aeroport by touch: the plane, the search button and the plan', async ({
     page,
   }) => {

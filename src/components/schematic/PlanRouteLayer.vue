@@ -2,6 +2,8 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { LANE_WIDTH } from '@/domain/schematic'
 import type { PlanRideLeg, PlanRoute } from '@/domain/schematicRoute'
+import { useExplore } from '@/stores/explore'
+import { usePreviewCaption } from '@/composables/usePreviewCaption'
 
 /**
  * An itinerary on the plan: each ride in its line's colour over a paper casing, the walks in
@@ -12,6 +14,10 @@ import type { PlanRideLeg, PlanRoute } from '@/domain/schematicRoute'
  * - The loop runs only while `animate` holds (the plan is the view on screen, motion allowed) and
  *   the page is visible, capped at 30 fps. Otherwise the marks stay still, still showing direction.
  * - The walks' dashes advance with a CSS animation, slower than the trains, paused the same way.
+ *
+ * The route preview (stores/explore) runs the same marker as the map along the drawn paths: the
+ * leg in focus stays, the others step back. Its position is read from the path itself, so it
+ * follows every curve; per frame only one transform changes.
  */
 const props = defineProps<{ route: PlanRoute; animate: boolean }>()
 
@@ -29,6 +35,28 @@ const rides = computed(() => props.route.legs.filter((l): l is PlanRideLeg => l.
 const width = (leg: PlanRideLeg) => LANE_WIDTH[leg.mode] * ROUTE_SCALE
 
 const group = ref<SVGGElement | null>(null)
+
+// Route preview -----------------------------------------------------------------------------------
+
+const explore = useExplore()
+const caption = usePreviewCaption()
+/** Journey leg index of each drawn leg (the plan's legs follow the journey's). */
+const legIndex = (leg: PlanRoute['legs'][number]) => props.route.legs.indexOf(leg)
+const focusLeg = computed(() => caption.value?.leg ?? -1)
+const dim = (leg: PlanRoute['legs'][number]) =>
+  focusLeg.value >= 0 && legIndex(leg) !== focusLeg.value
+const marker = computed(() => {
+  const p = explore.preview
+  const c = caption.value
+  const host = group.value
+  if (!p || !c || !host) return null
+  const path = host.querySelector<SVGPathElement>(`[data-leg="${c.leg}"]`)
+  if (!path) return null
+  const length = path.getTotalLength()
+  const along = p.phase === 'done' ? length : p.phase === 'hold' ? 0 : p.progress * length
+  const point = path.getPointAtLength(along)
+  return { x: point.x, y: point.y, label: c.label, tone: c.tone, accent: c.accent }
+})
 const marks = ref<SVGGElement | null>(null)
 
 interface Track {
@@ -158,6 +186,7 @@ const KIND_R = { origin: 8, destination: 9, transfer: 7.5, stop: 4.4 } as const
       v-for="(leg, i) in rides"
       :key="`casing${i}`"
       class="casing"
+      :class="{ 'is-dim': dim(leg) }"
       :d="leg.d"
       :stroke-width="width(leg) + 7"
     />
@@ -165,15 +194,23 @@ const KIND_R = { origin: 8, destination: 9, transfer: 7.5, stop: 4.4 } as const
       v-for="(leg, i) in rides"
       :key="`core${i}`"
       class="core"
+      :class="{ 'is-dim': dim(leg) }"
       :d="leg.d"
       :stroke="leg.color"
       :stroke-width="width(leg)"
       :data-line="leg.line"
+      :data-leg="legIndex(leg)"
     />
     <template v-for="(leg, i) in route.legs" :key="`walk${i}`">
       <template v-if="leg.kind === 'walk'">
-        <path class="walk-bed" :d="leg.d" />
-        <path class="walk-leg" :d="leg.d" :data-walk="leg.transfer" />
+        <path class="walk-bed" :class="{ 'is-dim': dim(leg) }" :d="leg.d" />
+        <path
+          class="walk-leg"
+          :class="{ 'is-dim': dim(leg) }"
+          :d="leg.d"
+          :data-walk="leg.transfer"
+          :data-leg="i"
+        />
       </template>
     </template>
     <g ref="marks" class="chevrons" />
@@ -202,6 +239,22 @@ const KIND_R = { origin: 8, destination: 9, transfer: 7.5, stop: 4.4 } as const
         r="3.1"
       />
     </g>
+    <!-- Route preview: a ring and its label, like the map's. Not a train. -->
+    <g
+      v-if="marker"
+      class="preview"
+      :data-tone="marker.tone"
+      data-testid="plan-preview"
+      :transform="`translate(${marker.x} ${marker.y})`"
+      :style="{ '--preview-accent': marker.accent }"
+    >
+      <g class="preview__body">
+        <circle class="preview__pulse" r="13" />
+        <circle class="preview__ring" r="9" />
+        <circle class="preview__dot" r="3.6" />
+        <text class="preview__label" x="17" y="4.5">{{ marker.label }}</text>
+      </g>
+    </g>
   </g>
 </template>
 
@@ -221,6 +274,74 @@ const KIND_R = { origin: 8, destination: 9, transfer: 7.5, stop: 4.4 } as const
 
 .casing {
   stroke: var(--paper);
+}
+
+// The legs the preview is not on step back (200 ms, ease-out); the walks' dashes too.
+.casing,
+.core,
+.walk-bed,
+.walk-leg {
+  transition: opacity 200ms var(--ease-out);
+}
+
+.is-dim {
+  opacity: 0.3;
+}
+
+// Never smaller on screen than at scale 1: zoomed out, the marker and its label keep their size.
+.preview__body {
+  transform: scale(max(1, calc(1 / var(--plan-k, 1))));
+}
+
+.preview__ring {
+  fill: var(--paper-raised);
+  stroke: var(--preview-accent, var(--ink));
+  stroke-width: 4;
+}
+
+.preview__dot {
+  fill: var(--ink);
+}
+
+.preview__pulse {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 3;
+  opacity: 0;
+}
+
+// A change of train: one pulse as the hold starts, never a loop.
+.preview[data-tone='transfer'] .preview__pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: plan-pulse 1s var(--ease-out) 1;
+}
+
+@keyframes plan-pulse {
+  from {
+    opacity: 0.55;
+    transform: scale(0.7);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+
+.preview__label {
+  fill: var(--ink);
+  font: 700 13px var(--font-ui);
+  paint-order: stroke;
+  stroke: var(--paper-raised);
+  stroke-width: 5;
+  stroke-linejoin: round;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .preview[data-tone='transfer'] .preview__pulse {
+    animation: none;
+  }
 }
 
 .chevrons :deep(path) {

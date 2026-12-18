@@ -9,6 +9,7 @@
  */
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { incidentProblems, type Incident } from '../../src/domain/incidentRegister.ts'
 
 const read = <T>(file: string): T => JSON.parse(readFileSync(file, 'utf8')) as T
 const { version } = read<{ version: string }>('public/data/latest.json')
@@ -83,9 +84,24 @@ for (const [id, entry] of Object.entries(info)) {
     fail(`${id}: dirección sin fuente`)
 }
 
+// Incidencias (data/manual/incidents.json): estaciones y líneas existentes, fechas con desfase,
+// fuente oficial y fecha de comprobación. Ninguna se inventa: el registro puede estar vacío.
+const incidents = read<{ incidents: Incident[] }>('data/manual/incidents.json').incidents
+const lines = read<{ id: string }[]>(join('public/data', version, 'service/lines.json'))
+const known = {
+  stations: new Set([...stations.map((s) => s.id), ...specials.map((s) => s.id)]),
+  lines: new Set(lines.map((l) => l.id)),
+}
+const ids = new Set<string>()
+for (const incident of incidents) {
+  if (ids.has(incident.id)) fail(`${incident.id}: incidencia repetida`)
+  ids.add(incident.id)
+  for (const problem of incidentProblems(incident, known)) fail(`${incident.id}: ${problem}`)
+}
+
 const count = (key: string) => Object.values(info).filter((e) => e[key]).length
 console.log(
-  `Fichas: ${stations.length} estaciones del GTFS + ${specials.length} con servicio especial · foto ${count('photo')} · municipio ${count('municipality')} · dirección ${count('address')} · zona ${stations.length + specials.length}`,
+  `Fichas: ${stations.length} estaciones del GTFS + ${specials.length} con servicio especial · foto ${count('photo')} · municipio ${count('municipality')} · dirección ${count('address')} · zona ${stations.length + specials.length} · incidencias ${incidents.length}`,
 )
 if (errors.length) {
   console.error(errors.join('\n'))

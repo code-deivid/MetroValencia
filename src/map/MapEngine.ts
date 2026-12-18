@@ -1,4 +1,4 @@
-import { Map as MapLibreMap, setWorkerUrl, type CustomLayerInterface } from 'maplibre-gl'
+import { Map as MapLibreMap, Marker, setWorkerUrl, type CustomLayerInterface } from 'maplibre-gl'
 // Vite bundles MapLibre's worker as its own ES module and gives us its final URL.
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import 'maplibre-gl/dist/maplibre-gl.css'
@@ -35,6 +35,7 @@ import { SPACER_IMAGE, SPACER_PX, SPECIAL_STOP_LAYER, STATION_LABEL_LAYER } from
 import type { NetworkData } from '@/data/network'
 import { ChevronLayer, type ChevronLeg } from './chevrons'
 import {
+  PREVIEW_LEG,
   EMPTY_ROUTE,
   NO_FOCUS,
   ROUTE_SOURCE,
@@ -106,6 +107,18 @@ type Unsubscribe = () => void
 
 setWorkerUrl(workerUrl)
 
+/** What the route preview shows on the map at one moment. */
+export interface PreviewMarker {
+  at: [number, number]
+  /** Journey leg in focus. */
+  leg: number
+  label: string
+  /** `ride`, `walk`, `transfer` (holding at a change of train), `end` (origin or destination). */
+  tone: 'ride' | 'walk' | 'transfer' | 'end'
+  /** Colour of the current line, for the marker's ring. */
+  accent: string
+}
+
 export class MapEngine {
   private readonly map: MapLibreMap
   private readonly listeners = new Set<(event: MapEngineEvent) => void>()
@@ -132,6 +145,10 @@ export class MapEngine {
   private readonly marks = new MarksLayer(this.scene)
   private lastMove: (() => void) | null = null
   private retrying = false
+  /** Route preview: a DOM marker (moved per frame without touching the style) and its label. */
+  private previewMarker: Marker | null = null
+  private previewLabel: HTMLElement | null = null
+  private previewLeg = -1
 
   constructor(container: HTMLElement, init: EngineInit) {
     this.state = {
@@ -265,6 +282,44 @@ export class MapEngine {
   setArrows(legs: ChevronLeg[] | null): void {
     this.chevrons.setLegs(legs)
     this.whenStyleReady(() => this.ensureLayers())
+  }
+
+  /**
+   * The route preview's marker and the leg it is on (the other legs step back), or none with
+   * null. Called every frame while the preview plays: only the marker's position moves.
+   */
+  setPreview(preview: PreviewMarker | null): void {
+    const leg = preview?.leg ?? -1
+    if (leg !== this.previewLeg) {
+      this.previewLeg = leg
+      this.whenStyleReady(() => this.map.setGlobalStateProperty(PREVIEW_LEG, this.previewLeg))
+    }
+    if (!preview) {
+      this.previewMarker?.remove()
+      this.previewMarker = null
+      this.previewLabel = null
+      return
+    }
+    if (!this.previewMarker) {
+      const element = document.createElement('div')
+      element.className = 'preview-marker'
+      element.setAttribute('data-testid', 'map-preview')
+      const ring = document.createElement('span')
+      ring.className = 'preview-marker__ring'
+      const label = document.createElement('span')
+      label.className = 'preview-marker__label'
+      element.append(ring, label)
+      this.previewLabel = label
+      this.previewMarker = new Marker({ element, anchor: 'center' })
+        .setLngLat(preview.at)
+        .addTo(this.map)
+    }
+    this.previewMarker.setLngLat(preview.at)
+    const element = this.previewMarker.getElement()
+    element.dataset.tone = preview.tone
+    element.style.setProperty('--preview-accent', preview.accent)
+    if (this.previewLabel && this.previewLabel.textContent !== preview.label)
+      this.previewLabel.textContent = preview.label
   }
 
   /** Marks the selected station on the map (or clears it with null). */
@@ -481,6 +536,7 @@ export class MapEngine {
     for (const off of this.detach.splice(0)) off()
     this.listeners.clear()
     this.cameraListeners.clear()
+    this.previewMarker?.remove()
     // MapLibre's remove() also releases the WebGL context (WEBGL_lose_context).
     this.map.remove()
   }

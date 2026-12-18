@@ -11,6 +11,7 @@ import {
   CalendarClock,
   Clock,
   TriangleAlert,
+  Share2,
 } from 'lucide-vue-next'
 import { useI18n } from '@/i18n'
 import { useUi } from '@/stores/ui'
@@ -29,6 +30,9 @@ import WalkIcon from '@/components/ui/WalkIcon.vue'
 import StationCombobox from '@/components/search/StationCombobox.vue'
 import LinePlate from '@/components/network/LinePlate.vue'
 import JourneyDiagram from './JourneyDiagram.vue'
+import PreviewControls from './PreviewControls.vue'
+import JourneyNotices from './JourneyNotices.vue'
+import { usePlannerShare } from '@/composables/usePlannerShare'
 
 /**
  * Journey planner: origin and destination among the 143 stations, a departure time (now or a
@@ -137,6 +141,14 @@ const startNote = computed(() => {
     return wait <= 0 ? t('planner.leavesNow') : t('planner.leavesIn', { n: wait })
   return wait <= 0 ? t('planner.leavesNow') : t('planner.leavesAfter', { n: wait })
 })
+
+const TAG_KEYS = {
+  recommended: 'planner.tagRecommended',
+  fastest: 'planner.tagFastest',
+  fewest: 'planner.tagFewest',
+} as const
+
+const { share, shareState, shareHint } = usePlannerShare(dayFormat)
 
 const noneText = computed(() => {
   const r = explore.result
@@ -380,6 +392,15 @@ async function search() {
               {{ clockAt(j.schedule.arrive) }}
               <span v-if="j.schedule.nextDay" class="tag">{{ nextDayLabel(j) }}</span>
               <span v-if="j.schedule.last" class="tag tag--last">{{ t('planner.last') }}</span>
+              <span v-if="j.schedule.tags.length" class="option__kinds">
+                <span
+                  v-for="tag in j.schedule.tags"
+                  :key="tag"
+                  class="kind"
+                  :class="`kind--${tag}`"
+                  >{{ t(TAG_KEYS[tag]) }}</span
+                >
+              </span>
             </span>
             <span class="option__plates" aria-hidden="true">
               <template v-for="(line, k) in legLines(j)" :key="k">
@@ -428,6 +449,7 @@ async function search() {
           <p v-if="explore.journey.schedule.unconfirmed.length" class="summary__warn">
             <TriangleAlert aria-hidden="true" />{{ t('planner.walkUnconfirmed') }}
           </p>
+          <JourneyNotices :ids="explore.journey.schedule.notices" planned />
         </div>
 
         <div v-else-if="explore.journey" class="summary">
@@ -449,6 +471,29 @@ async function search() {
           <p v-if="explore.journey.occasional" class="summary__hint">
             {{ t('planner.occasional') }}
           </p>
+        </div>
+
+        <div v-if="explore.journey" class="actions">
+          <PreviewControls />
+          <div class="share">
+            <button
+              type="button"
+              class="button button--quiet share__button"
+              data-testid="planner-share"
+              @click="share"
+            >
+              <Share2 aria-hidden="true" />{{ t('planner.share') }}
+            </button>
+            <p class="share__hint" role="status">
+              {{
+                shareState === 'copied'
+                  ? t('planner.shareCopied')
+                  : shareState === 'failed'
+                    ? t('planner.shareFailed')
+                    : shareHint
+              }}
+            </p>
+          </div>
         </div>
 
         <JourneyDiagram v-if="explore.journey" :journey="explore.journey" />
@@ -771,6 +816,54 @@ async function search() {
   background: var(--ink);
   box-shadow: none;
   color: var(--paper-raised);
+}
+
+// What sets an option apart, when it really is different: in words, quiet.
+.option__kinds {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-left: auto;
+}
+
+.kind {
+  padding: 0.0625rem 0.375rem;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 var(--rule) var(--rule-strong);
+  color: var(--ink-2);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.kind--recommended {
+  background: var(--paper-raised);
+  box-shadow: inset 0 0 0 1px var(--ink);
+  color: var(--ink);
+}
+
+.actions {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.share {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+}
+
+.share__button svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.share__hint {
+  flex: 1 1 12rem;
+  margin: 0;
+  color: var(--ink-2);
+  font-size: var(--text-xs);
 }
 
 .option__plates {

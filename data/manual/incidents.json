@@ -1,0 +1,11 @@
+{
+  "$comment": [
+    "Incidencias del servicio que el GTFS no refleja. Registro propio: cada entrada cita una fuente oficial (FGV, Metrovalencia, Generalitat) y la fecha en que se comprobó. No se inventan incidencias ni se anticipan cierres futuros: lo que solo es probable va como 'preventive' y nunca bloquea un itinerario.",
+    "kind: 'station-closed' (los trenes pasan sin parar y no se puede entrar ni salir), 'section-suspended' (no circula ningún tren entre dos estaciones consecutivas de 'stations', en el orden dado), 'no-stop' (los trenes de 'lines' no paran en 'stations'), 'special-service' (servicio especial en 'stations'; informativo, sin horarios inventados).",
+    "status: 'confirmed' (anunciado por el operador: el planificador lo aplica) o 'preventive' (aviso: se muestra, no se aplica).",
+    "stations: identificadores (S<stop_id> del GTFS o X-… del registro de estaciones especiales). lines: identificadores de línea (L1…) o null para todas.",
+    "from / to: ISO 8601 con desfase (2027-03-15T12:30:00+01:00); to null = hasta nuevo aviso. daily: franja diaria opcional { start, end } en hora de València, que puede pasar la medianoche.",
+    "title: resumen breve; 'es' obligatorio. sources: al menos una, con publisher, title, url y date. updatedOn: última comprobación (AAAA-MM-DD)."
+  ],
+  "incidents": []
+}

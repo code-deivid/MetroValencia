@@ -389,7 +389,7 @@ Requisitos del autor (17/12/2026).
 - **Motor** (`domain/schedulePlanner.ts`, puro, `planScheduled`): RAPTOR sobre rutas = variante × patrón de tiempos. Con rondas ≤ 4 trenes.
   - **Días de servicio:** el anterior (sus trenes pasadas las 24:00), el pedido y el siguiente (primer tren tras la noche). Cada día usa el único servicio que el calendario da a esa fecha, así que los festivos y las excepciones salen solos. Las horas cuentan desde «mediodía menos 12 h» (`serviceTime.ts`), también los días de cambio de hora.
   - **Transbordos:**
-    - En la misma estación, al menos `CHANGE_MINUTES` (2 min). Es un margen nuestro: el GTFS no trae `transfers.txt`.
+    - En la misma estación, al menos `CHANGE_MINUTES` (2 min). Es una **estimación** nuestra, no un dato verificado: el GTFS no trae `transfers.txt`. La interfaz lo dice así hasta que haya tiempos de transbordo comprobados.
     - A pie, solo las conexiones oficiales, con su `minTransferSeconds`. Nunca mientras están cerradas (`walkStatus`). Los días de cierre probable sin anunciar, el itinerario lo avisa (`unconfirmed`).
     - Una espera entre dos trenes de más de `MAX_TRANSFER_WAIT` (60 min) no se ofrece; la búsqueda pasa a una salida posterior.
   - **Alternativas:**
@@ -397,6 +397,10 @@ Requisitos del autor (17/12/2026).
     - Después, las dos salidas siguientes.
     - Cada opción sale lo más tarde posible para la misma llegada (`tighten`).
     - La recomendada va primero: la llegada más temprana, contando cada transbordo como 5 min. El resto va por hora de salida.
+    - Las penalizaciones solo ordenan: la duración que se muestra es siempre salida → llegada del horario.
+    - Sin duplicados (`distinct`): se descarta una opción con las mismas líneas que salga y llegue a menos de 2 min de otra.
+    - Etiquetas (`tags`) solo si la diferencia es real: «Recomendada» (la primera), «Más rápida» (la de menor duración, si hay una sola) y «Menos transbordos» (la de menos trenes, si hay una sola).
+  - **Incidencias** (`data/manual/incidents.json`, [incidencias.md](data/incidencias.md)): las confirmadas impiden subir, bajar o cambiar en una estación cerrada (o donde una línea no para) y cortan los tramos suspendidos. Las preventivas solo se avisan. `schedule.notices` lista las vigentes al paso del itinerario.
   - **Marcas:** `last` cuando ninguna salida posterior del mismo día de servicio llega al destino. `nextDay` cuando el primer tren ya es del día siguiente.
   - **Casos límite:** `out-of-range` (fuera de la vigencia), `no-service`, `same`, `disconnected`. Un trayecto solo a pie devuelve una única respuesta.
 - **Salida:** la misma estructura `Journey` que la v1. Así el mapa, el plano, los chevrones y la cámara no cambian.
@@ -408,7 +412,19 @@ Requisitos del autor (17/12/2026).
   - El panel tiene un control segmentado y campos nativos de fecha y hora, limitados a la vigencia. Las opciones muestran salida → llegada, duración y las marcas «Último del día» y día siguiente.
   - El resumen dice cuándo sale el primer tren. El diagrama pone la hora en cada estación clave, la espera antes de cada tren y la hora en las paradas plegadas.
   - El aviso «Horario programado… no es información en tiempo real» va antes de cualquier hora. La barra móvil muestra salida → llegada.
+- **Compartir** (`domain/plannerLink.ts`, `composables/usePlannerUrl.ts`): `/planificar?de=S54&a=S67&fecha=2026-12-25&hora=10:00&opcion=2`.
+  - Con «Salir ahora» el enlace lleva solo las estaciones, y quien lo abre calcula desde su propio presente. Con día y hora lleva también la alternativa elegida.
+  - La URL se reescribe con `replace` y conserva `panel` en el móvil. Un enlace con las dos estaciones busca al abrirse. Uno incompleto o manipulado no se aplica a medias.
+  - «Compartir» usa `navigator.share` (WhatsApp y el resto en el móvil) y, si no existe, copia al portapapeles.
+- **Vista previa del recorrido** (`domain/routePreview.ts`, estado en `stores/explore.ts`), voluntaria:
+  - Una línea de tiempo por etapas: espera en la parada (se encuadra la etapa y se señala el transbordo) y avance por el tramo con ease-in-out.
+  - Un único `requestAnimationFrame` a ≤ 30 fps, que se pausa al ocultar la página y se cierra al cambiar de itinerario o salir del planificador.
+  - **Mapa:** un `Marker` de MapLibre (anillo y rótulo «L2 → Torrent Avinguda», «Transbordo · Àngel Guimerà»…); los demás tramos al 30 % con el estado global `mvlcPreviewLeg`, sin reconstruir capas. **Plano:** el mismo marcador en SVG con `getPointAtLength`, de tamaño constante en pantalla.
+  - Controles: iniciar, pausar o continuar, reiniciar y cerrar. Al lado, siempre: «Simulación del recorrido: no indica dónde están los trenes». No usa las horas del tren para moverse.
+  - Con `prefers-reduced-motion` no hay movimiento: avanza etapa a etapa (anterior/siguiente) y la cámara salta sin animar. En el móvil, la hoja se pliega y los controles van sobre la barra de selección.
 - **Pruebas:**
+  - `tests/unit/domain/plannerValidation.spec.ts`: directos, varios transbordos, duración sin penalizaciones, etiquetas y duplicados, cambio de hora (28/03 y 31/10/2027), independencia de la zona horaria del dispositivo, fuera de vigencia, Fira València, incidencias sintéticas, vista previa y enlaces.
+  - `tests/e2e/share.spec.ts` y `mobile.spec.ts`: enlace compartido, «Salir ahora», copiar, vista previa en el mapa y el plano, y movimiento reducido. También en iPhone (WebKit).
   - `tests/unit/domain/schedulePlanner.spec.ts`: rutas reales. Cada hora se contrasta con los horarios por estación, que a su vez se comparan con el GTFS original.
   - `checkTrips` (validación de datos).
   - e2e de escritorio y móvil, con el reloj fijado (`fixClock`) para que «Salir ahora» no dependa del momento de la prueba.

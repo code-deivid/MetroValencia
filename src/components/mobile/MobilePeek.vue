@@ -12,6 +12,7 @@ import { clockAt } from '@/domain/serviceTime'
 import LinePlate from '@/components/network/LinePlate.vue'
 import StationName from '@/components/station/StationName.vue'
 import WalkIcon from '@/components/ui/WalkIcon.vue'
+import PreviewControls from '@/components/planner/PreviewControls.vue'
 
 /**
  * What is selected, at the foot of the map, once its screen is put away: a station, an itinerary,
@@ -118,6 +119,10 @@ onBeforeUnmount(() => {
 <template>
   <Transition name="peek">
     <section v-if="peek" ref="bar" class="peek" :aria-label="t('mobile.selection')">
+      <!-- The route preview, over the itinerary's bar while it runs. -->
+      <div v-if="peek.kind === 'journey' && explore.previewStatus !== 'off'" class="peek__preview">
+        <PreviewControls />
+      </div>
       <button
         type="button"
         class="peek__main"
@@ -227,6 +232,12 @@ onBeforeUnmount(() => {
     0 0 0 var(--rule) var(--rule-color),
     var(--shadow-raised);
   overflow: hidden;
+  flex-wrap: wrap;
+}
+
+.peek__preview {
+  flex-basis: 100%;
+  padding: var(--space-2) var(--space-2) 0;
 }
 
 .peek__main {

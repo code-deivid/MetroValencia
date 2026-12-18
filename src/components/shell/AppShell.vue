@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { usePlannerUrl } from '@/composables/usePlannerUrl'
 import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterView, useRoute, useRouter } from 'vue-router'
 import { PanelLeftOpen, Map as MapIcon, Clock, ChevronRight } from 'lucide-vue-next'
@@ -51,6 +52,8 @@ const contextLabel = computed(() =>
 const { mode, isMobile } = useLayout()
 provideMapHandle()
 const screens = useScreens()
+// The itinerary in the URL: shared links open it, the URL follows what is on screen.
+usePlannerUrl()
 const screen = screens.screen
 watch(isMobile, (compact) => (ui.compact = compact), { immediate: true })
 

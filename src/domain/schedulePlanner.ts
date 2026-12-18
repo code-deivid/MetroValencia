@@ -13,6 +13,13 @@ import {
 } from './planner'
 import { addDays, dateAt, MINUTE, serviceDayStart } from './serviceTime'
 import { walksFrom, walkStatus } from './walks'
+import {
+  hopSuspended,
+  incidentActive,
+  stationClosed,
+  stopBlocked,
+  type Incident,
+} from './incidents'
 
 /**
  * Journey planner with timetables (delivery F): RAPTOR (Delling, Pajor, Werneck, 2012) over the
@@ -56,6 +63,8 @@ export type SchedulePlannerNetwork = Pick<NetworkData, 'variants'> &
 export interface ScheduleData {
   calendar: ServiceCalendar
   trips: TripsData
+  /** Service incidents (data/manual/incidents.json): confirmed ones are applied. */
+  incidents?: readonly Incident[]
 }
 
 /** The trips of one variant that share their times between stops, on the days searched. */
@@ -138,6 +147,7 @@ interface Context {
   routes: Route[]
   routesAt: Map<string, { route: Route; index: number }[]>
   transfers: WalkTransfer[]
+  incidents: readonly Incident[]
   /** Instant of a minute of the requested service day. */
   epoch: (minute: number) => number
 }
@@ -153,7 +163,14 @@ function raptor(from: string, to: string, t0: number, ctx: Context): Label[] {
   /** Walks out of a station just reached by train, or from the origin. */
   function walkFrom(label: Label, into: Set<string>) {
     for (const { transfer, to: next } of walksFrom(label.station, ctx.transfers)) {
-      if (walkStatus(transfer, ctx.epoch(label.arrive)) === 'closed') continue
+      const leaving = ctx.epoch(label.arrive)
+      if (walkStatus(transfer, leaving) === 'closed') continue
+      if (
+        ctx.incidents.length &&
+        (stationClosed(ctx.incidents, label.station, leaving) ||
+          stationClosed(ctx.incidents, next, leaving))
+      )
+        continue
       const arrive = label.arrive + Math.ceil(transfer.minTransferSeconds / 60)
       if (arrive >= (best.get(next)?.arrive ?? Infinity) || arrive >= bound()) continue
       best.set(next, {
@@ -187,9 +204,35 @@ function raptor(from: string, to: string, t0: number, ctx: Context): Label[] {
       let trip = -1
       let board = -1
       let boardLabel: Label | null = null
+      const line = route.variant.line
+      const incidents = ctx.incidents
+      /** The train cannot be boarded or left at stop `i` (closed station, no stop there). */
+      const blocked = (t: number, i: number) =>
+        incidents.length > 0 &&
+        stopBlocked(
+          incidents,
+          item(stops, i),
+          line,
+          ctx.epoch(item(route.starts, t) + item(route.pattern, i)),
+        )
       for (let i = first; i < stops.length; i++) {
         const station = item(stops, i)
-        if (trip >= 0 && boardLabel) {
+        // A suspended section ends the ride: the train does not get past it.
+        if (
+          trip >= 0 &&
+          incidents.length &&
+          hopSuspended(
+            incidents,
+            line,
+            item(stops, i - 1),
+            station,
+            ctx.epoch(item(route.starts, trip) + item(route.pattern, i - 1)),
+          )
+        ) {
+          trip = -1
+          boardLabel = null
+        }
+        if (trip >= 0 && boardLabel && !blocked(trip, i)) {
           const arrive = item(route.starts, trip) + item(route.pattern, i)
           if (arrive < (best.get(station)?.arrive ?? Infinity) && arrive < bound()) {
             best.set(station, {
@@ -205,7 +248,8 @@ function raptor(from: string, to: string, t0: number, ctx: Context): Label[] {
         const here = before.get(station)
         if (!here || i === stops.length - 1 || here.rides >= k) continue
         // An earlier trip can be caught here: board it.
-        const t = lowerBound(route.starts, here.ready - item(route.pattern, i))
+        let t = lowerBound(route.starts, here.ready - item(route.pattern, i))
+        while (t < route.starts.length && blocked(t, i)) t++
         if (t < route.starts.length && (trip < 0 || t < trip)) {
           trip = t
           board = i
@@ -295,6 +339,8 @@ function toJourney(label: Label, requested: number, ctx: Context): Built {
       serviceDate: date || ctx.day,
       nextDay: (date || ctx.day) > ctx.day,
       last: false,
+      tags: [],
+      notices: journeyNotices(legs, schedule, ctx.incidents),
       unconfirmed,
     },
   }
@@ -397,6 +443,7 @@ export function planScheduled(
     routes,
     routesAt,
     transfers: network.transfers ?? [],
+    incidents: data.incidents ?? [],
     epoch: (minute) => start + minute * MINUTE,
   }
   const t0 = Math.floor((at - start) / MINUTE)
@@ -428,15 +475,7 @@ export function planScheduled(
     cursor = next
   }
 
-  const seen = new Set<string>()
-  const options = [...kept, ...later]
-    .filter((b) => {
-      const s = b.journey.schedule
-      const key = `${s?.depart}|${s?.arrive}|${lineSignature(b.journey)}`
-      if (seen.has(key)) return false
-      seen.add(key)
-      return true
-    })
+  const options = distinct([...kept, ...later])
     .sort(
       (a, z) =>
         (a.journey.schedule?.depart ?? 0) - (z.journey.schedule?.depart ?? 0) ||
@@ -462,5 +501,94 @@ export function planScheduled(
   const cost = (b: Built) => arrivalOf(b) / MINUTE + b.rides * TRANSFER_PENALTY
   const recommended = [...options].sort((a, z) => cost(a) - cost(z) || a.rides - z.rides)[0]
   const ordered = recommended ? [recommended, ...options.filter((o) => o !== recommended)] : []
+  tagOptions(ordered)
   return { status: 'ok', journeys: ordered.map((b) => b.journey) }
+}
+
+/** Scheduled minutes from the first departure to the arrival: what the list shows. */
+const durationOf = (b: Built) =>
+  ((b.journey.schedule?.arrive ?? 0) - (b.journey.schedule?.depart ?? 0)) / MINUTE
+
+/**
+ * Options that are practically the same itinerary count once: the same trains (lines in the
+ * same order) leaving and arriving within NEAR_MINUTES of each other, or the same departure and
+ * arrival with the same number of trains by another way. The one kept arrives first, then has
+ * fewer trains.
+ */
+const NEAR_MINUTES = 2
+function distinct(list: Built[]): Built[] {
+  const kept: Built[] = []
+  const sorted = [...list].sort((a, z) => arrivalOf(a) - arrivalOf(z) || a.rides - z.rides)
+  const near = (a: number, b: number) => Math.abs(a - b) <= NEAR_MINUTES * MINUTE
+  for (const b of sorted) {
+    const s = b.journey.schedule
+    if (!s) continue
+    const twin = kept.some((k) => {
+      const o = k.journey.schedule
+      if (!o) return false
+      const sameTimes = near(o.depart, s.depart) && near(o.arrive, s.arrive)
+      if (sameTimes && lineSignature(k.journey) === lineSignature(b.journey)) return true
+      return o.depart === s.depart && o.arrive === s.arrive && k.rides === b.rides
+    })
+    if (!twin) kept.push(b)
+  }
+  return kept
+}
+
+/**
+ * Labels for a list whose first option is the recommended one. «Más rápida» goes to the shortest
+ * scheduled trip and «Menos transbordos» to the fewest trains, each only when another option is
+ * really slower or has more trains; ties go to the earlier departure. The recommendation itself
+ * weighs transfers (TRANSFER_PENALTY), but no shown duration includes that weight.
+ */
+function tagOptions(list: Built[]): void {
+  if (list.length < 2) return
+  const byDeparture = (a: Built, z: Built) => firstLeave(a) - firstLeave(z)
+  const fastest = [...list].sort((a, z) => durationOf(a) - durationOf(z) || byDeparture(a, z))[0]
+  const fewest = [...list].sort((a, z) => a.rides - z.rides || byDeparture(a, z))[0]
+  item(list, 0).journey.schedule?.tags.push('recommended')
+  if (fastest && list.some((b) => durationOf(b) > durationOf(fastest)))
+    fastest.journey.schedule?.tags.push('fastest')
+  if (fewest && list.some((b) => b.rides > fewest.rides))
+    fewest.journey.schedule?.tags.push('fewest')
+}
+
+const firstLeave = (b: Built) => b.journey.schedule?.depart ?? 0
+
+/**
+ * Incidents in force where and when the itinerary passes: each station of a ride at the train's
+ * time there, each end of a walk when it starts. Confirmed ones are already applied (a closed
+ * station is passed without stopping); preventive ones are only warnings.
+ */
+function journeyNotices(
+  legs: JourneyLeg[],
+  schedule: LegSchedule[],
+  incidents: readonly Incident[],
+): string[] {
+  if (!incidents.length) return []
+  const found = new Set<string>()
+  legs.forEach((leg, i) => {
+    const times = schedule[i]
+    if (!times) return
+    const visits: [string, string | null, number][] =
+      leg.kind === 'walk'
+        ? [
+            [leg.from, null, times.depart],
+            [leg.to, null, times.arrive],
+          ]
+        : item(leg.options, 0).stops.map((s, k) => [
+            s,
+            item(leg.options, 0).line,
+            times.stops?.[k] ?? times.depart,
+          ])
+    for (const [station, line, at] of visits)
+      for (const incident of incidents)
+        if (
+          incident.stations.includes(station) &&
+          (line === null || incident.lines === null || incident.lines.includes(line)) &&
+          incidentActive(incident, at)
+        )
+          found.add(incident.id)
+  })
+  return [...found]
 }

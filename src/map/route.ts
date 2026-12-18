@@ -82,7 +82,7 @@ export function routeDrawing(
       const coordinates = [start, ...path.slice(1, -1), end]
       features.push({
         type: 'Feature',
-        properties: { kind: 'walk' },
+        properties: { kind: 'walk', index },
         geometry: { type: 'LineString', coordinates },
       })
       stops.push({

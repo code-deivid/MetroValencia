@@ -8,6 +8,10 @@ import { useNetwork } from '@/stores/network'
 import { useUi } from '@/stores/ui'
 import { usePreferences } from '@/stores/preferences'
 import { usePick } from './usePick'
+import { usePreviewCaption } from './usePreviewCaption'
+import { alongFraction } from '@/domain/routeGeometry'
+import { item } from '@/domain/assert'
+import { PALETTE } from '@/map/style/palettes'
 
 type Coord = [number, number]
 
@@ -96,6 +100,25 @@ export function useMapSync(engine: ShallowRef<MapEngine | null>) {
   )
   watch([engine, selected], ([e, id]) => e?.setSelected(id), { immediate: true })
 
+  // Route preview: the marker runs along the drawn legs; the other legs step back.
+  const caption = usePreviewCaption()
+  const previewMarker = computed(() => {
+    const p = explore.preview
+    const c = caption.value
+    const d = drawing.value
+    if (!p || !c || !d) return null
+    const leg = d.legs[c.leg]
+    if (!leg) return null
+    const at =
+      p.phase === 'done'
+        ? item(leg.coordinates, -1)
+        : alongFraction(leg.coordinates, p.phase === 'hold' ? 0 : p.progress)
+    // On the map the accent is a real colour: the stations' ink for walks and the ends.
+    const accent = c.accent.startsWith('var(') ? PALETTE.stationStroke : c.accent
+    return { at, leg: c.leg, label: c.label, tone: c.tone, accent }
+  })
+  watch([engine, previewMarker], ([e, m]) => e?.setPreview(m), { immediate: true })
+
   // Camera --------------------------------------------------------------------------------------
 
   let pendingJourney = false
@@ -145,6 +168,9 @@ export function useMapSync(engine: ShallowRef<MapEngine | null>) {
         .filter((f) => f.properties.line === target.id)
         .flatMap((f) => f.geometry.coordinates as Coord[])
       e.fitTo(coords, 14)
+    } else if (target.kind === 'stage') {
+      const leg = drawing.value?.legs[target.leg]
+      if (leg) e.fitTo(leg.coordinates, 15)
     } else {
       frameJourney()
     }

@@ -46,15 +46,25 @@ export function useScreens() {
     return home && home !== route.name ? null : asked
   })
 
+  /** The query of the page under the screens (the shared itinerary), without `panel`. */
+  const pageQuery = () => {
+    const rest = { ...route.query }
+    delete rest.panel
+    return rest
+  }
+
   function open(target: Screen, { replace = false } = {}) {
-    const to = { name: HOME[target] ?? route.name ?? 'map', query: { panel: PARAM[target] } }
+    const name = HOME[target] ?? route.name ?? 'map'
+    // Within the same section the page keeps its query (the planner's stations and time).
+    const keep = name === route.name ? pageQuery() : {}
+    const to = { name, query: { ...keep, panel: PARAM[target] } }
     return replace ? router.replace(to) : router.push(to)
   }
 
   /** Back to the map: a real «back» when the map is the previous entry, otherwise a replace. */
   function close(): Promise<void> {
     if (!route.query.panel) return Promise.resolve()
-    const target = router.resolve({ name: route.name ?? 'map' }).fullPath
+    const target = router.resolve({ name: route.name ?? 'map', query: pageQuery() }).fullPath
     const back = (window.history.state as { back?: string } | null)?.back
     if (back !== target) return router.replace(target).then(() => undefined)
     // `back()` does not say when it has arrived: wait for the navigation it starts.

@@ -10,6 +10,7 @@ import {
   walkLineLayers,
 } from './network'
 import {
+  PREVIEW_LEG,
   EMPTY_ROUTE,
   NO_FOCUS,
   focusState,
@@ -716,9 +717,12 @@ export function buildStyle(opts: StyleOptions): StyleSpecification {
       'atmosphere-blend': 0,
     },
     // Focus lives in the global state, so changing it is a paint update, not a style rebuild.
-    state: Object.fromEntries(
-      Object.entries(focusState(opts.focus ?? NO_FOCUS)).map(([k, v]) => [k, { default: v }]),
-    ),
+    state: {
+      ...Object.fromEntries(
+        Object.entries(focusState(opts.focus ?? NO_FOCUS)).map(([k, v]) => [k, { default: v }]),
+      ),
+      [PREVIEW_LEG]: { default: -1 },
+    },
     transition: { duration: 300, delay: 0 },
     layers,
   }

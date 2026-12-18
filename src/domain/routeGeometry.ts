@@ -130,3 +130,21 @@ export function rideGeometry(
   if (coordinates.length < 2) return null
   return { coordinates, stations: stations.map(({ id, position }) => ({ id, position })) }
 }
+
+/** The point a fraction (0–1) of the way along a path, by distance. */
+export function alongFraction(path: Coord[], fraction: number): Coord {
+  if (path.length < 2) return item(path, 0)
+  const total = lengthOf(path)
+  let left = Math.max(0, Math.min(1, fraction)) * total
+  for (let i = 1; i < path.length; i++) {
+    const a = item(path, i - 1)
+    const b = item(path, i)
+    const d = distance(a, b)
+    if (left <= d || i === path.length - 1) {
+      const t = d ? Math.min(1, left / d) : 0
+      return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]
+    }
+    left -= d
+  }
+  return item(path, -1)
+}

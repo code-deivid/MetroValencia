@@ -18,6 +18,9 @@ import LinePlate from '@/components/network/LinePlate.vue'
 import StationName from './StationName.vue'
 import WalkIcon from '@/components/ui/WalkIcon.vue'
 import StationDepartures from './StationDepartures.vue'
+import JourneyNotices from '@/components/planner/JourneyNotices.vue'
+import { INCIDENTS } from '@/data/incidents'
+import { currentIncidents } from '@/domain/incidents'
 
 /**
  * Station card (right panel on desktop, a full screen on the phone), in reading order: photo,
@@ -35,6 +38,10 @@ const explore = useExplore()
 const ui = useUi()
 
 const station = computed(() => network.data?.stations.get(props.stationId) ?? null)
+/** Service notices in force or announced for this station (none while the register is empty). */
+const notices = computed(() =>
+  currentIncidents(INCIDENTS, props.stationId, Date.now()).map((i) => i.id),
+)
 /** Served only during some events, outside the GTFS (Fira València): no times, no departures. */
 const special = computed(() => station.value?.special ?? null)
 /** Official site, for the programme of special services (link only, nothing copied). */
@@ -249,6 +256,11 @@ function names(ids: { station: string }[]) {
     >
       <Flag aria-hidden="true" />{{ t('station.toHere') }}
     </button>
+
+    <section v-if="notices.length" class="card__section" data-testid="station-notices">
+      <h3 class="card__section-title">{{ t('station.incidentsTitle') }}</h3>
+      <JourneyNotices :ids="notices" />
+    </section>
 
     <StationDepartures v-if="!special" class="card__section" :station-id="stationId" />
 

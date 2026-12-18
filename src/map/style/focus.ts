@@ -24,6 +24,20 @@ export const FOCUS_LABELS = 'mvlcLabels'
 export const FOCUS_WALKS = 'mvlcWalks'
 
 export const ROUTE_SOURCE = 'mvlc-route'
+/** Global state: the itinerary leg the route preview is on (-1: no preview, every leg full). */
+export const PREVIEW_LEG = 'mvlcPreviewLeg'
+
+/** The legs the preview is not on step back, so the stage being shown reads at once. */
+const previewOpacity = [
+  'case',
+  [
+    'any',
+    ['<', ['global-state', PREVIEW_LEG], 0],
+    ['==', ['get', 'index'], ['global-state', PREVIEW_LEG]],
+  ],
+  1,
+  0.3,
+] as unknown as ExpressionSpecification
 
 /** Strength of what is out of focus. */
 export const DIM = { lane: 0.16, node: 0.28 }
@@ -96,6 +110,8 @@ export interface RouteLinkProperties {
 /** On foot between two stations. The dashes are drawn, and moved, by the chevron layer. */
 export interface RouteWalkProperties {
   kind: 'walk'
+  /** Index of the journey leg, as for rides. */
+  index: number
 }
 
 /** Sign with the minutes on foot, halfway along the walk. */
@@ -151,6 +167,7 @@ export function routeLineLayers(): LayerSpecification[] {
       paint: {
         'line-color': PALETTE.laneHalo,
         'line-width': byZoom((s) => walkWidth(s) + 2 * s.halo + 1),
+        'line-opacity': previewOpacity,
       },
     },
     {
@@ -162,6 +179,7 @@ export function routeLineLayers(): LayerSpecification[] {
       paint: {
         'line-color': PALETTE.laneHalo,
         'line-width': byZoom((s) => width(s) + 2 * s.halo + 1),
+        'line-opacity': previewOpacity,
       },
     },
     {
@@ -170,7 +188,11 @@ export function routeLineLayers(): LayerSpecification[] {
       source: ROUTE_SOURCE,
       filter: isLeg,
       layout: { 'line-cap': 'round', 'line-join': 'round' },
-      paint: { 'line-color': ['get', 'contour'], 'line-width': byZoom(width) },
+      paint: {
+        'line-color': ['get', 'contour'],
+        'line-width': byZoom(width),
+        'line-opacity': previewOpacity,
+      },
     },
     {
       id: 'route-line',
@@ -178,7 +200,11 @@ export function routeLineLayers(): LayerSpecification[] {
       source: ROUTE_SOURCE,
       filter: isLeg,
       layout: { 'line-cap': 'round', 'line-join': 'round' },
-      paint: { 'line-color': ['get', 'color'], 'line-width': byZoom((s) => width(s) * 0.78) },
+      paint: {
+        'line-color': ['get', 'color'],
+        'line-width': byZoom((s) => width(s) * 0.78),
+        'line-opacity': previewOpacity,
+      },
     },
   ]
 }

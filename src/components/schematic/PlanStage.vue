@@ -110,6 +110,8 @@ const limits = () => (content ? scaleLimits(content, frame) : { min: 0.05, max: 
 
 function apply() {
   camera.value?.setAttribute('transform', `translate(${view.x} ${view.y}) scale(${view.k})`)
+  // The route preview's marker keeps a readable size when the plan is zoomed out.
+  camera.value?.style.setProperty('--plan-k', String(view.k))
   // Below ~6 px the ordinary names are noise: only termini, interchanges and the itinerary's stay.
   const tier = view.k * 16.5 < 6.5 ? 'far' : 'near'
   if (tier !== zoomTier.value) zoomTier.value = tier
@@ -186,6 +188,12 @@ function journeyBox(): Box | null {
   return boxOf(['.route .casing', '.route .walk-leg', ...nameSelectors(route.value.stations)])
 }
 
+function stageBox(leg: number): Box | null {
+  const journeyLeg = explore.journey?.legs[leg]
+  if (!journeyLeg) return null
+  return boxOf([`.route [data-leg="${leg}"]`, ...nameSelectors([journeyLeg.from, journeyLeg.to])])
+}
+
 function frameStation(id: string, duration = 750) {
   const at = plan.value?.stationAt.get(id)
   if (!at) return
@@ -198,6 +206,8 @@ function handle(request: { target: CameraTarget }, duration = 750) {
   const target = request.target
   if (target.kind === 'station') frameStation(target.id, duration)
   else if (target.kind === 'line') frameBox(lineBox(target.id), { duration, maxScale: 1.4 })
+  // One stage of the route preview: its leg and the stations at both ends.
+  else if (target.kind === 'stage') frameBox(stageBox(target.leg), { duration, maxScale: 1.6 })
   // The itinerary is drawn on the next render.
   else void nextTick(() => frameBox(journeyBox(), { duration, maxScale: JOURNEY_SCALE }))
 }

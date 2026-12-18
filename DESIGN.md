@@ -425,10 +425,20 @@ Avisos en tinta segunda solo cuando aportan: nombre antiguo que puede seguir en 
 - **Resumen:** «salida → llegada» en 18 px / 700, duración total, transbordos y paradas. Debajo, una frase en tinta: cuándo sale el primer tren, «No hay trenes hasta las 05:47» o «Ese día ya no quedan trenes…». Si el paso a pie puede cerrar sin aviso esos días, un recuadro con el icono de advertencia.
 - **Diagrama:**
   - Cada estación clave lleva su hora a la derecha, en 15 px / 700 tabular: la salida en el origen y la llegada en los transbordos y en el destino.
-  - Cada tren después del primero empieza con su hora de salida y «Espera N min». El primer transbordo en la misma estación explica una vez que los 2 min de margen son nuestros.
+  - Cada tren después del primero empieza con su hora de salida y «Espera N min». El primer transbordo en la misma estación explica una vez que los 2 min son una estimación nuestra, sin tiempos de transbordo verificados.
   - Las paradas plegadas llevan la hora del tren en tinta segunda. El tramo a pie dice «De 10:30 a 10:33» y los minutos que se cuentan hasta el siguiente tren.
   - El destino del rótulo es el del tren concreto, así que un servicio parcial se ve como tal.
 - Sin animaciones nuevas: los cambios de opción reutilizan el redibujo y los chevrones existentes.
+
+**Revisión de la Entrega F (18/12/2026).**
+
+- **Alternativas:** a la derecha de las horas, píldoras de 12 px / 600 solo cuando la diferencia es real. «Recomendada» lleva el aro de tinta y fondo de papel elevado; «Más rápida» y «Menos transbordos», filete y tinta segunda. Nunca color de línea.
+- **Compartir:** botón silencioso «Compartir» (icono y texto) junto a una frase de 12 px que explica qué hará el enlace: con «Salir ahora», calcularlo al abrirlo; con día y hora, el mismo itinerario. «Enlace copiado» sustituye a la frase durante 4 s.
+- **Vista previa:** botón silencioso «Ver vista previa» a todo el ancho. En marcha, una tarjeta en papel hundido con «ETAPA 1 DE 2» (12 px / 700), botones de icono de 36 px (pausa o continuar, reiniciar, cerrar; anterior y siguiente con movimiento reducido), la frase de la etapa en 14 px / 600 y siempre «Simulación del recorrido: no indica dónde están los trenes».
+  - **Marcador:** un anillo de papel con aro del color de la línea (o tinta a pie y en los extremos) y punto de tinta. A la derecha, un rótulo en píldora de tinta con texto de papel en el mapa y texto con halo en el plano. Es un anillo, nunca un vehículo. En el plano mantiene su tamaño en pantalla al alejarse.
+  - **Movimiento:** espera en cada parada y avance por el tramo con ease-in-out. Los demás tramos bajan al 30 % en 200 ms ease-out. Un transbordo se señala con un único pulso del aro (1 s, sin bucle). Con movimiento reducido no hay avance, pulso ni vuelo de cámara.
+  - **Móvil:** la hoja se pliega y la tarjeta va sobre la barra de selección.
+- **Avisos:** filas con filete y una píldora que dice el tipo: «Aviso confirmado» (tinta sólida) o «Aviso preventivo» (filete). El tipo se dice con palabras, no solo con el color. Debajo, título en 14 px / 600, si el itinerario lo aplica, la fuente con fecha y «Comprobado el…» en 12 px.
 
 ### Departure Board
 

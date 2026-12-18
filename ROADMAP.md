@@ -166,10 +166,15 @@ Diseño técnico: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) («Planificador y
 **Estado (18/12/2026):**
 
 - Hecho: puntos 1, 3, 5, 6, 9 y 10. Del 2, 4 y 8 ya estaba hecho todo lo necesario: las entradas, el dibujo, los chevrones y su rendimiento no cambian.
-- Pendiente:
-  - Estado en la URL (`fecha`, `hora`).
-  - Vista previa voluntaria del recorrido (punto 7).
-  - Avisos de estación cerrada: el GTFS no los trae ([docs/data/horarios.md](docs/data/horarios.md) §6).
+- Revisión (18/12/2026):
+  - Itinerarios compartidos por enlace.
+  - Vista previa voluntaria del recorrido (punto 7) en el mapa y el plano.
+  - Etiquetas de las alternativas, sin duplicados.
+  - Registro de incidencias, vacío mientras no haya ninguna oficial ([docs/data/incidencias.md](docs/data/incidencias.md)).
+  - Validación ampliada.
+- Pendiente de datos externos:
+  - Tiempos de transbordo verificados: los 2 min son una estimación.
+  - Horarios de servicios especiales (Fira València).
 
 1. Motor de rutas RAPTOR sobre el GTFS (servicios, variantes, calendarios y correspondencias del GTFS); la infraestructura OSM solo dibuja el trayecto.
 2. Origen y destino entre las 143 estaciones desde el mapa, el buscador, el diagrama de línea, la ficha de estación y el panel del planificador; intercambio.

@@ -72,6 +72,8 @@ export interface Journey {
   schedule?: JourneySchedule
 }
 
+export type JourneyTag = 'recommended' | 'fastest' | 'fewest'
+
 /** Scheduled time of one leg, as instants (epoch ms). A walk starts when the train is left. */
 export interface LegSchedule {
   depart: number
@@ -95,6 +97,13 @@ export interface JourneySchedule {
   nextDay: boolean
   /** No later departure on the same service day reaches the destination. */
   last: boolean
+  /**
+   * What sets this option apart from the others in the list: the recommended one, the shortest
+   * scheduled trip, the fewest trains. Only said when it is really different (see `tagOptions`).
+   */
+  tags: JourneyTag[]
+  /** Incidents (ids) in force where and when the itinerary passes: see domain/incidents.ts. */
+  notices: string[]
   /** Walking connections used on a day when the operator may close them without notice yet. */
   unconfirmed: string[]
 }
