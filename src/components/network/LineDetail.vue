@@ -9,6 +9,7 @@ import { walksFrom } from '@/domain/walks'
 import type { NetworkLine } from '@/data/network'
 import { lineColours } from '@/map/style/network'
 import LinePlate from './LinePlate.vue'
+import StationName from '@/components/station/StationName.vue'
 import ModeIcon from './ModeIcon.vue'
 import WalkIcon from '@/components/ui/WalkIcon.vue'
 
@@ -113,7 +114,7 @@ function otherLines(stationId: string) {
             >
               <span class="rail__node" aria-hidden="true" />
               <span class="rail__text">
-                <span class="rail__name">{{ network.stationName(id) }}</span>
+                <StationName :id="id" class="rail__name" />
                 <span v-if="onFoot(id)" class="rail__walk">
                   <WalkIcon />{{ t('line.onFoot', { names: onFoot(id) }) }}
                 </span>

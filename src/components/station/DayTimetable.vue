@@ -17,6 +17,7 @@ import {
 } from '@/domain/timetable'
 import IconButton from '@/components/ui/IconButton.vue'
 import LinePlate from '@/components/network/LinePlate.vue'
+import StationName from './StationName.vue'
 
 /** The timetable of one service day: first and last trains per direction, and every departure. */
 const props = defineProps<{
@@ -202,7 +203,7 @@ function toggle(id: string) {
                 :ref-label="lineById(d.line)?.ref ?? ''"
                 :color="lineById(d.line)?.color ?? ''"
               />
-              <span>{{ network.stationName(d.destination) }}</span>
+              <StationName :id="d.destination" />
             </li>
           </ol>
         </li>

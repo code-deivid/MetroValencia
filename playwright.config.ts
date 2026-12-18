@@ -30,6 +30,13 @@ export default defineConfig({
       use: { ...devices['Pixel 7'] },
       testMatch: /mobile\.spec\.ts/,
     },
+    {
+      // WebKit, Safari's engine, with an iPhone's screen and touch. Not Safari on iOS itself: the
+      // virtual keyboard, the dynamic toolbars and the back gesture still need a real device.
+      name: 'iphone',
+      use: { ...devices['iPhone 15'], launchOptions: {} },
+      testMatch: /mobile\.spec\.ts/,
+    },
   ],
   webServer: {
     command: `npm run build-only && npx vite preview --port ${PORT} --strictPort`,

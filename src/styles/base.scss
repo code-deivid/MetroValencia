@@ -19,6 +19,13 @@ body,
   margin: 0;
 }
 
+// The app is one screen: the page itself never scrolls or rubber-bands (iOS), only its panels.
+html,
+body {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
 body {
   font-family: var(--font-ui);
   font-size: var(--text-md);

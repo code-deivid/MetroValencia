@@ -52,11 +52,19 @@ export function useScreens() {
   }
 
   /** Back to the map: a real «back» when the map is the previous entry, otherwise a replace. */
-  function close() {
-    if (!route.query.panel) return
+  function close(): Promise<void> {
+    if (!route.query.panel) return Promise.resolve()
     const target = router.resolve({ name: route.name ?? 'map' }).fullPath
     const back = (window.history.state as { back?: string } | null)?.back
-    return back === target ? router.back() : router.replace(target)
+    if (back !== target) return router.replace(target).then(() => undefined)
+    // `back()` does not say when it has arrived: wait for the navigation it starts.
+    return new Promise((resolve) => {
+      const stop = router.afterEach(() => {
+        stop()
+        resolve()
+      })
+      router.back()
+    })
   }
 
   return { screen, open, close }

@@ -1,0 +1,690 @@
+{
+  "$comment": "Elemento de Wikidata (CC0) de cada estación, emparejado por posición (menos de 400 m de la parada GTFS) y revisado a mano: se descartan los que corresponden a otra estación (Cabanyal y Orriols apuntaban a Platja Malva-rosa y Estadi Ciutat de València). municipalities: municipios que Wikidata da para la estación (P131 hasta un municipio de España), solo para contrastar los de OpenStreetMap. Consultado el 18/12/2026.",
+  "stations": {
+    "S2": {
+      "wikidata": "Q11920760",
+      "label": "Estació d'Alberic",
+      "municipalities": ["Alberic"]
+    },
+    "S3": {
+      "wikidata": "Q5701164",
+      "label": "Estació de Massalavés",
+      "municipalities": ["Massalavés"]
+    },
+    "S4": {
+      "wikidata": "Q5701166",
+      "label": "Montortal",
+      "municipalities": []
+    },
+    "S5": {
+      "wikidata": "Q17631239",
+      "label": "Estació de l'Alcúdia",
+      "municipalities": []
+    },
+    "S6": {
+      "wikidata": "Q17621379",
+      "label": "Baixador de Benimodo Trenet",
+      "municipalities": ["Carlet", "Benimodo"]
+    },
+    "S7": {
+      "wikidata": "Q17993589",
+      "label": "Estació de Carlet",
+      "municipalities": ["Carlet"]
+    },
+    "S8": {
+      "wikidata": "Q17621373",
+      "label": "Baixador d'Ausiàs March",
+      "municipalities": ["Carlet"]
+    },
+    "S9": {
+      "wikidata": "Q17631150",
+      "label": "Estació d'Alginet",
+      "municipalities": ["Alginet"]
+    },
+    "S10": {
+      "wikidata": "Q17631232",
+      "label": "Estació de Font Almaguer",
+      "municipalities": ["Benifaió"]
+    },
+    "S12": {
+      "wikidata": "Q17621415",
+      "label": "Omet",
+      "municipalities": ["Picassent"]
+    },
+    "S13": {
+      "wikidata": "Q17631349",
+      "label": "Estació de Picassent",
+      "municipalities": ["Picassent"]
+    },
+    "S14": {
+      "wikidata": "Q17621425",
+      "label": "Sant Ramon",
+      "municipalities": ["Picassent"]
+    },
+    "S15": {
+      "wikidata": "Q17621421",
+      "label": "Realon",
+      "municipalities": ["Picassent"]
+    },
+    "S17": {
+      "wikidata": "Q17602718",
+      "label": "Estació de Torrent",
+      "municipalities": ["Torrent"]
+    },
+    "S18": {
+      "wikidata": "Q97485372",
+      "label": "Estació del Trenet",
+      "municipalities": ["Picanya"]
+    },
+    "S19": {
+      "wikidata": "Q19367978",
+      "label": "Estació de Paiporta",
+      "municipalities": ["Paiporta"]
+    },
+    "S20": {
+      "wikidata": "Q16564551",
+      "label": "Estació de València Sud",
+      "municipalities": ["València"]
+    },
+    "S21": {
+      "wikidata": "Q5847088",
+      "label": "Estació de Safranar",
+      "municipalities": ["València"]
+    },
+    "S22": {
+      "wikidata": "Q5846897",
+      "label": "estació de Patraix",
+      "municipalities": ["València"]
+    },
+    "S23": {
+      "wikidata": "Q8779929",
+      "label": "Estació de Joaquim Sorolla-Jesús",
+      "municipalities": ["València"]
+    },
+    "S24": {
+      "wikidata": "Q8841491",
+      "label": "Estació de la Plaça d'Espanya (València)",
+      "municipalities": ["València"]
+    },
+    "S25": {
+      "wikidata": "Q8960338",
+      "label": "Estació d'Àngel Guimerà",
+      "municipalities": ["València"]
+    },
+    "S26": {
+      "wikidata": "Q8842106",
+      "label": "Estació de Túria",
+      "municipalities": ["València"]
+    },
+    "S27": {
+      "wikidata": "Q5845928",
+      "label": "estació de Campanar",
+      "municipalities": ["València"]
+    },
+    "S28": {
+      "wikidata": "Q5845817",
+      "label": "Estació de Beniferri",
+      "municipalities": ["València"]
+    },
+    "S29": {
+      "wikidata": "Q5405054",
+      "label": "Estació de l'Entroncament",
+      "municipalities": ["Burjassot"]
+    },
+    "S30": {
+      "wikidata": "Q28503229",
+      "label": "Estació de Burjassot",
+      "municipalities": ["Burjassot"]
+    },
+    "S31": {
+      "wikidata": "Q107000141",
+      "label": "Estació de Burjassot-Godella",
+      "municipalities": ["Burjassot"]
+    },
+    "S32": {
+      "wikidata": "Q107363669",
+      "label": "Godella",
+      "municipalities": []
+    },
+    "S33": {
+      "wikidata": "Q107363667",
+      "label": "Estació del Trenet de Rocafort",
+      "municipalities": ["Rocafort"]
+    },
+    "S34": {
+      "wikidata": "Q107363595",
+      "label": "Estació de Massarrojos",
+      "municipalities": ["València"]
+    },
+    "S35": {
+      "wikidata": "Q107363556",
+      "label": "Estació de Montcada-Alfara",
+      "municipalities": []
+    },
+    "S36": {
+      "wikidata": "Q107358620",
+      "label": "Estació de Seminari-CEU",
+      "municipalities": ["Montcada"]
+    },
+    "S37": {
+      "wikidata": "Q107358621",
+      "label": "Estació de Masies",
+      "municipalities": []
+    },
+    "S38": {
+      "wikidata": "Q107358622",
+      "label": "Estació d'Horta Vella",
+      "municipalities": []
+    },
+    "S39": {
+      "wikidata": "Q17602534",
+      "label": "Estació de Bétera",
+      "municipalities": ["Bétera"]
+    },
+    "S40": {
+      "wikidata": "Q5550131",
+      "label": "Estació de Cantereria",
+      "municipalities": ["Burjassot"]
+    },
+    "S41": {
+      "wikidata": "Q107358691",
+      "label": "Estació de Benimàmet",
+      "municipalities": ["València"]
+    },
+    "S43": {
+      "wikidata": "Q37944176",
+      "label": "Estació de Campament",
+      "municipalities": ["Paterna"]
+    },
+    "S44": {
+      "wikidata": "Q107363779",
+      "label": "Estació de Paterna",
+      "municipalities": []
+    },
+    "S45": {
+      "wikidata": "Q107079780",
+      "label": "Estació de Fuente del Jarro",
+      "municipalities": []
+    },
+    "S46": {
+      "wikidata": "Q107363762",
+      "label": "Estació de La Canyada",
+      "municipalities": []
+    },
+    "S47": {
+      "wikidata": "Q17615841",
+      "label": "Estació de la Vallesa",
+      "municipalities": []
+    },
+    "S48": {
+      "wikidata": "Q11920820",
+      "label": "Estació del Clot",
+      "municipalities": ["Riba-roja de Túria"]
+    },
+    "S49": {
+      "wikidata": "Q11920786",
+      "label": "Estació de Mont-i-sol",
+      "municipalities": ["l'Eliana"]
+    },
+    "S50": {
+      "wikidata": "Q107363676",
+      "label": "Estació de L'Eliana",
+      "municipalities": []
+    },
+    "S51": {
+      "wikidata": "Q107363715",
+      "label": "Estació de La Pobla de Vallbona",
+      "municipalities": []
+    },
+    "S52": {
+      "wikidata": "Q107363724",
+      "label": "Estació de Benaguasil 1r",
+      "municipalities": []
+    },
+    "S53": {
+      "wikidata": "Q107363737",
+      "label": "Estació de Benaguasil 2n",
+      "municipalities": []
+    },
+    "S54": {
+      "wikidata": "Q8840960",
+      "label": "Estació de Llíria",
+      "municipalities": ["Llíria"]
+    },
+    "S55": {
+      "wikidata": "Q5846871",
+      "label": "Estació de Palau de Congressos",
+      "municipalities": ["València"]
+    },
+    "S56": {
+      "wikidata": "Q11920766",
+      "label": "Estació d'Alboraia-Peris Aragó",
+      "municipalities": ["Alboraia"]
+    },
+    "S57": {
+      "wikidata": "Q11920765",
+      "label": "Estació d'Almàssera",
+      "municipalities": ["Almàssera"]
+    },
+    "S58": {
+      "wikidata": "Q102251027",
+      "label": "Estació del Trenet de Meliana",
+      "municipalities": ["Meliana"]
+    },
+    "S59": {
+      "wikidata": "Q107363929",
+      "label": "Estació de Foios",
+      "municipalities": ["Foios"]
+    },
+    "S60": {
+      "wikidata": "Q11920758",
+      "label": "Estació d'Albalat",
+      "municipalities": ["Albalat dels Sorells"]
+    },
+    "S61": {
+      "wikidata": "Q107358617",
+      "label": "Estació de Museros",
+      "municipalities": ["Museros"]
+    },
+    "S62": {
+      "wikidata": "Q29819725",
+      "label": "Estació de Massamagrell",
+      "municipalities": ["Massamagrell"]
+    },
+    "S63": {
+      "wikidata": "Q107358618",
+      "label": "Estació de la Pobla de Farnals",
+      "municipalities": ["la Pobla de Farnals"]
+    },
+    "S64": {
+      "wikidata": "Q11920798",
+      "label": "Estació de Rafelbunyol",
+      "municipalities": ["Rafelbunyol"]
+    },
+    "S65": {
+      "wikidata": "Q11920769",
+      "label": "Estació d'Entrepins",
+      "municipalities": []
+    },
+    "S66": {
+      "wikidata": "Q974538",
+      "label": "Estació de Machado",
+      "municipalities": ["València"]
+    },
+    "S67": {
+      "wikidata": "Q8528822",
+      "label": "Estació de Benimaclet",
+      "municipalities": ["València"]
+    },
+    "S68": {
+      "wikidata": "Q5846225",
+      "label": "Estació de Facultats",
+      "municipalities": ["València"]
+    },
+    "S69": {
+      "wikidata": "Q8779205",
+      "label": "Estació de l'Albereda",
+      "municipalities": ["València"]
+    },
+    "S70": {
+      "wikidata": "Q8779653",
+      "label": "Estació de Colom",
+      "municipalities": ["València"]
+    },
+    "S71": {
+      "wikidata": "Q8842389",
+      "label": "Estació de Xàtiva",
+      "municipalities": ["València"]
+    },
+    "S73": {
+      "wikidata": "Q5845747",
+      "label": "Estació d'Avinguda del Cid",
+      "municipalities": ["València"]
+    },
+    "S74": {
+      "wikidata": "Q107364267",
+      "label": "Estació de Nou d'Octubre",
+      "municipalities": ["València"]
+    },
+    "S75": {
+      "wikidata": "Q107358628",
+      "label": "Estació de Mislata",
+      "municipalities": ["Mislata"]
+    },
+    "S76": {
+      "wikidata": "Q107363952",
+      "label": "Estació de Mislata-Almassil",
+      "municipalities": ["Mislata"]
+    },
+    "S77": {
+      "wikidata": "Q107363773",
+      "label": "Estació de Santa Rita",
+      "municipalities": []
+    },
+    "S78": {
+      "wikidata": "Q10951323",
+      "label": "Estació de metro de Sant Isidre",
+      "municipalities": ["València"]
+    },
+    "S79": {
+      "wikidata": "Q5845618",
+      "label": "Estació d'Alboraia-Palmaret",
+      "municipalities": ["Alboraia"]
+    },
+    "S80": {
+      "wikidata": "Q5846248",
+      "label": "Estació de Florista",
+      "municipalities": ["València"]
+    },
+    "S81": {
+      "wikidata": "Q5846281",
+      "label": "Estació de Garbí",
+      "municipalities": ["València"]
+    },
+    "S82": {
+      "wikidata": "Q5845809",
+      "label": "estació de Benicalap",
+      "municipalities": ["València"]
+    },
+    "S83": {
+      "wikidata": "Q5847367",
+      "label": "Estació de Trànsits",
+      "municipalities": ["València"]
+    },
+    "S84": {
+      "wikidata": "Q5846680",
+      "label": "Estació de Marxalenes",
+      "municipalities": ["València"]
+    },
+    "S85": {
+      "wikidata": "Q5847044",
+      "label": "Estació de Reus",
+      "municipalities": ["València"]
+    },
+    "S86": {
+      "wikidata": "Q5847090",
+      "label": "Estació de Sagunt",
+      "municipalities": ["València"]
+    },
+    "S87": {
+      "wikidata": "Q8841520",
+      "label": "Estació del Pont de Fusta",
+      "municipalities": ["València"]
+    },
+    "S88": {
+      "wikidata": "Q5846972",
+      "label": "estació de Trinitat",
+      "municipalities": ["València"]
+    },
+    "S90": {
+      "wikidata": "Q5847448",
+      "label": "Estació de Vicente Zaragozá",
+      "municipalities": ["València"]
+    },
+    "S91": {
+      "wikidata": "Q5847386",
+      "label": "Estació d'Universitat Politècnica",
+      "municipalities": ["València"]
+    },
+    "S92": {
+      "wikidata": "Q5846464",
+      "label": "estació de la Carrasca",
+      "municipalities": ["València"]
+    },
+    "S93": {
+      "wikidata": "Q5847316",
+      "label": "estació de Tarongers",
+      "municipalities": ["València"]
+    },
+    "S94": {
+      "wikidata": "Q5847225",
+      "label": "Estació de Beteró",
+      "municipalities": ["València"]
+    },
+    "S95": {
+      "wikidata": "Q5846462",
+      "label": "Estació de la Cadena",
+      "municipalities": ["València"]
+    },
+    "S96": {
+      "wikidata": "Q5846223",
+      "label": "Estación de Eugenia Viñes",
+      "municipalities": ["València"]
+    },
+    "S97": {
+      "wikidata": "Q5846587",
+      "label": "Estació de Les Arenes",
+      "municipalities": ["València"]
+    },
+    "S98": {
+      "wikidata": "Q8314995",
+      "label": "Estació de Doctor Lluch",
+      "municipalities": ["València"]
+    },
+    "S102": {
+      "wikidata": "Q97184978",
+      "label": "Estació de Vicent Andrés Estellés",
+      "municipalities": []
+    },
+    "S103": {
+      "wikidata": "Q79665644",
+      "label": "Estació de Campus",
+      "municipalities": []
+    },
+    "S104": {
+      "wikidata": "Q79666471",
+      "label": "Estació de Sant Joan",
+      "municipalities": []
+    },
+    "S105": {
+      "wikidata": "Q5846485",
+      "label": "Estació de La Granja",
+      "municipalities": ["Burjassot"]
+    },
+    "S107": {
+      "wikidata": "Q17602723",
+      "label": "Estació de Torrent Avinguda",
+      "municipalities": []
+    },
+    "S108": {
+      "wikidata": "Q8779329",
+      "label": "Estació de Bailén",
+      "municipalities": ["València"]
+    },
+    "S110": {
+      "wikidata": "Q17602730",
+      "label": "Estació d'À Punt",
+      "municipalities": ["València", "Burjassot"]
+    },
+    "S111": {
+      "wikidata": "Q76901794",
+      "label": "Parc Científic",
+      "municipalities": ["València"]
+    },
+    "S112": {
+      "wikidata": "Q97278022",
+      "label": "Estació de Tomás y Valiente",
+      "municipalities": ["Paterna"]
+    },
+    "S113": {
+      "wikidata": "Q97278015",
+      "label": "La Coma",
+      "municipalities": []
+    },
+    "S114": {
+      "wikidata": "Q17602870",
+      "label": "Estació de Mas del Rosari",
+      "municipalities": []
+    },
+    "S115": {
+      "wikidata": "Q97180437",
+      "label": "Estació de Lloma Llarga-Terramelar",
+      "municipalities": []
+    },
+    "S119": {
+      "wikidata": "Q107358624",
+      "label": "Gallipont-Torre del Virrei",
+      "municipalities": []
+    },
+    "S120": {
+      "wikidata": "Q11681631",
+      "label": "Estació d'Aragó",
+      "municipalities": ["València"]
+    },
+    "S121": {
+      "wikidata": "Q8779278",
+      "label": "Estació d'Amistat",
+      "municipalities": ["València"]
+    },
+    "S122": {
+      "wikidata": "Q5648634",
+      "label": "Estació d'Aiora",
+      "municipalities": ["València"]
+    },
+    "S123": {
+      "wikidata": "Q6384215",
+      "label": "Estació de Marítim-Serradora",
+      "municipalities": ["València"]
+    },
+    "S124": {
+      "wikidata": "Q8779805",
+      "label": "Estació de Francesc Cubells",
+      "municipalities": ["València"]
+    },
+    "S125": {
+      "wikidata": "Q5846318",
+      "label": "estació del Grau-Canyamelar",
+      "municipalities": ["València"]
+    },
+    "S126": {
+      "wikidata": "Q5846806",
+      "label": "Estació de Neptú",
+      "municipalities": ["València"]
+    },
+    "S127": {
+      "wikidata": "Q5413915",
+      "label": "Estació de Canyamelar",
+      "municipalities": ["València"]
+    },
+    "S128": {
+      "wikidata": "Q5845642",
+      "label": "Estació d'Alfauir",
+      "municipalities": ["València"]
+    },
+    "S130": {
+      "wikidata": "Q85869281",
+      "label": "Estación de Estadi del Llevant",
+      "municipalities": []
+    },
+    "S131": {
+      "wikidata": "Q13583232",
+      "label": "Estació de Sant Miquel dels Reis",
+      "municipalities": []
+    },
+    "S132": {
+      "wikidata": "Q10183835",
+      "label": "Estació de Tossal del Rei",
+      "municipalities": []
+    },
+    "S177": {
+      "wikidata": "Q107358627",
+      "label": "estació de Faitanar",
+      "municipalities": ["Quart de Poblet"]
+    },
+    "S178": {
+      "wikidata": "Q106702043",
+      "label": "Estació de Quart de Poblet",
+      "municipalities": []
+    },
+    "S179": {
+      "wikidata": "Q107358626",
+      "label": "Estació del Salt de l'Aigua",
+      "municipalities": []
+    },
+    "S180": {
+      "wikidata": "Q106702034",
+      "label": "Manises",
+      "municipalities": []
+    },
+    "S181": {
+      "wikidata": "Q107358625",
+      "label": "Estació de Rosas",
+      "municipalities": []
+    },
+    "S182": {
+      "wikidata": "Q11920759",
+      "label": "Estació d'Aeroport",
+      "municipalities": []
+    },
+    "S183": {
+      "wikidata": "Q107358596",
+      "label": "Estació de La Cova",
+      "municipalities": []
+    },
+    "S184": {
+      "wikidata": "Q107358593",
+      "label": "Estació de la Presa",
+      "municipalities": []
+    },
+    "S185": {
+      "wikidata": "Q107364167",
+      "label": "Estació de Masia de Traver",
+      "municipalities": []
+    },
+    "S186": {
+      "wikidata": "Q5847048",
+      "label": "Estació de Riba-roja de Túria",
+      "municipalities": ["Riba-roja de Túria"]
+    },
+    "S188": {
+      "wikidata": "Q106826920",
+      "label": "Estació de València La Vella",
+      "municipalities": []
+    },
+    "S190": {
+      "wikidata": "Q112161582",
+      "label": "Estació d'Alacant",
+      "municipalities": ["València"]
+    },
+    "S191": {
+      "wikidata": "Q111847310",
+      "label": "Estació de Russafa",
+      "municipalities": ["València"]
+    },
+    "S192": {
+      "wikidata": "Q112161706",
+      "label": "Estació d'Amado Granell-Montolivet",
+      "municipalities": ["València"]
+    },
+    "S193": {
+      "wikidata": "Q112161787",
+      "label": "Estació de Quatre Carreres",
+      "municipalities": ["València"]
+    },
+    "S194": {
+      "wikidata": "Q112161888",
+      "label": "Estació de Ciutat de les Arts i les Ciències-Justícia",
+      "municipalities": ["València"]
+    },
+    "S195": {
+      "wikidata": "Q112161949",
+      "label": "Estació de l'Oceanogràfic",
+      "municipalities": ["València"]
+    },
+    "S196": {
+      "wikidata": "Q112162030",
+      "label": "Estació de Moreres",
+      "municipalities": ["València"]
+    },
+    "S197": {
+      "wikidata": "Q112162202",
+      "label": "Estació de Natzaret (Metrovalencia)",
+      "municipalities": ["València"]
+    },
+    "S198": {
+      "wikidata": "Q131546646",
+      "label": "Font del Barranc",
+      "municipalities": []
+    }
+  }
+}

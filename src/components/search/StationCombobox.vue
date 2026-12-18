@@ -6,6 +6,7 @@ import { useNetwork } from '@/stores/network'
 import { useSearchIndex } from '@/composables/useSearchIndex'
 import type { SearchResult } from '@/domain/search'
 import LinePlate from '@/components/network/LinePlate.vue'
+import StationName from '@/components/station/StationName.vue'
 
 /**
  * Station (and line) search as an ARIA 1.2 combobox: results while typing, arrow keys to move,
@@ -37,6 +38,13 @@ const active = ref(0)
 const input = ref<HTMLInputElement | null>(null)
 const root = ref<HTMLElement | null>(null)
 const listId = useId()
+/**
+ * A press that started on the list. iOS Safari blurs the field before the `click` of a tap (and
+ * reports no `relatedTarget`), which used to close the list and remove the option under the
+ * finger before it could be chosen. While a press is under way the list stays as it is.
+ */
+let pressing = false
+let pressTimer = 0
 
 watch(
   () => props.value,
@@ -59,15 +67,44 @@ function lineOf(id: string) {
   return network.data?.lines.find((l) => l.id === id)
 }
 
-function choose(result: SearchResult | undefined) {
+/**
+ * `fromPointer`: chosen with a finger or the mouse. The field lets go of the focus so the phone's
+ * keyboard folds away; chosen with Enter, the focus stays where the user is.
+ */
+function choose(result: SearchResult | undefined, { fromPointer = false } = {}) {
+  endPress()
   if (!result) return
   emit('select', result)
   query.value = props.value
   open.value = false
-  if (props.variant === 'header') {
-    query.value = ''
-    input.value?.blur()
-  }
+  if (props.variant === 'header') query.value = ''
+  if (props.variant === 'header' || fromPointer) input.value?.blur()
+}
+
+function onPress(event: PointerEvent) {
+  pressing = true
+  window.clearTimeout(pressTimer)
+  // A mouse keeps the focus in the field. A finger keeps its default: cancelling the touch would
+  // also stop the list from scrolling.
+  if (event.pointerType === 'mouse') event.preventDefault()
+}
+
+function endPress() {
+  pressing = false
+  window.clearTimeout(pressTimer)
+}
+
+/** A press that chose nothing (a scroll of the list, a tap on its edge): settle the focus state. */
+function onPressEnd(delay: number) {
+  window.clearTimeout(pressTimer)
+  pressTimer = window.setTimeout(() => {
+    if (!pressing) return
+    pressing = false
+    if (document.activeElement !== input.value) {
+      open.value = false
+      query.value = props.value
+    }
+  }, delay)
 }
 
 function clear() {
@@ -97,6 +134,15 @@ function onKeydown(event: KeyboardEvent) {
   }
 }
 
+/**
+ * Every keystroke counts, composition included: `v-model` waits for the end of a composition,
+ * and iOS predictive text can hold one open, so the list would not follow what is typed.
+ */
+function onInput(event: Event) {
+  query.value = (event.target as HTMLInputElement).value
+  open.value = true
+}
+
 function onFocus() {
   open.value = true
   // A chosen station is replaced as soon as the user types.
@@ -104,6 +150,7 @@ function onFocus() {
 }
 
 function onFocusOut(event: FocusEvent) {
+  if (pressing) return
   if (!root.value?.contains(event.relatedTarget as Node)) {
     open.value = false
     query.value = props.value
@@ -118,7 +165,7 @@ defineExpose({ focus: () => input.value?.focus() })
     <Search v-if="variant === 'header'" class="combo__icon" aria-hidden="true" />
     <input
       ref="input"
-      v-model="query"
+      :value="query"
       class="combo__input"
       type="text"
       role="combobox"
@@ -132,6 +179,9 @@ defineExpose({ focus: () => input.value?.focus() })
       :aria-controls="listId"
       :aria-activedescendant="showPopup && results.length ? optionId(active) : undefined"
       :aria-keyshortcuts="shortcut ? '/' : undefined"
+      autocorrect="off"
+      autocapitalize="off"
+      @input="onInput"
       @focus="onFocus"
       @keydown="onKeydown"
     />
@@ -148,7 +198,13 @@ defineExpose({ focus: () => input.value?.focus() })
     <kbd v-else-if="shortcut" class="combo__key" aria-hidden="true">/</kbd>
 
     <Transition name="pop">
-      <div v-show="showPopup" class="combo__popup">
+      <div
+        v-show="showPopup"
+        class="combo__popup"
+        @pointerdown="onPress"
+        @pointerup="onPressEnd(400)"
+        @pointercancel="onPressEnd(0)"
+      >
         <ul
           v-if="results.length"
           :id="listId"
@@ -163,12 +219,15 @@ defineExpose({ focus: () => input.value?.focus() })
             class="combo__option"
             role="option"
             :aria-selected="i === active"
-            @pointerdown.prevent
             @pointermove="active = i"
-            @click="choose(result)"
+            @click="choose(result, { fromPointer: true })"
           >
             <template v-if="result.kind === 'station'">
-              <span class="combo__name">{{ result.station.name }}</span>
+              <StationName
+                :id="result.station.id"
+                class="combo__name"
+                :name="result.station.name"
+              />
               <span
                 class="combo__plates"
                 :aria-label="

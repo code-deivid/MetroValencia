@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import { PanelLeftClose, ArrowUpDown, Route, Info, Ban, X } from 'lucide-vue-next'
+import { PanelLeftClose, ArrowUpDown, Route, Info, Ban, X, Search } from 'lucide-vue-next'
 import { useI18n } from '@/i18n'
 import { useUi } from '@/stores/ui'
 import { useNetwork } from '@/stores/network'
@@ -8,6 +8,7 @@ import { useExplore } from '@/stores/explore'
 import type { SearchResult } from '@/domain/search'
 import type { Journey } from '@/domain/planner'
 import { useJourneySummary } from '@/composables/useJourneySummary'
+import { useScreens } from '@/composables/useScreens'
 import PanelHeader from '@/components/ui/PanelHeader.vue'
 import IconButton from '@/components/ui/IconButton.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
@@ -55,6 +56,22 @@ function askOrigin() {
 }
 onMounted(askOrigin)
 watch(() => ui.askOrigin, askOrigin)
+
+const screens = useScreens()
+const blockerText = computed(() => (explore.searchBlocker === 'same' ? t('planner.same') : null))
+
+/**
+ * «Buscar trayecto»: calculates, then on the phone folds the keyboard and the planner away so the
+ * itinerary is on the map (or the plan) at once, framed and animated. The selection bar keeps a
+ * summary that opens the directions again. With no itinerary the screen stays, with the reason.
+ */
+function search() {
+  if (explore.searchBlocker) return
+  const result = explore.search()
+  if (result?.status !== 'ok' || !ui.compact) return
+  ;(document.activeElement as HTMLElement | null)?.blur?.()
+  void screens.close()
+}
 </script>
 
 <template>
@@ -101,6 +118,19 @@ watch(() => ui.askOrigin, askOrigin)
           <ArrowUpDown aria-hidden="true" />
         </IconButton>
       </div>
+      <button
+        type="button"
+        class="form__search"
+        data-testid="planner-search"
+        :disabled="explore.searchBlocker !== null"
+        :aria-describedby="blockerText ? 'planner-blocker' : undefined"
+        @click="search"
+      >
+        <Search aria-hidden="true" />{{ t('planner.search') }}
+      </button>
+      <p v-if="blockerText" id="planner-blocker" class="form__blocker" role="status">
+        {{ blockerText }}
+      </p>
       <div class="form__foot">
         <p class="form__hint">{{ t('planner.mapHint') }}</p>
         <button
@@ -117,8 +147,8 @@ watch(() => ui.askOrigin, askOrigin)
     <div class="panel-section panel-section--ruled results" aria-live="polite">
       <EmptyState
         v-if="!explore.result"
-        :title="t('planner.emptyTitle')"
-        :body="t('planner.emptyBody')"
+        :title="explore.searchBlocker === null ? t('planner.readyTitle') : t('planner.emptyTitle')"
+        :body="explore.searchBlocker === null ? t('planner.readyBody') : t('planner.emptyBody')"
       >
         <template #icon><Route /></template>
       </EmptyState>
@@ -258,6 +288,56 @@ watch(() => ui.askOrigin, askOrigin)
   display: grid;
   gap: var(--space-2);
   min-width: 0;
+}
+
+.form__search {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 2.75rem;
+  margin-top: var(--space-3);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--ink);
+  color: var(--paper-raised);
+  font-size: var(--text-md);
+  font-weight: 600;
+  transition:
+    transform 120ms var(--ease-out),
+    background-color var(--dur-fast) ease;
+
+  svg {
+    width: 1.0625rem;
+    height: 1.0625rem;
+    stroke-width: 2.1;
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  &:disabled {
+    background: var(--paper-sunk);
+    box-shadow: inset 0 0 0 var(--rule) var(--rule-color);
+    color: var(--ink-3);
+    cursor: not-allowed;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: background-color var(--dur-fast) ease;
+
+    &:active:not(:disabled) {
+      transform: none;
+    }
+  }
+}
+
+.form__blocker {
+  margin-top: var(--space-2);
+  color: var(--ink-2);
+  font-size: var(--text-xs);
 }
 
 .form__foot {

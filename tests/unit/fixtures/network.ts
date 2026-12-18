@@ -47,8 +47,28 @@ export function sampleNetwork(): NetworkData {
       },
     ],
     stations: new Map([
-      ['S1', { id: 'S1', name: 'Uno', kind: 'single', lines: ['L1'], position: [-0.39, 39.47] }],
-      ['S2', { id: 'S2', name: 'Dos', kind: 'single', lines: ['L4'], position: [-0.37, 39.48] }],
+      [
+        'S1',
+        {
+          id: 'S1',
+          name: 'Uno',
+          kind: 'single',
+          lines: ['L1'],
+          position: [-0.39, 39.47],
+          zone: 'A',
+        },
+      ],
+      [
+        'S2',
+        {
+          id: 'S2',
+          name: 'Dos',
+          kind: 'single',
+          lines: ['L4'],
+          position: [-0.37, 39.48],
+          zone: 'B',
+        },
+      ],
       [
         'S3',
         {
@@ -57,6 +77,7 @@ export function sampleNetwork(): NetworkData {
           kind: 'interchange',
           lines: ['L1', 'L4'],
           position: [-0.37, 39.47],
+          zone: 'AB',
         },
       ],
     ] as const satisfies ReadonlyArray<readonly [string, NetworkStation]>),

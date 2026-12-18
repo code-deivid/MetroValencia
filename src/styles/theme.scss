@@ -64,6 +64,15 @@
   /* Panels attached to the map edge: a soft cast onto the map, no hard border. */
   --shadow-panel: 0 0 1px rgb(20 24 30 / 0.12), 0 8px 28px rgb(20 24 30 / 0.08);
   --shadow-sheet: 0 -2px 6px rgb(20 24 30 / 0.05), 0 -10px 30px rgb(20 24 30 / 0.09);
+  /* Fare zones on the plan: washes under the track, quiet edges, text-dark letters. */
+  --zone-a: #fdf5d8;
+  --zone-a-edge: #e6d28f;
+  --zone-b: #e3eefa;
+  --zone-b-edge: #9fbfe0;
+  --zone-ab-edge: #b5c39a;
+  --zone-plus: #f7dcef;
+  --zone-plus-edge: #d79bc5;
+  --zone-ink: #3d3e42;
   --warn: #8a5b0b;
   --warn-wash: #f6ecd7;
   --danger: #a3271c;

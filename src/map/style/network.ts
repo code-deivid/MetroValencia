@@ -9,6 +9,7 @@ import { item } from '@/domain/assert'
 import { midpoint } from '@/domain/routeGeometry'
 import { walkMinutes } from '@/domain/walks'
 import { LABEL_PLATE_IMAGE } from '../labelPlate'
+import { stationNameText } from '../landmarkImage'
 import { pathPoint } from '../rail/geometry'
 import { markSize, stationMarks } from '../rail/marks'
 import { LANE_SCALE, type LaneSize } from '../rail/scale'
@@ -228,7 +229,7 @@ export function stationLabelLayers(): LayerSpecification[] {
       filter: ['all', ['has', 'name'], labelFocusFilter],
       minzoom: 10,
       layout: {
-        'text-field': byRank(['get', 'name'], ''),
+        'text-field': byRank(stationNameText(), ''),
         'text-font': ['literal', ['Noto Sans Bold']],
         // A white plate behind the name (stretched to the text), as on a station sign.
         // Same gate as the name: a plate without a name would be an empty white chip.

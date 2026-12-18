@@ -4,6 +4,8 @@ import { ChevronRight } from 'lucide-vue-next'
 import { useI18n } from '@/i18n'
 import { useNetwork } from '@/stores/network'
 import { useExplore } from '@/stores/explore'
+import { useUi } from '@/stores/ui'
+import { useScreens } from '@/composables/useScreens'
 import type { LineMode, NetworkLine } from '@/data/network'
 import LinePlate from './LinePlate.vue'
 import ModeIcon from './ModeIcon.vue'
@@ -15,6 +17,19 @@ import ModeIcon from './ModeIcon.vue'
 const { t } = useI18n()
 const network = useNetwork()
 const explore = useExplore()
+const ui = useUi()
+const screens = useScreens()
+
+/**
+ * Desktop: the line opens in the side panel (its diagram), as before. Phone: the list has done its
+ * job, so it folds away and the line is shown at once on the map or the plan, framed and in its
+ * colour; the selection bar opens its diagram again.
+ */
+async function choose(id: string) {
+  if (!ui.compact) return explore.toggleLine(id)
+  await screens.close()
+  explore.selectLine(id)
+}
 
 const modeName = (mode: LineMode) => t(mode === 'metro' ? 'network.modeMetro' : 'network.modeTram')
 
@@ -52,7 +67,7 @@ function label(line: NetworkLine): string {
             class="lines__item"
             :aria-label="label(line)"
             :aria-pressed="explore.lineId === line.id"
-            @click="explore.toggleLine(line.id)"
+            @click="choose(line.id)"
           >
             <LinePlate :ref-label="line.ref" :color="line.color" />
             <span class="lines__route" aria-hidden="true">

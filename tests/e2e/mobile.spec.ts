@@ -39,19 +39,31 @@ test.describe('mobile', () => {
     expect(errors).toEqual([])
   })
 
-  test('the plan opens whole, and pinches and pans without moving the page', async ({ page }) => {
+  test('the plan opens on the centre, fits whole on demand, and pinches without moving the page', async ({
+    page,
+  }) => {
     const errors = trackErrors(page)
     await page.goto('/')
     await page.getByRole('radio', { name: 'Plano' }).tap()
     const stage = page.locator('.stage-plan')
     await expect(stage).toHaveAttribute('data-ready', 'true')
     await page.waitForFunction(() => document.querySelector('#plan > g')?.getAttribute('transform'))
-    const inside = await page.evaluate(() => {
-      const plan = document.querySelector('.plan')?.getBoundingClientRect() ?? new DOMRect()
-      const box = document.querySelector('.stage-plan')?.getBoundingClientRect() ?? new DOMRect()
-      return plan.left >= box.left && plan.right <= box.right && plan.top >= box.top
-    })
-    expect(inside).toBe(true)
+    // The starting view is the centre of the network, Xàtiva on screen; the whole is one tap away.
+    const within = () =>
+      page.evaluate(() => {
+        const plan = document.querySelector('.plan')?.getBoundingClientRect() ?? new DOMRect()
+        const box = document.querySelector('.stage-plan')?.getBoundingClientRect() ?? new DOMRect()
+        const xativa = document
+          .querySelector('.names [data-station="S71"]')
+          ?.getBoundingClientRect()
+        return {
+          whole: plan.left >= box.left && plan.right <= box.right && plan.top >= box.top,
+          xativa: !!xativa && xativa.left >= box.left && xativa.right <= box.right,
+        }
+      })
+    expect(await within()).toEqual({ whole: false, xativa: true })
+    await page.getByRole('button', { name: 'Ver la red completa' }).tap()
+    await expect.poll(async () => (await within()).whole).toBe(true)
     const scale = () =>
       page.evaluate(() =>
         Number(
@@ -91,7 +103,7 @@ test.describe('mobile', () => {
     expect(errors).toEqual([])
   })
 
-  test('the lines open as a screen; a line goes back to the map and stays selected', async ({
+  test('a line chosen in the list goes straight to the map, focused, with its diagram a tap away', async ({
     page,
   }) => {
     await page.goto('/')
@@ -103,14 +115,19 @@ test.describe('mobile', () => {
     const line = screen.getByRole('button', { name: /^Línea 3/ })
     expect((await line.boundingBox())?.height).toBeGreaterThanOrEqual(44)
     await line.tap()
-    await expect(screen.getByText('Rafelbunyol – Aeroport').first()).toBeVisible()
-    await screen.getByRole('button', { name: 'Ver en el mapa' }).tap()
+    // No step back: the list folds away and the line is on the map, the rest dimmed.
     await expect(screen).toBeHidden()
+    await expect(page).toHaveURL(/\/$/)
     const peek = page.locator('.peek')
     await expect(peek).toContainText('Rafelbunyol – Aeroport')
-    // The bar opens the line again; its cross clears it.
-    await peek.getByRole('button', { name: 'Ver el recorrido de la línea 3' }).tap()
-    await expect(page.getByRole('dialog', { name: 'Red de Metrovalencia' })).toBeVisible()
+    // The plan shows the same focus: L3 on, the others dimmed.
+    await page.getByRole('radio', { name: 'Plano' }).tap()
+    await expect(page.locator('.plan')).toHaveAttribute('data-line-focus', 'L3')
+    // The bar opens the line's diagram; its cross clears it.
+    await peek.getByRole('button', { name: 'Ver el diagrama de la línea 3' }).tap()
+    const detail = page.getByRole('dialog', { name: 'Red de Metrovalencia' })
+    await expect(detail.getByRole('button', { name: /Aeroport/ }).first()).toBeVisible()
+    await expect(detail.locator('[data-landmark="airport"]').first()).toBeVisible()
     await page.goBack()
     await page.getByRole('button', { name: 'Quitar la línea seleccionada' }).tap()
     await expect(peek).toHaveCount(0)
@@ -163,10 +180,16 @@ test.describe('mobile', () => {
     const origin = planner.getByRole('combobox', { name: 'Origen', exact: true })
     await expect(origin).toBeFocused()
     await origin.fill('benimaclet')
-    await expect(page.getByRole('option').first()).toBeVisible()
-    await origin.press('Enter')
-    await expect(planner.locator('.sign__name')).toBeVisible()
-    await planner.getByRole('button', { name: 'Ver recorrido en el mapa' }).tap()
+    // The suggestion is chosen with a tap, as on a phone (this is what failed on iOS).
+    await page
+      .getByRole('option', { name: /Benimaclet/ })
+      .first()
+      .tap()
+    await expect(origin).toHaveValue('Benimaclet')
+    await expect(page.getByRole('listbox')).toBeHidden()
+    await expect(origin).not.toBeFocused()
+    await planner.getByRole('button', { name: 'Buscar trayecto' }).tap()
+    // Straight back to the map, with the itinerary drawn and a summary at the foot.
     await expect(planner).toBeHidden()
     const peek = page.locator('.peek')
     await expect(peek).toContainText('Benimaclet → Colón')
@@ -195,12 +218,55 @@ test.describe('mobile', () => {
       await expect(page.getByRole('option').first()).toBeVisible()
       await box.press('Enter')
     }
-    await expect(page.locator('.sign__name')).toHaveText('Marítim')
-    await planner.getByRole('button', { name: 'Volver al mapa' }).tap()
+    const searchButton = planner.getByRole('button', { name: 'Buscar trayecto' })
+    expect((await searchButton.boundingBox())?.height).toBeGreaterThanOrEqual(44)
+    await searchButton.tap()
     await expect(planner).toBeHidden()
     await page.getByRole('button', { name: 'Planificar' }).tap()
     await expect(page.locator('.sign__name')).toHaveText('Marítim')
     expect(await pageScroll(page)).toEqual([0, 0])
+  })
+
+  test('Benimaclet → Aeroport by touch: the plane, the search button and the plan', async ({
+    page,
+  }) => {
+    const errors = trackErrors(page)
+    await page.goto('/planificar')
+    await waitForMap(page)
+    const planner = page.getByRole('dialog', { name: 'Planificar trayecto' })
+    const button = planner.getByRole('button', { name: 'Buscar trayecto' })
+    await expect(button).toBeDisabled()
+    const origin = planner.getByRole('combobox', { name: 'Origen', exact: true })
+    await origin.tap()
+    await origin.fill('benim')
+    await page
+      .getByRole('option', { name: /Benimaclet/ })
+      .first()
+      .tap()
+    await expect(origin).toHaveValue('Benimaclet')
+    await expect(button).toBeDisabled()
+    const destination = planner.getByRole('combobox', { name: 'Destino', exact: true })
+    await destination.tap()
+    await destination.fill('aerop')
+    const option = page.getByRole('option', { name: /Aeroport/ }).first()
+    await expect(option.locator('[data-landmark="airport"]')).toBeVisible()
+    await option.tap()
+    await expect(destination).toHaveValue('Aeroport')
+    await expect(button).toBeEnabled()
+    await button.tap()
+    await expect(planner).toBeHidden()
+    const peek = page.locator('.peek')
+    await expect(peek).toContainText('Benimaclet → Aeroport')
+    await expect(peek.locator('[data-landmark="airport"]')).toBeVisible()
+    // On the plan the itinerary is drawn and animated; the plane follows the name.
+    await page.getByRole('radio', { name: 'Plano' }).tap()
+    await expect(page.locator('.route')).toHaveAttribute('data-animating', 'true')
+    await expect(page.locator('.plan [data-landmark="S182"]')).toHaveCount(1)
+    // The summary opens the directions again, without «Siguiente parada».
+    await peek.getByRole('button', { name: 'Ver el itinerario' }).tap()
+    await expect(planner.getByRole('list', { name: 'Diagrama del itinerario' })).toBeVisible()
+    await expect(planner.getByText(/Siguiente parada/)).toHaveCount(0)
+    expect(errors).toEqual([])
   })
 
   test('the overflow menu opens the about screen, with the future network', async ({ page }) => {

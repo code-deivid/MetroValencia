@@ -6,6 +6,7 @@ import { minutesUntil, type Departure } from '@/domain/timetable'
 import type { NetworkLine } from '@/data/network'
 import ModeIcon from '@/components/network/ModeIcon.vue'
 import LinePlate from '@/components/network/LinePlate.vue'
+import StationName from './StationName.vue'
 
 /**
  * The next departures as a quiet list on paper: the line plate and its mode, where the train ends,
@@ -82,7 +83,7 @@ function spokenLine(id: string): string {
           <ModeIcon class="row__mode" :mode="lineById(d.line)?.mode ?? 'metro'" />
         </span>
         <span class="row__text">
-          <span class="row__name">{{ network.stationName(d.destination) }}</span>
+          <StationName :id="d.destination" class="row__name" />
           <span class="row__time tabular">
             <span class="row__clock">{{ clockAt(d.at) }}</span>
             <span v-if="d.last" class="row__last">{{ t('departures.last') }}</span>

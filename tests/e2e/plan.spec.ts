@@ -1,10 +1,17 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 import { trackErrors, waitForMap } from './helpers'
 
 /** The schematic plan inside the app: same state as the map, its own camera. */
 
 const COLON = 'S70'
 const BENIMACLET = 'S67'
+
+/** The element's box; fails the test if it is not rendered. */
+async function box(locator: Locator) {
+  const rect = await locator.boundingBox()
+  if (!rect) throw new Error('Element not rendered')
+  return rect
+}
 
 async function openPlan(page: Page, path = '/') {
   await page.goto(path)
@@ -55,11 +62,22 @@ const routeStops = (page: Page) =>
 const card = (page: Page) => page.getByRole('complementary', { name: 'Ficha de estación' })
 
 test.describe('schematic plan', () => {
-  test('opens whole, centred in the space the panels leave, without scrolling the page', async ({
+  test('opens on Valencia at a readable size; the whole network is one button away', async ({
     page,
   }) => {
     const errors = trackErrors(page)
     await openPlan(page)
+    // Starting view: the centre of the network, names at a readable size, Xàtiva in view.
+    expect((await scale(page)) * 16.5).toBeGreaterThanOrEqual(10.5)
+    const xativa = await box(page.locator('.names [data-station="S71"]'))
+    const stage = await box(page.locator('.stage-plan'))
+    expect(xativa.x).toBeGreaterThan(stage.x + 320)
+    expect(xativa.x + xativa.width).toBeLessThan(stage.x + stage.width)
+    expect(xativa.y).toBeGreaterThan(stage.y)
+    expect(xativa.y + xativa.height).toBeLessThan(stage.y + stage.height)
+
+    await page.getByRole('button', { name: 'Ver la red completa' }).click()
+    await settled(page)
     const fit = await page.evaluate(() => {
       const plan = document.querySelector('.plan')?.getBoundingClientRect() ?? new DOMRect()
       const stage = document.querySelector('.stage-plan')?.getBoundingClientRect() ?? new DOMRect()
@@ -105,13 +123,15 @@ test.describe('schematic plan', () => {
     expect(await transform(page)).not.toBe(before)
     // Dragging over a station does not select it.
     await expect(card(page)).toHaveCount(0)
-    await page.getByRole('button', { name: 'Ver la red completa' }).click()
+    await page.getByRole('button', { name: 'Volver a la vista inicial' }).click()
     await settled(page)
     expect(await transform(page)).toBe(start)
   })
 
   test('reframes the network when the side panel closes', async ({ page }) => {
     await openPlan(page)
+    await page.getByRole('button', { name: 'Ver la red completa' }).click()
+    await settled(page)
     const left = () =>
       page.evaluate(
         () => (document.querySelector('.plan')?.getBoundingClientRect() ?? new DOMRect()).left,
@@ -156,7 +176,10 @@ test.describe('schematic plan', () => {
 
   test('L3 from the list stands out, and the card stays open', async ({ page }) => {
     await openPlan(page)
-    await page.locator('.names [data-station="S49"]').click()
+    // Montesol is outside the starting view: its symbol, once the plan shows the whole network.
+    await page.getByRole('button', { name: 'Ver la red completa' }).click()
+    await settled(page)
+    await page.locator('.marks [data-station="S49"]').click()
     await page.getByRole('button', { name: /^Línea 3,/ }).click()
     await expect(page.locator('.plan')).toHaveAttribute('data-line-focus', 'L3')
     await expect(page.locator('.line[data-line="L3"]')).toHaveClass(/\bon\b/)
@@ -173,6 +196,7 @@ test.describe('schematic plan', () => {
     await openPlan(page, '/planificar')
     await choose(page, 'Origen', 'Colón')
     await choose(page, 'Destino', 'Benimaclet')
+    await page.getByRole('button', { name: 'Buscar trayecto' }).click()
     await expect.poll(() => routeStops(page)).toContain(`origin:${COLON}`)
     expect((await routeStops(page)).at(-1)).toBe(`destination:${BENIMACLET}`)
     await expect(page.locator('.route')).toHaveAttribute('data-animating', 'true')
@@ -203,6 +227,7 @@ test.describe('schematic plan', () => {
     await openPlan(page, '/planificar')
     await choose(page, 'Origen', 'Paterna')
     await choose(page, 'Destino', 'Aeroport')
+    await page.getByRole('button', { name: 'Buscar trayecto' }).click()
     await expect
       .poll(async () => (await routeStops(page)).some((s) => s.startsWith('transfer')))
       .toBe(true)
@@ -213,6 +238,7 @@ test.describe('schematic plan', () => {
 
     await choose(page, 'Origen', 'Colón')
     await choose(page, 'Destino', 'Natzaret')
+    await page.getByRole('button', { name: 'Buscar trayecto' }).click()
     await expect(page.locator('.route .walk-leg')).toHaveCount(1)
   })
 
@@ -220,6 +246,7 @@ test.describe('schematic plan', () => {
     await openPlan(page, '/planificar')
     await choose(page, 'Origen', 'Torrent Avinguda')
     await choose(page, 'Destino', 'Machado')
+    await page.getByRole('button', { name: 'Buscar trayecto' }).click()
     await page.getByRole('radio', { name: /^Directo/ }).click()
     await expect.poll(() => routeStops(page)).toContain('destination:S66')
     expect(await routeStops(page)).toHaveLength(15)
@@ -231,6 +258,7 @@ test.describe('schematic plan', () => {
     await openPlan(page, '/planificar')
     await choose(page, 'Origen', 'Colón')
     await choose(page, 'Destino', 'Benimaclet')
+    await page.getByRole('button', { name: 'Buscar trayecto' }).click()
     await expect(page.locator('.route')).toHaveAttribute('data-animating', 'false')
     expect(await page.locator('.chevrons path').count()).toBeGreaterThan(0)
   })
@@ -241,8 +269,11 @@ test.describe('schematic plan', () => {
     await page.locator('#plan').focus()
     await page.keyboard.press('+')
     expect(await transform(page)).not.toBe(start)
-    await page.keyboard.press('0')
+    await page.keyboard.press('Home')
     expect(await transform(page)).toBe(start)
+    await page.keyboard.press('0')
+    expect(await scale(page)).toBeLessThan(Number(/scale\(([\d.]+)\)/.exec(start)?.[1]))
+    await page.keyboard.press('Home')
     await page.keyboard.press('Tab')
     const focused = () =>
       page.evaluate(() => (document.activeElement as SVGElement | null)?.dataset?.station)
@@ -253,5 +284,55 @@ test.describe('schematic plan', () => {
     expect(next).not.toBe('S71')
     await page.keyboard.press('Enter')
     await expect(card(page)).toBeVisible()
+  })
+
+  test('fare zones: on by default, under the network, with a legend, and a switch', async ({
+    page,
+  }) => {
+    await openPlan(page)
+    const layer = page.locator('[data-layer="fare-zones"]')
+    await expect(layer).toHaveCount(1)
+    for (const zone of ['A', 'AB', 'B', 'plus'])
+      await expect(layer.locator(`[data-zone="${zone}"]`)).toHaveCount(1)
+    // Drawn first: everything else (track, symbols, names) is on top.
+    expect(
+      await page.evaluate(() => document.querySelector('.plan')?.firstElementChild?.classList[0]),
+    ).toBe('zones')
+    const zones = page.getByRole('region', { name: 'Zonas tarifarias' })
+    await expect(zones.getByText('A y B: la estación está en las dos')).toBeVisible()
+    await expect(zones.getByText('Zona +: Aeroport')).toBeVisible()
+    const toggle = zones.getByRole('switch', { name: 'Zonas tarifarias' })
+    await expect(toggle).toHaveAttribute('aria-checked', 'true')
+    await toggle.click()
+    await expect(layer).toHaveCount(0)
+    await expect(toggle).toHaveAttribute('aria-checked', 'false')
+    // Remembered.
+    await page.reload()
+    await expect(page.locator('.stage-plan')).toHaveAttribute('data-ready', 'true')
+    await expect(page.locator('[data-layer="fare-zones"]')).toHaveCount(0)
+    await page.getByRole('switch', { name: 'Zonas tarifarias' }).click()
+    await expect(page.locator('[data-layer="fare-zones"]')).toHaveCount(1)
+  })
+
+  test('an itinerary found on the map is framed when the plan opens', async ({ page }) => {
+    await page.goto('/planificar')
+    await waitForMap(page)
+    await choose(page, 'Origen', 'Paterna')
+    await choose(page, 'Destino', 'Aeroport')
+    await page.getByRole('button', { name: 'Buscar trayecto' }).click()
+    await page.getByRole('radio', { name: 'Plano' }).click()
+    await expect(page.locator('.stage-plan')).toHaveAttribute('data-ready', 'true')
+    await expect(page.locator('.route')).toHaveAttribute('data-animating', 'true')
+    await settled(page)
+    const stage = await box(page.locator('.stage-plan'))
+    for (const id of ['S44', 'S182']) {
+      const mark = await box(page.locator(`.marks [data-station="${id}"]`))
+      expect(mark.x).toBeGreaterThan(stage.x + 320)
+      expect(mark.x + mark.width).toBeLessThan(stage.x + stage.width)
+      expect(mark.y).toBeGreaterThan(stage.y)
+      expect(mark.y + mark.height).toBeLessThan(stage.y + stage.height)
+    }
+    // The plane follows Aeroport's name.
+    await expect(page.locator('.plan [data-landmark="S182"]')).toHaveCount(1)
   })
 })

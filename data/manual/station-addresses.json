@@ -1,0 +1,68 @@
+{
+  "$comment": "Direcciones postales de estaciones con fuente. Solo se registran las que publica una fuente abierta para el objeto de la propia estación: OpenStreetMap (addr:* en el nodo, la vía o el edificio de la estación, a menos de 150 m de la parada GTFS; ODbL) o Wikidata (propiedad P6375 del elemento de la estación; CC0). No se deduce ninguna dirección de la calle más próxima. Si una fuente da dos valores distintos (Alginet en Wikidata), no se usa. Consultado el 18/12/2026.",
+  "addresses": [
+    {
+      "station": "S18",
+      "text": "Avinguda de Jaume I, 3, 46210 Picanya",
+      "source": "osm",
+      "ref": "https://www.openstreetmap.org/way/666559901",
+      "retrievedAt": "2026-12-18"
+    },
+    {
+      "station": "S19",
+      "text": "Avinguda de Francesc Císcar, 1C, 46200 Paiporta",
+      "source": "osm",
+      "ref": "https://www.openstreetmap.org/node/3352043905",
+      "retrievedAt": "2026-12-18"
+    },
+    {
+      "station": "S34",
+      "text": "Camí de Borbotó a Massarrojos, 71, 46025 València",
+      "source": "osm",
+      "ref": "https://www.openstreetmap.org/way/1039831480",
+      "retrievedAt": "2026-12-18"
+    },
+    {
+      "station": "S36",
+      "text": "Carrer d'Almansa, 11, 46113 Montcada",
+      "source": "wikidata",
+      "ref": "https://www.wikidata.org/wiki/Q107358620",
+      "retrievedAt": "2026-12-18"
+    },
+    {
+      "station": "S54",
+      "text": "Carrer de Juan Izquierdo, 46160 Llíria",
+      "source": "osm",
+      "ref": "https://www.openstreetmap.org/node/3344868499",
+      "retrievedAt": "2026-12-18"
+    },
+    {
+      "station": "S63",
+      "text": "Carrer de Joan XXIII, 4A, 46137 la Pobla de Farnals",
+      "source": "wikidata",
+      "ref": "https://www.wikidata.org/wiki/Q107358618",
+      "retrievedAt": "2026-12-18"
+    },
+    {
+      "station": "S64",
+      "text": "Carrer València, 1, 46138 Rafelbunyol",
+      "source": "wikidata",
+      "ref": "https://www.wikidata.org/wiki/Q11920798",
+      "retrievedAt": "2026-12-18"
+    },
+    {
+      "station": "S67",
+      "text": "Carrer d'Emilio Baró, 11, València",
+      "source": "wikidata",
+      "ref": "https://www.wikidata.org/wiki/Q8528822",
+      "retrievedAt": "2026-12-18"
+    },
+    {
+      "station": "S90",
+      "text": "Carrer del Doctor Vicente Zaragozá, 83, València",
+      "source": "wikidata",
+      "ref": "https://www.wikidata.org/wiki/Q5847448",
+      "retrievedAt": "2026-12-18"
+    }
+  ]
+}

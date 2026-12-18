@@ -27,7 +27,9 @@
     "data:osm:extract": "node scripts/osm/python.ts extract",
     "data:geoportal:download": "node scripts/sources/download-geoportal.ts",
     "data:build": "node scripts/network/build.ts",
-    "data:validate": "node scripts/network/validate.ts",
+    "data:validate": "node scripts/network/validate.ts && node scripts/stations/validate.ts",
+    "data:stations:photos": "node scripts/stations/photos.ts",
+    "data:stations:info": "node scripts/stations/build-info.ts",
     "data:publish": "node scripts/network/publish.ts",
     "data:update": "run-s data:osm:download data:osm:extract data:build data:validate data:publish",
     "check": "run-s type-check lint format:check test build-only"

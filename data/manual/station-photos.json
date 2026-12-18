@@ -1,0 +1,2357 @@
+{
+  "$comment": "Fotografías de las estaciones. Fuente única: Wikimedia Commons (imagen principal del elemento de Wikidata de la estación o de su categoría en Commons). Cada foto se revisó a mano: se descartan las que no muestran la estación actual. Licencias admitidas: CC0, dominio público, CC BY y CC BY-SA. El archivo se publica en WebP (400 y 800 px) como public/stations/photos/<file>-<ancho>.webp; el original queda en Commons (source). Sin fotos generadas ni de otras estaciones. status: ok | pending.",
+  "photos": [
+    {
+      "station": "S1",
+      "status": "pending",
+      "note": "Sin fotografía con licencia compatible localizada en Wikimedia Commons (18/12/2026)."
+    },
+    {
+      "station": "S2",
+      "status": "ok",
+      "file": "s2",
+      "kind": "building",
+      "author": "Vicenç Salvador Torres Guerola",
+      "source": "https://commons.wikimedia.org/wiki/File:Estaci%C3%B3_de_tren_d%27Alberic_(Pa%C3%ADs_Valenci%C3%A0).jpg",
+      "title": "File:Estació de tren d'Alberic (País Valencià).jpg",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "attribution": "Vicenç Salvador Torres Guerola, CC BY-SA 3.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Edificio de la estación de Alberic",
+        "ca-ES-valencia": "Edifici de l'estació d'Alberic",
+        "en": "Alberic station building"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 434
+    },
+    {
+      "station": "S3",
+      "status": "ok",
+      "file": "s3",
+      "kind": "platform",
+      "author": "Jose Luis202122",
+      "source": "https://commons.wikimedia.org/wiki/File:Massalav%C3%A9s_station.jpg",
+      "title": "File:Massalavés station.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "attribution": "Jose Luis202122, CC BY-SA 4.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Andén de la estación de Massalavés",
+        "ca-ES-valencia": "Andana de l'estació de Massalavés",
+        "en": "Platform at Massalavés station"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 672,
+      "height": 701
+    },
+    {
+      "station": "S4",
+      "status": "ok",
+      "file": "s4",
+      "kind": "platform",
+      "author": "Jose Luis202122",
+      "source": "https://commons.wikimedia.org/wiki/File:Montortal_Station.jpg",
+      "title": "File:Montortal Station.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "attribution": "Jose Luis202122, CC BY-SA 4.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Andén de la estación de Montortal",
+        "ca-ES-valencia": "Andana de l'estació de Montortal",
+        "en": "Platform at Montortal station"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 634,
+      "height": 447
+    },
+    {
+      "station": "S5",
+      "status": "ok",
+      "file": "s5",
+      "kind": "building",
+      "author": "User:Coentor",
+      "source": "https://commons.wikimedia.org/wiki/File:Parada_metro_L%27Alc%C3%BAdia.jpeg",
+      "title": "File:Parada metro L'Alcúdia.jpeg",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "attribution": "User:Coentor, CC BY-SA 3.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Edificio de la estación de L'Alcúdia",
+        "ca-ES-valencia": "Edifici de l'estació de L'Alcúdia",
+        "en": "L'Alcúdia station building"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 600
+    },
+    {
+      "station": "S6",
+      "status": "ok",
+      "file": "s6",
+      "kind": "platform",
+      "author": "Jose Luis202122",
+      "source": "https://commons.wikimedia.org/wiki/File:Estaci%C3%B3n_de_Benimodo._Metrovalencia.jpg",
+      "title": "File:Estación de Benimodo. Metrovalencia.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "attribution": "Jose Luis202122, CC BY-SA 4.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Andén de la estación de Benimodo",
+        "ca-ES-valencia": "Andana de l'estació de Benimodo",
+        "en": "Platform at Benimodo station"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 523,
+      "height": 393
+    },
+    {
+      "station": "S7",
+      "status": "ok",
+      "file": "s7",
+      "kind": "building",
+      "author": "Desconocido",
+      "source": "https://commons.wikimedia.org/wiki/File:Estaci%C3%B3n_de_Carlet.jpg",
+      "title": "File:Estación de Carlet.jpg",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "attribution": "Desconocido, Public domain, via Wikimedia Commons",
+      "alt": {
+        "es": "Edificio de la estación de Carlet",
+        "ca-ES-valencia": "Edifici de l'estació de Carlet",
+        "en": "Carlet station building"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 516
+    },
+    {
+      "station": "S8",
+      "status": "pending",
+      "note": "Sin fotografía con licencia compatible localizada en Wikimedia Commons (18/12/2026)."
+    },
+    {
+      "station": "S9",
+      "status": "ok",
+      "file": "s9",
+      "kind": "building",
+      "author": "Carolina Latorre Canet",
+      "source": "https://commons.wikimedia.org/wiki/File:Alginet.jpg",
+      "title": "File:Alginet.jpg",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "attribution": "Carolina Latorre Canet, CC BY-SA 3.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Edificio de la estación de Alginet",
+        "ca-ES-valencia": "Edifici de l'estació d'Alginet",
+        "en": "Alginet station building"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 600
+    },
+    {
+      "station": "S10",
+      "status": "ok",
+      "file": "s10",
+      "kind": "building",
+      "author": "Coentor",
+      "source": "https://commons.wikimedia.org/wiki/File:Font_Almaguer_-_2.jpeg",
+      "title": "File:Font Almaguer - 2.jpeg",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "attribution": "Coentor, CC BY-SA 3.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Edificio de la estación de Font Almaguer",
+        "ca-ES-valencia": "Edifici de l'estació de Font Almaguer",
+        "en": "Font Almaguer station building"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 600
+    },
+    {
+      "station": "S11",
+      "status": "ok",
+      "file": "s11",
+      "kind": "platform",
+      "author": "19Tarrestnom65",
+      "source": "https://commons.wikimedia.org/wiki/File:Apeadero_de_Espioca,_Picassent_01.jpg",
+      "title": "File:Apeadero de Espioca, Picassent 01.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "attribution": "19Tarrestnom65, CC BY-SA 4.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Andén de la estación de Espioca",
+        "ca-ES-valencia": "Andana de l'estació d'Espioca",
+        "en": "Platform at Espioca station"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 600
+    },
+    {
+      "station": "S12",
+      "status": "ok",
+      "file": "s12",
+      "kind": "platform",
+      "author": "Jose Luis202122",
+      "source": "https://commons.wikimedia.org/wiki/File:Apeadero_de_Omet._Metrovalencia.jpg",
+      "title": "File:Apeadero de Omet. Metrovalencia.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "attribution": "Jose Luis202122, CC BY-SA 4.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Andén de la estación de Omet",
+        "ca-ES-valencia": "Andana de l'estació d'Omet",
+        "en": "Platform at Omet station"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 499,
+      "height": 520
+    },
+    {
+      "station": "S13",
+      "status": "ok",
+      "file": "s13",
+      "kind": "platform",
+      "author": "19Tarrestnom65",
+      "source": "https://commons.wikimedia.org/wiki/File:Picassent_MMXIV_24.JPG",
+      "title": "File:Picassent MMXIV 24.JPG",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "attribution": "19Tarrestnom65, CC BY-SA 3.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Andén de la estación de Picassent",
+        "ca-ES-valencia": "Andana de l'estació de Picassent",
+        "en": "Platform at Picassent station"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 600
+    },
+    {
+      "station": "S14",
+      "status": "pending",
+      "note": "Sin fotografía con licencia compatible localizada en Wikimedia Commons (18/12/2026)."
+    },
+    {
+      "station": "S15",
+      "status": "pending",
+      "note": "Sin fotografía con licencia compatible localizada en Wikimedia Commons (18/12/2026)."
+    },
+    {
+      "station": "S16",
+      "status": "pending",
+      "note": "Sin fotografía con licencia compatible localizada en Wikimedia Commons (18/12/2026)."
+    },
+    {
+      "station": "S17",
+      "status": "pending",
+      "note": "Candidata descartada: Muestra el edificio histórico «Estació de trens de Torrent», no la estación actual.",
+      "candidate": "https://commons.wikimedia.org/wiki/File:EstacioTrens.jpg"
+    },
+    {
+      "station": "S18",
+      "status": "ok",
+      "file": "s18",
+      "kind": "platform",
+      "author": "KingValid04",
+      "source": "https://commons.wikimedia.org/wiki/File:Estaci%C3%B3n_de_Picanya_(2025).jpg",
+      "title": "File:Estación de Picanya (2025).jpg",
+      "license": "CC0",
+      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "attribution": "KingValid04, CC0, via Wikimedia Commons",
+      "alt": {
+        "es": "Andén de la estación de Picanya",
+        "ca-ES-valencia": "Andana de l'estació de Picanya",
+        "en": "Platform at Picanya station"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 600
+    },
+    {
+      "station": "S19",
+      "status": "ok",
+      "file": "s19",
+      "kind": "platform",
+      "author": "Bemoz ZZ",
+      "source": "https://commons.wikimedia.org/wiki/File:Nova_estaci%C3%B3_de_Paiporta._Metrovalencia,_FGV.jpg",
+      "title": "File:Nova estació de Paiporta. Metrovalencia, FGV.jpg",
+      "license": "CC0",
+      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "attribution": "Bemoz ZZ, CC0, via Wikimedia Commons",
+      "alt": {
+        "es": "Andén de la estación de Paiporta",
+        "ca-ES-valencia": "Andana de l'estació de Paiporta",
+        "en": "Platform at Paiporta station"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 600
+    },
+    {
+      "station": "S20",
+      "status": "pending",
+      "note": "Candidata descartada: El archivo es de la estación de Faitanar, no de València Sud.",
+      "candidate": "https://commons.wikimedia.org/wiki/File:Faitanar_05.JPG"
+    },
+    {
+      "station": "S21",
+      "status": "ok",
+      "file": "s21",
+      "kind": "platform",
+      "author": "19Tarrestnom65",
+      "source": "https://commons.wikimedia.org/wiki/File:Metrovalencia_MMXIV_08.JPG",
+      "title": "File:Metrovalencia MMXIV 08.JPG",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "attribution": "19Tarrestnom65, CC BY-SA 4.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Andén de la estación de Safranar",
+        "ca-ES-valencia": "Andana de l'estació de Safranar",
+        "en": "Platform at Safranar station"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 600
+    },
+    {
+      "station": "S22",
+      "status": "ok",
+      "file": "s22",
+      "kind": "platform",
+      "author": "B25es",
+      "source": "https://commons.wikimedia.org/wiki/File:Metro_entrando_en_la_estaci%C3%B3n_de_Patraix.JPG",
+      "title": "File:Metro entrando en la estación de Patraix.JPG",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "attribution": "B25es, CC BY-SA 3.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Andén de la estación de Patraix",
+        "ca-ES-valencia": "Andana de l'estació de Patraix",
+        "en": "Platform at Patraix station"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 600
+    },
+    {
+      "station": "S23",
+      "status": "ok",
+      "file": "s23",
+      "kind": "platform",
+      "author": "Vlcongaku",
+      "source": "https://commons.wikimedia.org/wiki/File:Estaci%C3%B3_de_Jes%C3%BAs_(2).jpg",
+      "title": "File:Estació de Jesús (2).jpg",
+      "license": "CC0",
+      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "attribution": "Vlcongaku, CC0, via Wikimedia Commons",
+      "alt": {
+        "es": "Andén de la estación de Jesús",
+        "ca-ES-valencia": "Andana de l'estació de Jesús",
+        "en": "Platform at Jesús station"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 600
+    },
+    {
+      "station": "S24",
+      "status": "ok",
+      "file": "s24",
+      "kind": "platform",
+      "author": "Joanbanjo",
+      "source": "https://commons.wikimedia.org/wiki/File:Andana_de_l%27estaci%C3%B3_de_la_pla%C3%A7a_d%27Espanya,_metro_de_Val%C3%A8ncia.JPG",
+      "title": "File:Andana de l'estació de la plaça d'Espanya, metro de València.JPG",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "attribution": "Joanbanjo, CC BY-SA 3.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Andén de la estación de Pl. Espanya",
+        "ca-ES-valencia": "Andana de l'estació de Pl. Espanya",
+        "en": "Platform at Pl. Espanya station"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 566
+    },
+    {
+      "station": "S25",
+      "status": "ok",
+      "file": "s25",
+      "kind": "platform",
+      "author": "Espencat",
+      "source": "https://commons.wikimedia.org/wiki/File:Metro_%C3%A0ngel_guimer%C3%A0_L3L5.jpg",
+      "title": "File:Metro àngel guimerà L3L5.jpg",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "attribution": "Espencat, Public domain, via Wikimedia Commons",
+      "alt": {
+        "es": "Andén de la estación de Àngel Guimerà",
+        "ca-ES-valencia": "Andana de l'estació d'Àngel Guimerà",
+        "en": "Platform at Àngel Guimerà station"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 600,
+      "height": 450
+    },
+    {
+      "station": "S26",
+      "status": "ok",
+      "file": "s26",
+      "kind": "platform",
+      "author": "Espencat",
+      "source": "https://commons.wikimedia.org/wiki/File:Metro_t%C3%BAria_1.jpg",
+      "title": "File:Metro túria 1.jpg",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "attribution": "Espencat, Public domain, via Wikimedia Commons",
+      "alt": {
+        "es": "Andén de la estación de Túria",
+        "ca-ES-valencia": "Andana de l'estació de Túria",
+        "en": "Platform at Túria station"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 600,
+      "height": 450
+    },
+    {
+      "station": "S27",
+      "status": "ok",
+      "file": "s27",
+      "kind": "entrance",
+      "author": "Joanbanjo",
+      "source": "https://commons.wikimedia.org/wiki/File:Entrada_a_l%27estaci%C3%B3_de_Campanar_-_La_Fe,_Val%C3%A8ncia.JPG",
+      "title": "File:Entrada a l'estació de Campanar - La Fe, València.JPG",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "attribution": "Joanbanjo, CC BY-SA 3.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Acceso a la estación de Campanar",
+        "ca-ES-valencia": "Accés a l'estació de Campanar",
+        "en": "Entrance to Campanar station"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 547
+    },
+    {
+      "station": "S28",
+      "status": "ok",
+      "file": "s28",
+      "kind": "platform",
+      "author": "Vlcongaku",
+      "source": "https://commons.wikimedia.org/wiki/File:Estaci%C3%B3_de_Beniferri_(3).jpg",
+      "title": "File:Estació de Beniferri (3).jpg",
+      "license": "CC0",
+      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "attribution": "Vlcongaku, CC0, via Wikimedia Commons",
+      "alt": {
+        "es": "Andén de la estación de Beniferri",
+        "ca-ES-valencia": "Andana de l'estació de Beniferri",
+        "en": "Platform at Beniferri station"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 600
+    },
+    {
+      "station": "S29",
+      "status": "ok",
+      "file": "s29",
+      "kind": "platform",
+      "author": "Smiley.toerist",
+      "source": "https://commons.wikimedia.org/wiki/File:Valencia_metro_2015_Empalma.jpg",
+      "title": "File:Valencia metro 2015 Empalma.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "attribution": "Smiley.toerist, CC BY-SA 4.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Andén de la estación de Empalme",
+        "ca-ES-valencia": "Andana de l'estació d'Empalme",
+        "en": "Platform at Empalme station"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 450
+    },
+    {
+      "station": "S30",
+      "status": "ok",
+      "file": "s30",
+      "kind": "platform",
+      "author": "B25es",
+      "source": "https://commons.wikimedia.org/wiki/File:Burjassot_fgv_2.JPG",
+      "title": "File:Burjassot fgv 2.JPG",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "attribution": "B25es, CC BY-SA 4.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Andén de la estación de Burjassot",
+        "ca-ES-valencia": "Andana de l'estació de Burjassot",
+        "en": "Platform at Burjassot station"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 600
+    },
+    {
+      "station": "S31",
+      "status": "ok",
+      "file": "s31",
+      "kind": "building",
+      "author": "B25es",
+      "source": "https://commons.wikimedia.org/wiki/File:Burjassot_godella_fgv.JPG",
+      "title": "File:Burjassot godella fgv.JPG",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "attribution": "B25es, CC BY-SA 4.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Edificio de la estación de Burjassot - Godella",
+        "ca-ES-valencia": "Edifici de l'estació de Burjassot - Godella",
+        "en": "Burjassot - Godella station building"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 600
+    },
+    {
+      "station": "S32",
+      "status": "ok",
+      "file": "s32",
+      "kind": "platform",
+      "author": "Jose Luis202122",
+      "source": "https://commons.wikimedia.org/wiki/File:Estaci%C3%B3n_de_Godella._Metrovalencia.jpg",
+      "title": "File:Estación de Godella. Metrovalencia.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "attribution": "Jose Luis202122, CC BY-SA 4.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Andén de la estación de Godella",
+        "ca-ES-valencia": "Andana de l'estació de Godella",
+        "en": "Platform at Godella station"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 659,
+      "height": 409
+    },
+    {
+      "station": "S33",
+      "status": "ok",
+      "file": "s33",
+      "kind": "building",
+      "author": "19Tarrestnom65",
+      "source": "https://commons.wikimedia.org/wiki/File:Estaci%C3%B3n_de_metro_de_Rocafort_01.JPG",
+      "title": "File:Estación de metro de Rocafort 01.JPG",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "attribution": "19Tarrestnom65, CC BY-SA 4.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Edificio de la estación de Rocafort",
+        "ca-ES-valencia": "Edifici de l'estació de Rocafort",
+        "en": "Rocafort station building"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 600
+    },
+    {
+      "station": "S34",
+      "status": "ok",
+      "file": "s34",
+      "kind": "building",
+      "author": "19Tarrestnom65",
+      "source": "https://commons.wikimedia.org/wiki/File:Parada_de_metro_de_Massarrojos_01.jpg",
+      "title": "File:Parada de metro de Massarrojos 01.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "attribution": "19Tarrestnom65, CC BY-SA 4.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Edificio de la estación de Massarrojos",
+        "ca-ES-valencia": "Edifici de l'estació de Massarrojos",
+        "en": "Massarrojos station building"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 600
+    },
+    {
+      "station": "S35",
+      "status": "ok",
+      "file": "s35",
+      "kind": "platform",
+      "author": "Jose Luis202122",
+      "source": "https://commons.wikimedia.org/wiki/File:Estaci%C3%B3n_de_Moncada-Alfara._Metrovalencia.jpg",
+      "title": "File:Estación de Moncada-Alfara. Metrovalencia.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "attribution": "Jose Luis202122, CC BY-SA 4.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Andén de la estación de Moncada - Alfara",
+        "ca-ES-valencia": "Andana de l'estació de Moncada - Alfara",
+        "en": "Platform at Moncada - Alfara station"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 538,
+      "height": 421
+    },
+    {
+      "station": "S36",
+      "status": "ok",
+      "file": "s36",
+      "kind": "platform",
+      "author": "Wikiwiki",
+      "source": "https://commons.wikimedia.org/wiki/File:Amdana_direcci%C3%B3_Val%C3%A8ncia_-_Torrent_de_l%27estaci%C3%B3_de_metro_Seminari-CEU.jpg",
+      "title": "File:Amdana direcció València - Torrent de l'estació de metro Seminari-CEU.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "attribution": "Wikiwiki, CC BY-SA 4.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Andén de la estación de Seminari - CEU",
+        "ca-ES-valencia": "Andana de l'estació de Seminari - CEU",
+        "en": "Platform at Seminari - CEU station"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 1069
+    },
+    {
+      "station": "S37",
+      "status": "pending",
+      "note": "Candidata localizada pero no descargada ni revisada (límite de peticiones de Commons).",
+      "candidate": "https://commons.wikimedia.org/wiki/File:Estaci%C3%B3n_de_Masies._Metrovalencia.jpg"
+    },
+    {
+      "station": "S38",
+      "status": "ok",
+      "file": "s38",
+      "kind": "platform",
+      "author": "Rubén",
+      "source": "https://commons.wikimedia.org/wiki/File:Apeadero_metro_Horta_Vella.jpg",
+      "title": "File:Apeadero metro Horta Vella.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "attribution": "Rubén, CC BY-SA 4.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Andén de la estación de Horta Vella",
+        "ca-ES-valencia": "Andana de l'estació d'Horta Vella",
+        "en": "Platform at Horta Vella station"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 1318
+    },
+    {
+      "station": "S39",
+      "status": "ok",
+      "file": "s39",
+      "kind": "building",
+      "author": "B25es",
+      "source": "https://commons.wikimedia.org/wiki/File:Estaci%C3%B3n_de_B%C3%A9tera_03.JPG",
+      "title": "File:Estación de Bétera 03.JPG",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "attribution": "B25es, CC BY-SA 3.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Edificio de la estación de Bétera",
+        "ca-ES-valencia": "Edifici de l'estació de Bétera",
+        "en": "Bétera station building"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 600
+    },
+    {
+      "station": "S40",
+      "status": "pending",
+      "note": "Candidata localizada pero no descargada ni revisada (límite de peticiones de Commons).",
+      "candidate": "https://commons.wikimedia.org/wiki/File:Estaci%C3%B3n_de_Cantereria._Metrovalencia.jpg"
+    },
+    {
+      "station": "S41",
+      "status": "ok",
+      "file": "s41",
+      "kind": "platform",
+      "author": "Nomaj",
+      "source": "https://commons.wikimedia.org/wiki/File:Estaci%C3%B3_de_Benim%C3%A0met_(Metroval%C3%A8ncia)_5.jpg",
+      "title": "File:Estació de Benimàmet (Metrovalència) 5.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "attribution": "Nomaj, CC BY-SA 4.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Andén de la estación de Benimàmet",
+        "ca-ES-valencia": "Andana de l'estació de Benimàmet",
+        "en": "Platform at Benimàmet station"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 600
+    },
+    {
+      "station": "S42",
+      "status": "pending",
+      "note": "Candidata localizada pero no descargada ni revisada (límite de peticiones de Commons).",
+      "candidate": "https://commons.wikimedia.org/wiki/File:Estaci%C3%B3n_de_Les_Carolines-Fira._Metrovalencia.jpg"
+    },
+    {
+      "station": "S43",
+      "status": "ok",
+      "file": "s43",
+      "kind": "building",
+      "author": "Enrique Íñiguez Rodríguez (Qoan)",
+      "source": "https://commons.wikimedia.org/wiki/File:Paterna._Estaci%C3%B3_de_Campament_4.jpg",
+      "title": "File:Paterna. Estació de Campament 4.jpg",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "attribution": "Enrique Íñiguez Rodríguez (Qoan), CC BY-SA 3.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Edificio de la estación de Campament",
+        "ca-ES-valencia": "Edifici de l'estació de Campament",
+        "en": "Campament station building"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 600
+    },
+    {
+      "station": "S44",
+      "status": "ok",
+      "file": "s44",
+      "kind": "platform",
+      "author": "B25es",
+      "source": "https://commons.wikimedia.org/wiki/File:Paterna_(1).jpg",
+      "title": "File:Paterna (1).jpg",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "attribution": "B25es, CC BY-SA 3.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Andén de la estación de Paterna",
+        "ca-ES-valencia": "Andana de l'estació de Paterna",
+        "en": "Platform at Paterna station"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 600
+    },
+    {
+      "station": "S45",
+      "status": "ok",
+      "file": "s45",
+      "kind": "platform",
+      "author": "TheTrueShaman",
+      "source": "https://commons.wikimedia.org/wiki/File:Estaci%C3%B3n_de_Fuente_del_Jarro.jpg",
+      "title": "File:Estación de Fuente del Jarro.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "attribution": "TheTrueShaman, CC BY-SA 4.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Andén de la estación de Fuente del Jarro",
+        "ca-ES-valencia": "Andana de l'estació de Fuente del Jarro",
+        "en": "Platform at Fuente del Jarro station"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 1067
+    },
+    {
+      "station": "S46",
+      "status": "ok",
+      "file": "s46",
+      "kind": "building",
+      "author": "Enrique Íñiguez Rodríguez (Qoan)",
+      "source": "https://commons.wikimedia.org/wiki/File:La_Canyada._Estaci%C3%B3_1.jpg",
+      "title": "File:La Canyada. Estació 1.jpg",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "attribution": "Enrique Íñiguez Rodríguez (Qoan), CC BY-SA 3.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Edificio de la estación de La Canyada",
+        "ca-ES-valencia": "Edifici de l'estació de La Canyada",
+        "en": "La Canyada station building"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 600
+    },
+    {
+      "station": "S47",
+      "status": "pending",
+      "note": "Candidata localizada pero no descargada ni revisada (límite de peticiones de Commons).",
+      "candidate": "https://commons.wikimedia.org/wiki/File:Apeadero_de_La_Vallesa._Metrovalencia.jpg"
+    },
+    {
+      "station": "S48",
+      "status": "ok",
+      "file": "s48",
+      "kind": "platform",
+      "author": "Jose Luis202122",
+      "source": "https://commons.wikimedia.org/wiki/File:Estaci%C3%B3n_de_El_Clot._Metrovalencia.png",
+      "title": "File:Estación de El Clot. Metrovalencia.png",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "attribution": "Jose Luis202122, CC BY-SA 4.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Andén de la estación de El Clot",
+        "ca-ES-valencia": "Andana de l'estació d'El Clot",
+        "en": "Platform at El Clot station"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 450
+    },
+    {
+      "station": "S49",
+      "status": "pending",
+      "note": "Sin fotografía con licencia compatible localizada en Wikimedia Commons (18/12/2026)."
+    },
+    {
+      "station": "S50",
+      "status": "ok",
+      "file": "s50",
+      "kind": "building",
+      "author": "https://www.flickr.com/photos/johnc24/",
+      "source": "https://commons.wikimedia.org/wiki/File:Estaci%C3%B3_de_l%27Eliana.jpg",
+      "title": "File:Estació de l'Eliana.jpg",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "attribution": "https://www.flickr.com/photos/johnc24/, CC BY 2.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Edificio de la estación de L'Eliana",
+        "ca-ES-valencia": "Edifici de l'estació de L'Eliana",
+        "en": "L'Eliana station building"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 533
+    },
+    {
+      "station": "S51",
+      "status": "ok",
+      "file": "s51",
+      "kind": "platform",
+      "author": "Jose Luis202122",
+      "source": "https://commons.wikimedia.org/wiki/File:Estaci%C3%B3n_de_La_Pobla_de_Vallbona._Metrovalencia.jpg",
+      "title": "File:Estación de La Pobla de Vallbona. Metrovalencia.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "attribution": "Jose Luis202122, CC BY-SA 4.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Andén de la estación de La Pobla de Vallbona",
+        "ca-ES-valencia": "Andana de l'estació de La Pobla de Vallbona",
+        "en": "Platform at La Pobla de Vallbona station"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 499,
+      "height": 525
+    },
+    {
+      "station": "S52",
+      "status": "ok",
+      "file": "s52",
+      "kind": "platform",
+      "author": "Enrique Íñiguez Rodríguez (Qoan)",
+      "source": "https://commons.wikimedia.org/wiki/File:Benaguasil._Estaci%C3%B3_de_Benaguasil_1r._Vies_cap_a_Ll%C3%ADria.jpg",
+      "title": "File:Benaguasil. Estació de Benaguasil 1r. Vies cap a Llíria.jpg",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "attribution": "Enrique Íñiguez Rodríguez (Qoan), CC BY-SA 3.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Andén de la estación de Fondo de Benaguasil",
+        "ca-ES-valencia": "Andana de l'estació de Fondo de Benaguasil",
+        "en": "Platform at Fondo de Benaguasil station"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 1067
+    },
+    {
+      "station": "S53",
+      "status": "pending",
+      "note": "Candidata localizada pero no descargada ni revisada (límite de peticiones de Commons).",
+      "candidate": "https://commons.wikimedia.org/wiki/File:Estaci%C3%B3n_de_Benaguasil_2n._Metrovalencia.jpg"
+    },
+    {
+      "station": "S54",
+      "status": "pending",
+      "note": "Candidata descartada: Fotografía antigua con un tren de la serie 3700, ya retirada.",
+      "candidate": "https://commons.wikimedia.org/wiki/File:MetroValencia_FGV_3700.JPG"
+    },
+    {
+      "station": "S55",
+      "status": "ok",
+      "file": "s55",
+      "kind": "stop",
+      "author": "Izan De Assís",
+      "source": "https://commons.wikimedia.org/wiki/File:Estaci%C3%B3n_de_Palau_de_Congressos.jpg",
+      "title": "File:Estación de Palau de Congressos.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "attribution": "Izan De Assís, CC BY-SA 4.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Parada de Palau de Congressos",
+        "ca-ES-valencia": "Parada de Palau de Congressos",
+        "en": "Palau de Congressos stop"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 534
+    },
+    {
+      "station": "S56",
+      "status": "ok",
+      "file": "s56",
+      "kind": "entrance",
+      "author": "Dorieo",
+      "source": "https://commons.wikimedia.org/wiki/File:Estaci%C3%B3n_de_Alboraya-Peris_Arag%C3%B3_05.jpg",
+      "title": "File:Estación de Alboraya-Peris Aragó 05.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "attribution": "Dorieo, CC BY-SA 4.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Acceso a la estación de Alboraia Peris Aragó",
+        "ca-ES-valencia": "Accés a l'estació d'Alboraia Peris Aragó",
+        "en": "Entrance to Alboraia Peris Aragó station"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 533
+    },
+    {
+      "station": "S57",
+      "status": "pending",
+      "note": "Candidata localizada pero no descargada ni revisada (límite de peticiones de Commons).",
+      "candidate": "https://commons.wikimedia.org/wiki/File:Estaci%C3%B3_d%27alm%C3%A0ssera.jpg"
+    },
+    {
+      "station": "S58",
+      "status": "ok",
+      "file": "s58",
+      "kind": "building",
+      "author": "Joanbanjo",
+      "source": "https://commons.wikimedia.org/wiki/File:Estaci%C3%B3_de_metro_de_Meliana.jpg",
+      "title": "File:Estació de metro de Meliana.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "attribution": "Joanbanjo, CC BY-SA 4.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Edificio de la estación de Meliana",
+        "ca-ES-valencia": "Edifici de l'estació de Meliana",
+        "en": "Meliana station building"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 554
+    },
+    {
+      "station": "S59",
+      "status": "ok",
+      "file": "s59",
+      "kind": "building",
+      "author": "Joanbanjo",
+      "source": "https://commons.wikimedia.org/wiki/File:Estaci%C3%B3_de_metro_de_Foios.jpg",
+      "title": "File:Estació de metro de Foios.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "attribution": "Joanbanjo, CC BY-SA 4.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Edificio de la estación de Foios",
+        "ca-ES-valencia": "Edifici de l'estació de Foios",
+        "en": "Foios station building"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 537
+    },
+    {
+      "station": "S60",
+      "status": "ok",
+      "file": "s60",
+      "kind": "building",
+      "author": "Joanbanjo",
+      "source": "https://commons.wikimedia.org/wiki/File:Estaci%C3%B3_d%27Albalat_dels_Sorells.jpg",
+      "title": "File:Estació d'Albalat dels Sorells.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "attribution": "Joanbanjo, CC BY-SA 4.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Edificio de la estación de Albalat dels Sorells",
+        "ca-ES-valencia": "Edifici de l'estació d'Albalat dels Sorells",
+        "en": "Albalat dels Sorells station building"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 533
+    },
+    {
+      "station": "S61",
+      "status": "ok",
+      "file": "s61",
+      "kind": "building",
+      "author": "Pacopac",
+      "source": "https://commons.wikimedia.org/wiki/File:2016_05_28_Estaci%C3%B3_de_metro_de_Museros_01.jpg",
+      "title": "File:2016 05 28 Estació de metro de Museros 01.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "attribution": "Pacopac, CC BY-SA 4.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Edificio de la estación de Museros",
+        "ca-ES-valencia": "Edifici de l'estació de Museros",
+        "en": "Museros station building"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 480
+    },
+    {
+      "station": "S62",
+      "status": "ok",
+      "file": "s62",
+      "kind": "building",
+      "author": "Enrique Íñiguez Rodríguez (Qoan)",
+      "source": "https://commons.wikimedia.org/wiki/File:Massamagrell._Estaci%C3%B3_de_Metro.JPG",
+      "title": "File:Massamagrell. Estació de Metro.JPG",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "attribution": "Enrique Íñiguez Rodríguez (Qoan), CC BY-SA 3.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Edificio de la estación de Massamagrell",
+        "ca-ES-valencia": "Edifici de l'estació de Massamagrell",
+        "en": "Massamagrell station building"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 600
+    },
+    {
+      "station": "S63",
+      "status": "pending",
+      "note": "Candidata localizada pero no descargada ni revisada (límite de peticiones de Commons).",
+      "candidate": "https://commons.wikimedia.org/wiki/File:Apeadero_de_La_Pobla_de_Farnals._Metrovalencia.jpg"
+    },
+    {
+      "station": "S64",
+      "status": "pending",
+      "note": "Candidata localizada pero no descargada ni revisada (límite de peticiones de Commons).",
+      "candidate": "https://commons.wikimedia.org/wiki/File:Estaci%C3%B3_de_rafelbunyol.jpg"
+    },
+    {
+      "station": "S65",
+      "status": "ok",
+      "file": "s65",
+      "kind": "platform",
+      "author": "Jose Luis202122",
+      "source": "https://commons.wikimedia.org/wiki/File:Estaci%C3%B3n_de_Entrepins._Metrovalencia.jpg",
+      "title": "File:Estación de Entrepins. Metrovalencia.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "attribution": "Jose Luis202122, CC BY-SA 4.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Andén de la estación de Entrepins",
+        "ca-ES-valencia": "Andana de l'estació d'Entrepins",
+        "en": "Platform at Entrepins station"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 750,
+      "height": 643
+    },
+    {
+      "station": "S66",
+      "status": "ok",
+      "file": "s66",
+      "kind": "platform",
+      "author": "Joanbanjo",
+      "source": "https://commons.wikimedia.org/wiki/File:Estaci%C3%B3_de_Machado_del_MetroVal%C3%A8ncia.jpg",
+      "title": "File:Estació de Machado del MetroValència.jpg",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "attribution": "Joanbanjo, CC BY-SA 3.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Andén de la estación de Machado",
+        "ca-ES-valencia": "Andana de l'estació de Machado",
+        "en": "Platform at Machado station"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 600
+    },
+    {
+      "station": "S67",
+      "status": "ok",
+      "file": "s67",
+      "kind": "platform",
+      "author": "Joanbanjo",
+      "source": "https://commons.wikimedia.org/wiki/File:Estaci%C3%B3_de_metro_de_Benimaclet,_Val%C3%A8ncia.JPG",
+      "title": "File:Estació de metro de Benimaclet, València.JPG",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "attribution": "Joanbanjo, CC BY-SA 4.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Andén de la estación de Benimaclet",
+        "ca-ES-valencia": "Andana de l'estació de Benimaclet",
+        "en": "Platform at Benimaclet station"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 533
+    },
+    {
+      "station": "S68",
+      "status": "ok",
+      "file": "s68",
+      "kind": "entrance",
+      "author": "Espencat",
+      "source": "https://commons.wikimedia.org/wiki/File:Estaci%C3%B3_de_Facultats_(Val%C3%A8ncia).jpg",
+      "title": "File:Estació de Facultats (València).jpg",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "attribution": "Espencat, Public domain, via Wikimedia Commons",
+      "alt": {
+        "es": "Acceso a la estación de Facultats - Manuel Broseta",
+        "ca-ES-valencia": "Accés a l'estació de Facultats - Manuel Broseta",
+        "en": "Entrance to Facultats - Manuel Broseta station"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 600
+    },
+    {
+      "station": "S69",
+      "status": "ok",
+      "file": "s69",
+      "kind": "platform",
+      "author": "Brateevsky",
+      "source": "https://commons.wikimedia.org/wiki/File:Alameda_station,_05.10.2019.jpg",
+      "title": "File:Alameda station, 05.10.2019.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "attribution": "Brateevsky, CC BY-SA 4.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Andén de la estación de Alameda",
+        "ca-ES-valencia": "Andana de l'estació d'Alameda",
+        "en": "Platform at Alameda station"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 533
+    },
+    {
+      "station": "S70",
+      "status": "ok",
+      "file": "s70",
+      "kind": "platform",
+      "author": "Espencat",
+      "source": "https://commons.wikimedia.org/wiki/File:Metro_colom_1.jpg",
+      "title": "File:Metro colom 1.jpg",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "attribution": "Espencat, Public domain, via Wikimedia Commons",
+      "alt": {
+        "es": "Andén de la estación de Colón",
+        "ca-ES-valencia": "Andana de l'estació de Colón",
+        "en": "Platform at Colón station"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 600,
+      "height": 450
+    },
+    {
+      "station": "S71",
+      "status": "ok",
+      "file": "s71",
+      "kind": "entrance",
+      "author": "Enfo",
+      "source": "https://commons.wikimedia.org/wiki/File:001_Metro_X%C3%A0tiva_i_pla%C3%A7a_de_bous_de_Val%C3%A8ncia.JPG",
+      "title": "File:001 Metro Xàtiva i plaça de bous de València.JPG",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "attribution": "Enfo, CC BY-SA 3.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Acceso a la estación de Xàtiva",
+        "ca-ES-valencia": "Accés a l'estació de Xàtiva",
+        "en": "Entrance to Xàtiva station"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 560
+    },
+    {
+      "station": "S73",
+      "status": "ok",
+      "file": "s73",
+      "kind": "platform",
+      "author": "Joanbanjo",
+      "source": "https://commons.wikimedia.org/wiki/File:Estaci%C3%B3_d%27Avinguda_del_Cid,_Val%C3%A8ncia.JPG",
+      "title": "File:Estació d'Avinguda del Cid, València.JPG",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "attribution": "Joanbanjo, CC BY-SA 3.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Andén de la estación de Av. del Cid",
+        "ca-ES-valencia": "Andana de l'estació d'Av. del Cid",
+        "en": "Platform at Av. del Cid station"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 490
+    },
+    {
+      "station": "S74",
+      "status": "ok",
+      "file": "s74",
+      "kind": "platform",
+      "author": "Joanbanjo",
+      "source": "https://commons.wikimedia.org/wiki/File:Estaci%C3%B3_del_nou_d%27octubre_del_metro_de_Val%C3%A8ncia.JPG",
+      "title": "File:Estació del nou d'octubre del metro de València.JPG",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "attribution": "Joanbanjo, CC BY-SA 3.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Andén de la estación de Nou d'Octubre",
+        "ca-ES-valencia": "Andana de l'estació de Nou d'Octubre",
+        "en": "Platform at Nou d'Octubre station"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 554
+    },
+    {
+      "station": "S75",
+      "status": "ok",
+      "file": "s75",
+      "kind": "entrance",
+      "author": "Zarateman",
+      "source": "https://commons.wikimedia.org/wiki/File:Mislata_-_Estaci%C3%B3n_de_Metro.jpg",
+      "title": "File:Mislata - Estación de Metro.jpg",
+      "license": "CC0",
+      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "attribution": "Zarateman, CC0, via Wikimedia Commons",
+      "alt": {
+        "es": "Acceso a la estación de Mislata",
+        "ca-ES-valencia": "Accés a l'estació de Mislata",
+        "en": "Entrance to Mislata station"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 1067
+    },
+    {
+      "station": "S76",
+      "status": "ok",
+      "file": "s76",
+      "kind": "entrance",
+      "author": "19Tarrestnom65",
+      "source": "https://commons.wikimedia.org/wiki/File:Metrovalencia_MMXIV_215.JPG",
+      "title": "File:Metrovalencia MMXIV 215.JPG",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "attribution": "19Tarrestnom65, CC BY-SA 4.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Acceso a la estación de Mislata Almassil",
+        "ca-ES-valencia": "Accés a l'estació de Mislata Almassil",
+        "en": "Entrance to Mislata Almassil station"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 600
+    },
+    {
+      "station": "S77",
+      "status": "ok",
+      "file": "s77",
+      "kind": "platform",
+      "author": "Enrique Íñiguez Rodríguez (Qoan)",
+      "source": "https://commons.wikimedia.org/wiki/File:Paterna._Baixador_de_Santa_Rita_1.jpg",
+      "title": "File:Paterna. Baixador de Santa Rita 1.jpg",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "attribution": "Enrique Íñiguez Rodríguez (Qoan), CC BY-SA 3.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Andén de la estación de Santa Rita",
+        "ca-ES-valencia": "Andana de l'estació de Santa Rita",
+        "en": "Platform at Santa Rita station"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 600
+    },
+    {
+      "station": "S78",
+      "status": "ok",
+      "file": "s78",
+      "kind": "building",
+      "author": "Coentor",
+      "source": "https://commons.wikimedia.org/wiki/File:Sant_Isidre_estaci%C3%B3_-_1.jpeg",
+      "title": "File:Sant Isidre estació - 1.jpeg",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "attribution": "Coentor, CC BY-SA 3.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Edificio de la estación de Sant Isidre",
+        "ca-ES-valencia": "Edifici de l'estació de Sant Isidre",
+        "en": "Sant Isidre station building"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 600
+    },
+    {
+      "station": "S79",
+      "status": "ok",
+      "file": "s79",
+      "kind": "entrance",
+      "author": "Vjbenbla11",
+      "source": "https://commons.wikimedia.org/wiki/File:Entrada_a_la_estaci%C3%B3n_Alboraya_Palmaret.jpg",
+      "title": "File:Entrada a la estación Alboraya Palmaret.jpg",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "attribution": "Vjbenbla11, CC BY-SA 3.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Acceso a la estación de Alboraia Palmaret",
+        "ca-ES-valencia": "Accés a l'estació d'Alboraia Palmaret",
+        "en": "Entrance to Alboraia Palmaret station"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 600
+    },
+    {
+      "station": "S80",
+      "status": "pending",
+      "note": "Sin fotografía con licencia compatible localizada en Wikimedia Commons (18/12/2026)."
+    },
+    {
+      "station": "S81",
+      "status": "pending",
+      "note": "Sin fotografía con licencia compatible localizada en Wikimedia Commons (18/12/2026)."
+    },
+    {
+      "station": "S82",
+      "status": "pending",
+      "note": "Sin fotografía con licencia compatible localizada en Wikimedia Commons (18/12/2026)."
+    },
+    {
+      "station": "S83",
+      "status": "ok",
+      "file": "s83",
+      "kind": "stop",
+      "author": "Dorieo",
+      "source": "https://commons.wikimedia.org/wiki/File:Estaci%C3%B3n_de_Tr%C3%A0nsits_de_la_l%C3%ADnea_4_del_tranv%C3%ADa_de_Valencia_04.jpg",
+      "title": "File:Estación de Trànsits de la línea 4 del tranvía de Valencia 04.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "attribution": "Dorieo, CC BY-SA 4.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Parada de Trànsits",
+        "ca-ES-valencia": "Parada de Trànsits",
+        "en": "Trànsits stop"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 533
+    },
+    {
+      "station": "S84",
+      "status": "ok",
+      "file": "s84",
+      "kind": "stop",
+      "author": "B25es",
+      "source": "https://commons.wikimedia.org/wiki/File:Tranv%C3%ADa_en_Marchalenes_01.JPG",
+      "title": "File:Tranvía en Marchalenes 01.JPG",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "attribution": "B25es, CC BY-SA 3.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Parada de Marxalenes",
+        "ca-ES-valencia": "Parada de Marxalenes",
+        "en": "Marxalenes stop"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 600
+    },
+    {
+      "station": "S85",
+      "status": "ok",
+      "file": "s85",
+      "kind": "stop",
+      "author": "Dorieo",
+      "source": "https://commons.wikimedia.org/wiki/File:Estaci%C3%B3n_de_Reus_(MetroValencia)_01.JPG",
+      "title": "File:Estación de Reus (MetroValencia) 01.JPG",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "attribution": "Dorieo, CC BY-SA 3.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Parada de Reus",
+        "ca-ES-valencia": "Parada de Reus",
+        "en": "Reus stop"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 533
+    },
+    {
+      "station": "S86",
+      "status": "ok",
+      "file": "s86",
+      "kind": "stop",
+      "author": "B25es",
+      "source": "https://commons.wikimedia.org/wiki/File:Sagunt.jpg",
+      "title": "File:Sagunt.jpg",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "attribution": "B25es, CC BY-SA 3.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Parada de Sagunt",
+        "ca-ES-valencia": "Parada de Sagunt",
+        "en": "Sagunt stop"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 600
+    },
+    {
+      "station": "S87",
+      "status": "pending",
+      "note": "Candidata descartada: Fotografía de 1998, con la estación anterior a la reforma.",
+      "candidate": "https://commons.wikimedia.org/wiki/File:12_153_Bf_Valencia_Hbf,_ET_3818.jpg"
+    },
+    {
+      "station": "S88",
+      "status": "pending",
+      "note": "Candidata descartada: Muestra edificios de la calle, no la parada.",
+      "candidate": "https://commons.wikimedia.org/wiki/File:9Complejo_de_edificios_de_la_calle_Bell%C3%BAs_de_Valencia.jpg"
+    },
+    {
+      "station": "S90",
+      "status": "ok",
+      "file": "s90",
+      "kind": "stop",
+      "author": "Joanbanjo",
+      "source": "https://commons.wikimedia.org/wiki/File:Parada_de_tramvia_de_Vicent_Zaragoz%C3%A0,_Val%C3%A8ncia.jpg",
+      "title": "File:Parada de tramvia de Vicent Zaragozà, València.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "attribution": "Joanbanjo, CC BY-SA 4.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Parada de Vicente Zaragozá",
+        "ca-ES-valencia": "Parada de Vicente Zaragozá",
+        "en": "Vicente Zaragozá stop"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 533
+    },
+    {
+      "station": "S91",
+      "status": "ok",
+      "file": "s91",
+      "kind": "stop",
+      "author": "V0ctor",
+      "source": "https://commons.wikimedia.org/wiki/File:Estaci%C3%B3_d%27Universitat_Polit%C3%A8cnica_(Metroval%C3%A8ncia)_3.jpg",
+      "title": "File:Estació d'Universitat Politècnica (Metrovalència) 3.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "attribution": "V0ctor, CC BY-SA 4.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Parada de Universitat Politècnica",
+        "ca-ES-valencia": "Parada d'Universitat Politècnica",
+        "en": "Universitat Politècnica stop"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 598
+    },
+    {
+      "station": "S92",
+      "status": "ok",
+      "file": "s92",
+      "kind": "stop",
+      "author": "Joanbanjo",
+      "source": "https://commons.wikimedia.org/wiki/File:Estaci%C3%B3_de_la_Carrasca,_tramvia_de_Val%C3%A8ncia.JPG",
+      "title": "File:Estació de la Carrasca, tramvia de València.JPG",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "attribution": "Joanbanjo, CC BY-SA 4.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Parada de La Carrasca",
+        "ca-ES-valencia": "Parada de La Carrasca",
+        "en": "La Carrasca stop"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 536
+    },
+    {
+      "station": "S93",
+      "status": "ok",
+      "file": "s93",
+      "kind": "stop",
+      "author": "V0ctor",
+      "source": "https://commons.wikimedia.org/wiki/File:Estaci%C3%B3_de_Tarongers_(Metroval%C3%A8ncia)_2.jpg",
+      "title": "File:Estació de Tarongers (Metrovalència) 2.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "attribution": "V0ctor, CC BY-SA 4.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Parada de Tarongers - Ernest Lluch",
+        "ca-ES-valencia": "Parada de Tarongers - Ernest Lluch",
+        "en": "Tarongers - Ernest Lluch stop"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 533
+    },
+    {
+      "station": "S94",
+      "status": "ok",
+      "file": "s94",
+      "kind": "stop",
+      "author": "V0ctor",
+      "source": "https://commons.wikimedia.org/wiki/File:Estaci%C3%B3_de_Serrer%C3%ADa_(Metroval%C3%A8ncia)_2.jpg",
+      "title": "File:Estació de Serrería (Metrovalència) 2.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "attribution": "V0ctor, CC BY-SA 4.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Parada de Beteró",
+        "ca-ES-valencia": "Parada de Beteró",
+        "en": "Beteró stop"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 533
+    },
+    {
+      "station": "S95",
+      "status": "ok",
+      "file": "s95",
+      "kind": "stop",
+      "author": "B25es",
+      "source": "https://commons.wikimedia.org/wiki/File:Tramvia_La_Cadena_(Val%C3%A8ncia)_2023-03-04.jpg",
+      "title": "File:Tramvia La Cadena (València) 2023-03-04.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "attribution": "B25es, CC BY-SA 4.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Parada de La Cadena",
+        "ca-ES-valencia": "Parada de La Cadena",
+        "en": "La Cadena stop"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 600
+    },
+    {
+      "station": "S96",
+      "status": "pending",
+      "note": "Candidata descartada: Fotografía histórica (tren de la CTFV), no la parada actual.",
+      "candidate": "https://commons.wikimedia.org/wiki/File:Valenciano_colores_CTFV.jpg"
+    },
+    {
+      "station": "S97",
+      "status": "pending",
+      "note": "Candidata descartada: Fotografía histórica (tren de la CTFV), no la parada actual.",
+      "candidate": "https://commons.wikimedia.org/wiki/File:Valenciano_colores_CTFV.jpg"
+    },
+    {
+      "station": "S98",
+      "status": "pending",
+      "note": "Candidata descartada: Muestra un tranvía en la calle; la parada no se identifica.",
+      "candidate": "https://commons.wikimedia.org/wiki/File:770_Tramvia_de_Val%C3%A8ncia,_c._Doctor_Lluch,_el_Cabanyal.jpg"
+    },
+    {
+      "station": "S99",
+      "status": "ok",
+      "file": "s99",
+      "kind": "stop",
+      "author": "Izan De Assís",
+      "source": "https://commons.wikimedia.org/wiki/File:Parada_de_Cabanyal.jpg",
+      "title": "File:Parada de Cabanyal.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "attribution": "Izan De Assís, CC BY-SA 4.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Parada de Cabanyal",
+        "ca-ES-valencia": "Parada de Cabanyal",
+        "en": "Cabanyal stop"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 1199
+    },
+    {
+      "station": "S102",
+      "status": "pending",
+      "note": "Sin fotografía con licencia compatible localizada en Wikimedia Commons (18/12/2026)."
+    },
+    {
+      "station": "S103",
+      "status": "pending",
+      "note": "Sin fotografía con licencia compatible localizada en Wikimedia Commons (18/12/2026)."
+    },
+    {
+      "station": "S104",
+      "status": "pending",
+      "note": "Sin fotografía con licencia compatible localizada en Wikimedia Commons (18/12/2026)."
+    },
+    {
+      "station": "S105",
+      "status": "pending",
+      "note": "Sin fotografía con licencia compatible localizada en Wikimedia Commons (18/12/2026)."
+    },
+    {
+      "station": "S107",
+      "status": "ok",
+      "file": "s107",
+      "kind": "platform",
+      "author": "19Tarrestnom65",
+      "source": "https://commons.wikimedia.org/wiki/File:Metrovalencia_MMXIV_27.JPG",
+      "title": "File:Metrovalencia MMXIV 27.JPG",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "attribution": "19Tarrestnom65, CC BY-SA 4.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Andén de la estación de Torrent Avinguda",
+        "ca-ES-valencia": "Andana de l'estació de Torrent Avinguda",
+        "en": "Platform at Torrent Avinguda station"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 600
+    },
+    {
+      "station": "S108",
+      "status": "ok",
+      "file": "s108",
+      "kind": "platform",
+      "author": "Francesc Fort",
+      "source": "https://commons.wikimedia.org/wiki/File:Metro_-_Bail%C3%A9n_-_1.jpeg",
+      "title": "File:Metro - Bailén - 1.jpeg",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "attribution": "Francesc Fort, CC BY-SA 3.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Andén de la estación de Bailén",
+        "ca-ES-valencia": "Andana de l'estació de Bailén",
+        "en": "Platform at Bailén station"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 600
+    },
+    {
+      "station": "S110",
+      "status": "ok",
+      "file": "s110",
+      "kind": "stop",
+      "author": "Francesc Fort",
+      "source": "https://commons.wikimedia.org/wiki/File:%C3%80_Punt_-_parada_de_Metrovalencia.jpg",
+      "title": "File:À Punt - parada de Metrovalencia.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "attribution": "Francesc Fort, CC BY-SA 4.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Parada de À Punt",
+        "ca-ES-valencia": "Parada d'À Punt",
+        "en": "À Punt stop"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 601
+    },
+    {
+      "station": "S111",
+      "status": "ok",
+      "file": "s111",
+      "kind": "stop",
+      "author": "Wikiwiki",
+      "source": "https://commons.wikimedia.org/wiki/File:Parc_Cient%C3%ADfic.jpg",
+      "title": "File:Parc Científic.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "attribution": "Wikiwiki, CC BY-SA 4.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Parada de Parc Científic",
+        "ca-ES-valencia": "Parada de Parc Científic",
+        "en": "Parc Científic stop"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 451
+    },
+    {
+      "station": "S112",
+      "status": "ok",
+      "file": "s112",
+      "kind": "stop",
+      "author": "Wikiwiki",
+      "source": "https://commons.wikimedia.org/wiki/File:Estaci%C3%B3_de_Tom%C3%A1s_y_Valiente.jpg",
+      "title": "File:Estació de Tomás y Valiente.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "attribution": "Wikiwiki, CC BY-SA 4.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Parada de Tomás y Valiente",
+        "ca-ES-valencia": "Parada de Tomás y Valiente",
+        "en": "Tomás y Valiente stop"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 451
+    },
+    {
+      "station": "S113",
+      "status": "ok",
+      "file": "s113",
+      "kind": "stop",
+      "author": "Wikiwiki",
+      "source": "https://commons.wikimedia.org/wiki/File:La_Coma.jpg",
+      "title": "File:La Coma.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "attribution": "Wikiwiki, CC BY-SA 4.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Parada de La Coma",
+        "ca-ES-valencia": "Parada de La Coma",
+        "en": "La Coma stop"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 451
+    },
+    {
+      "station": "S114",
+      "status": "ok",
+      "file": "s114",
+      "kind": "stop",
+      "author": "Vlcongaku",
+      "source": "https://commons.wikimedia.org/wiki/File:Estaci%C3%B3_de_Mas_del_Rosari_(1).jpg",
+      "title": "File:Estació de Mas del Rosari (1).jpg",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "attribution": "Vlcongaku, CC BY 4.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Parada de Mas del Rosari",
+        "ca-ES-valencia": "Parada de Mas del Rosari",
+        "en": "Mas del Rosari stop"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 600
+    },
+    {
+      "station": "S115",
+      "status": "pending",
+      "note": "Sin fotografía con licencia compatible localizada en Wikimedia Commons (18/12/2026)."
+    },
+    {
+      "station": "S119",
+      "status": "pending",
+      "note": "Sin fotografía con licencia compatible localizada en Wikimedia Commons (18/12/2026)."
+    },
+    {
+      "station": "S120",
+      "status": "ok",
+      "file": "s120",
+      "kind": "platform",
+      "author": "Joanbanjo",
+      "source": "https://commons.wikimedia.org/wiki/File:Estaci%C3%B3_d%27Arag%C3%B3,_andanes.JPG",
+      "title": "File:Estació d'Aragó, andanes.JPG",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "attribution": "Joanbanjo, CC BY-SA 3.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Andén de la estación de Aragó",
+        "ca-ES-valencia": "Andana de l'estació d'Aragó",
+        "en": "Platform at Aragó station"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 540
+    },
+    {
+      "station": "S121",
+      "status": "ok",
+      "file": "s121",
+      "kind": "entrance",
+      "author": "Joanbanjo",
+      "source": "https://commons.wikimedia.org/wiki/File:Acc%C3%A9s_a_la_parada_de_metro_d%27Amistat,_Val%C3%A8ncia.jpg",
+      "title": "File:Accés a la parada de metro d'Amistat, València.jpg",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "attribution": "Joanbanjo, CC BY-SA 3.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Acceso a la estación de Amistat",
+        "ca-ES-valencia": "Accés a l'estació d'Amistat",
+        "en": "Entrance to Amistat station"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 621
+    },
+    {
+      "station": "S122",
+      "status": "ok",
+      "file": "s122",
+      "kind": "platform",
+      "author": "19Tarrestnom65",
+      "source": "https://commons.wikimedia.org/wiki/File:Metrovalencia_MMXIV_68.JPG",
+      "title": "File:Metrovalencia MMXIV 68.JPG",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "attribution": "19Tarrestnom65, CC BY-SA 4.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Andén de la estación de Ayora",
+        "ca-ES-valencia": "Andana de l'estació d'Ayora",
+        "en": "Platform at Ayora station"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 600
+    },
+    {
+      "station": "S123",
+      "status": "ok",
+      "file": "s123",
+      "kind": "building",
+      "author": "Visentico / Sento",
+      "source": "https://commons.wikimedia.org/wiki/File:Estaci%C3%B3_Mar%C3%ADtim-Serreria_(465150753).jpg",
+      "title": "File:Estació Marítim-Serreria (465150753).jpg",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "attribution": "Visentico / Sento, CC BY-SA 2.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Edificio de la estación de Marítim",
+        "ca-ES-valencia": "Edifici de l'estació de Marítim",
+        "en": "Marítim station building"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 600
+    },
+    {
+      "station": "S124",
+      "status": "ok",
+      "file": "s124",
+      "kind": "stop",
+      "author": "19Tarrestnom65",
+      "source": "https://commons.wikimedia.org/wiki/File:Estaci%C3%B3n_de_tranv%C3%ADa_Francesc_Cubells,_El_Grau_Valencia.jpg",
+      "title": "File:Estación de tranvía Francesc Cubells, El Grau Valencia.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "attribution": "19Tarrestnom65, CC BY-SA 4.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Parada de Francesc Cubells",
+        "ca-ES-valencia": "Parada de Francesc Cubells",
+        "en": "Francesc Cubells stop"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 600
+    },
+    {
+      "station": "S125",
+      "status": "ok",
+      "file": "s125",
+      "kind": "stop",
+      "author": "Vano111ru",
+      "source": "https://commons.wikimedia.org/wiki/File:Grau_-_La_Marina_station.jpg",
+      "title": "File:Grau - La Marina station.jpg",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "attribution": "Vano111ru, CC BY-SA 3.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Parada de Grau - La Marina",
+        "ca-ES-valencia": "Parada de Grau - La Marina",
+        "en": "Grau - La Marina stop"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 330
+    },
+    {
+      "station": "S126",
+      "status": "ok",
+      "file": "s126",
+      "kind": "stop",
+      "author": "Valenciano",
+      "source": "https://commons.wikimedia.org/wiki/File:Marina_Reial_Joan_Carles_I.JPG",
+      "title": "File:Marina Reial Joan Carles I.JPG",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "attribution": "Valenciano, CC BY-SA 3.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Parada de Neptú",
+        "ca-ES-valencia": "Parada de Neptú",
+        "en": "Neptú stop"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 450
+    },
+    {
+      "station": "S127",
+      "status": "ok",
+      "file": "s127",
+      "kind": "stop",
+      "author": "19Tarrestnom65",
+      "source": "https://commons.wikimedia.org/wiki/File:Trenes_en_direcci%C3%B3n_contraria_en_rotonda_calle_Fuente_Podrida,_ValenciaB.jpg",
+      "title": "File:Trenes en dirección contraria en rotonda calle Fuente Podrida, ValenciaB.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "attribution": "19Tarrestnom65, CC BY-SA 4.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Parada de Canyamelar",
+        "ca-ES-valencia": "Parada de Canyamelar",
+        "en": "Canyamelar stop"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 600
+    },
+    {
+      "station": "S128",
+      "status": "ok",
+      "file": "s128",
+      "kind": "stop",
+      "author": "Joanbanjo",
+      "source": "https://commons.wikimedia.org/wiki/File:Estaci%C3%B3_d%27Alfauir_del_tramvia_de_Val%C3%A8ncia.JPG",
+      "title": "File:Estació d'Alfauir del tramvia de València.JPG",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "attribution": "Joanbanjo, CC BY-SA 3.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Parada de Alfauir",
+        "ca-ES-valencia": "Parada d'Alfauir",
+        "en": "Alfauir stop"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 550
+    },
+    {
+      "station": "S129",
+      "status": "ok",
+      "file": "s129",
+      "kind": "stop",
+      "author": "Joanbanjo",
+      "source": "https://commons.wikimedia.org/wiki/File:Parada_d%27Orriols,_tramvia_de_Val%C3%A8ncia.JPG",
+      "title": "File:Parada d'Orriols, tramvia de València.JPG",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "attribution": "Joanbanjo, CC BY-SA 3.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Parada de Orriols",
+        "ca-ES-valencia": "Parada d'Orriols",
+        "en": "Orriols stop"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 538
+    },
+    {
+      "station": "S130",
+      "status": "pending",
+      "note": "Sin fotografía con licencia compatible localizada en Wikimedia Commons (18/12/2026)."
+    },
+    {
+      "station": "S131",
+      "status": "ok",
+      "file": "s131",
+      "kind": "stop",
+      "author": "Joanbanjo",
+      "source": "https://commons.wikimedia.org/wiki/File:Estaci%C3%B3_de_Sant_Miquel_dels_Reis,_Val%C3%A8ncia.JPG",
+      "title": "File:Estació de Sant Miquel dels Reis, València.JPG",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "attribution": "Joanbanjo, CC BY-SA 3.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Parada de Sant Miquel dels Reis",
+        "ca-ES-valencia": "Parada de Sant Miquel dels Reis",
+        "en": "Sant Miquel dels Reis stop"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 615
+    },
+    {
+      "station": "S132",
+      "status": "ok",
+      "file": "s132",
+      "kind": "stop",
+      "author": "Falk2",
+      "source": "https://commons.wikimedia.org/wiki/File:L04_269_Endstelle_Tosal_del_Rey.jpg",
+      "title": "File:L04 269 Endstelle Tosal del Rey.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "attribution": "Falk2, CC BY-SA 4.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Parada de Tossal del Rei",
+        "ca-ES-valencia": "Parada de Tossal del Rei",
+        "en": "Tossal del Rei stop"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 533
+    },
+    {
+      "station": "S177",
+      "status": "ok",
+      "file": "s177",
+      "kind": "platform",
+      "author": "19Tarrestnom65",
+      "source": "https://commons.wikimedia.org/wiki/File:Metrovalencia_MMXIV_217.JPG",
+      "title": "File:Metrovalencia MMXIV 217.JPG",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "attribution": "19Tarrestnom65, CC BY-SA 4.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Andén de la estación de Faitanar",
+        "ca-ES-valencia": "Andana de l'estació de Faitanar",
+        "en": "Platform at Faitanar station"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 600
+    },
+    {
+      "station": "S178",
+      "status": "ok",
+      "file": "s178",
+      "kind": "platform",
+      "author": "19Tarrestnom65",
+      "source": "https://commons.wikimedia.org/wiki/File:Metrovalencia_MMXIV_224.JPG",
+      "title": "File:Metrovalencia MMXIV 224.JPG",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "attribution": "19Tarrestnom65, CC BY-SA 4.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Andén de la estación de Quart de Poblet",
+        "ca-ES-valencia": "Andana de l'estació de Quart de Poblet",
+        "en": "Platform at Quart de Poblet station"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 600
+    },
+    {
+      "station": "S179",
+      "status": "ok",
+      "file": "s179",
+      "kind": "entrance",
+      "author": "19Tarrestnom65",
+      "source": "https://commons.wikimedia.org/wiki/File:Edificios_de_Manises_03.jpg",
+      "title": "File:Edificios de Manises 03.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "attribution": "19Tarrestnom65, CC BY-SA 4.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Acceso a la estación de Salt de l'Aigua",
+        "ca-ES-valencia": "Accés a l'estació de Salt de l'Aigua",
+        "en": "Entrance to Salt de l'Aigua station"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 600
+    },
+    {
+      "station": "S180",
+      "status": "pending",
+      "note": "Sin fotografía con licencia compatible localizada en Wikimedia Commons (18/12/2026)."
+    },
+    {
+      "station": "S181",
+      "status": "ok",
+      "file": "s181",
+      "kind": "platform",
+      "author": "19Tarrestnom65",
+      "source": "https://commons.wikimedia.org/wiki/File:Metrovalencia_MMXIV_99.JPG",
+      "title": "File:Metrovalencia MMXIV 99.JPG",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "attribution": "19Tarrestnom65, CC BY-SA 4.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Andén de la estación de Roses",
+        "ca-ES-valencia": "Andana de l'estació de Roses",
+        "en": "Platform at Roses station"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 1067
+    },
+    {
+      "station": "S182",
+      "status": "pending",
+      "note": "Candidata descartada: La descripción solo dice «Line 5»; no consta que sea Aeroport.",
+      "candidate": "https://commons.wikimedia.org/wiki/File:Metrovalencia_L%C3%ADnea_5.jpg"
+    },
+    {
+      "station": "S183",
+      "status": "ok",
+      "file": "s183",
+      "kind": "platform",
+      "author": "19Tarrestnom65",
+      "source": "https://commons.wikimedia.org/wiki/File:Estaci%C3%B3n_de_La_Cova_en_Manises_01.JPG",
+      "title": "File:Estación de La Cova en Manises 01.JPG",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "attribution": "19Tarrestnom65, CC BY-SA 4.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Andén de la estación de La Cova",
+        "ca-ES-valencia": "Andana de l'estació de La Cova",
+        "en": "Platform at La Cova station"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 600
+    },
+    {
+      "station": "S184",
+      "status": "ok",
+      "file": "s184",
+      "kind": "platform",
+      "author": "19Tarrestnom65",
+      "source": "https://commons.wikimedia.org/wiki/File:La_Presa,_estaci%C3%B3n_de_metro_en_Manises_02.JPG",
+      "title": "File:La Presa, estación de metro en Manises 02.JPG",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "attribution": "19Tarrestnom65, CC BY-SA 4.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Andén de la estación de La Presa",
+        "ca-ES-valencia": "Andana de l'estació de La Presa",
+        "en": "Platform at La Presa station"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 600
+    },
+    {
+      "station": "S185",
+      "status": "ok",
+      "file": "s185",
+      "kind": "platform",
+      "author": "19Tarrestnom65",
+      "source": "https://commons.wikimedia.org/wiki/File:Masia_de_Traver_01.JPG",
+      "title": "File:Masia de Traver 01.JPG",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "attribution": "19Tarrestnom65, CC BY-SA 4.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Andén de la estación de Masia de Traver",
+        "ca-ES-valencia": "Andana de l'estació de Masia de Traver",
+        "en": "Platform at Masia de Traver station"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 600
+    },
+    {
+      "station": "S186",
+      "status": "ok",
+      "file": "s186",
+      "kind": "platform",
+      "author": "19Tarrestnom65",
+      "source": "https://commons.wikimedia.org/wiki/File:Riba-roja_estaci%C3%B3n_de_metro_05.JPG",
+      "title": "File:Riba-roja estación de metro 05.JPG",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "attribution": "19Tarrestnom65, CC BY-SA 4.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Andén de la estación de Riba-roja de Túria",
+        "ca-ES-valencia": "Andana de l'estació de Riba-roja de Túria",
+        "en": "Platform at Riba-roja de Túria station"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 600
+    },
+    {
+      "station": "S188",
+      "status": "pending",
+      "note": "Sin fotografía con licencia compatible localizada en Wikimedia Commons (18/12/2026)."
+    },
+    {
+      "station": "S190",
+      "status": "ok",
+      "file": "s190",
+      "kind": "entrance",
+      "author": "Francesc Fort",
+      "source": "https://commons.wikimedia.org/wiki/File:Metrovalencia_-_Estaci%C3%B3_Alacant.jpg",
+      "title": "File:Metrovalencia - Estació Alacant.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "attribution": "Francesc Fort, CC BY-SA 4.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Acceso a la estación de Alacant",
+        "ca-ES-valencia": "Accés a l'estació d'Alacant",
+        "en": "Entrance to Alacant station"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 601
+    },
+    {
+      "station": "S191",
+      "status": "ok",
+      "file": "s191",
+      "kind": "platform",
+      "author": "MetroVal",
+      "source": "https://commons.wikimedia.org/wiki/File:Vista_Piso_Inferior_Metro_Russafa.jpg",
+      "title": "File:Vista Piso Inferior Metro Russafa.jpg",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "attribution": "MetroVal, CC BY 4.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Andén de la estación de Russafa",
+        "ca-ES-valencia": "Andana de l'estació de Russafa",
+        "en": "Platform at Russafa station"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 360
+    },
+    {
+      "station": "S192",
+      "status": "ok",
+      "file": "s192",
+      "kind": "entrance",
+      "author": "Josu PV",
+      "source": "https://commons.wikimedia.org/wiki/File:Boca_estaci%C3%B3_Amado_Granell.jpg",
+      "title": "File:Boca estació Amado Granell.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "attribution": "Josu PV, CC BY-SA 4.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Acceso a la estación de Amado Granell - Montolivet",
+        "ca-ES-valencia": "Accés a l'estació d'Amado Granell - Montolivet",
+        "en": "Entrance to Amado Granell - Montolivet station"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 1067
+    },
+    {
+      "station": "S193",
+      "status": "ok",
+      "file": "s193",
+      "kind": "stop",
+      "author": "19Tarrestnom65",
+      "source": "https://commons.wikimedia.org/wiki/File:Parada_Quatre_Carreres_l%C3%ADnea_10_Metro_Valencia.jpg",
+      "title": "File:Parada Quatre Carreres línea 10 Metro Valencia.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "attribution": "19Tarrestnom65, CC BY-SA 4.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Parada de Quatre Carreres",
+        "ca-ES-valencia": "Parada de Quatre Carreres",
+        "en": "Quatre Carreres stop"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 600
+    },
+    {
+      "station": "S194",
+      "status": "ok",
+      "file": "s194",
+      "kind": "stop",
+      "author": "MetroVal",
+      "source": "https://commons.wikimedia.org/wiki/File:Estaci%C3%B3n_Ciutat_Arts_i_Ci%C3%A8ncies-Just%C3%ADcia.jpg",
+      "title": "File:Estación Ciutat Arts i Ciències-Justícia.jpg",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "attribution": "MetroVal, CC BY 4.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Parada de Ciutat Arts i Ciències - Justícia",
+        "ca-ES-valencia": "Parada de Ciutat Arts i Ciències - Justícia",
+        "en": "Ciutat Arts i Ciències - Justícia stop"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 360
+    },
+    {
+      "station": "S195",
+      "status": "ok",
+      "file": "s195",
+      "kind": "stop",
+      "author": "19Tarrestnom65",
+      "source": "https://commons.wikimedia.org/wiki/File:Parada_Oceanogr%C3%A0fic_lado_norte,_l%C3%ADnea_10_Metro_ValenciaJPG.jpg",
+      "title": "File:Parada Oceanogràfic lado norte, línea 10 Metro ValenciaJPG.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "attribution": "19Tarrestnom65, CC BY-SA 4.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Parada de Oceanogràfic",
+        "ca-ES-valencia": "Parada d'Oceanogràfic",
+        "en": "Oceanogràfic stop"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 1067
+    },
+    {
+      "station": "S196",
+      "status": "ok",
+      "file": "s196",
+      "kind": "stop",
+      "author": "19Tarrestnom65",
+      "source": "https://commons.wikimedia.org/wiki/File:Parada_Les_Moreres_l%C3%ADnea_10_Metro_Valencia.jpg",
+      "title": "File:Parada Les Moreres línea 10 Metro Valencia.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "attribution": "19Tarrestnom65, CC BY-SA 4.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Parada de Moreres",
+        "ca-ES-valencia": "Parada de Moreres",
+        "en": "Moreres stop"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 1067
+    },
+    {
+      "station": "S197",
+      "status": "ok",
+      "file": "s197",
+      "kind": "stop",
+      "author": "Francesc Fort",
+      "source": "https://commons.wikimedia.org/wiki/File:Estaci%C3%B3_de_Natzaret_(Metrovalencia).jpg",
+      "title": "File:Estació de Natzaret (Metrovalencia).jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "attribution": "Francesc Fort, CC BY-SA 4.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Parada de Natzaret",
+        "ca-ES-valencia": "Parada de Natzaret",
+        "en": "Natzaret stop"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 601
+    },
+    {
+      "station": "S198",
+      "status": "ok",
+      "file": "s198",
+      "kind": "platform",
+      "author": "Tranvía Blanco",
+      "source": "https://commons.wikimedia.org/wiki/File:Apeadero_de_Font_del_Barranc_(MetroValencia).jpg",
+      "title": "File:Apeadero de Font del Barranc (MetroValencia).jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "attribution": "Tranvía Blanco, CC BY-SA 4.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Andén de la estación de Font del Barranc",
+        "ca-ES-valencia": "Andana de l'estació de Font del Barranc",
+        "en": "Platform at Font del Barranc station"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 451
+    }
+  ]
+}

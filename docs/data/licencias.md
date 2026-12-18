@@ -64,3 +64,13 @@ Conclusiones:
 - [Atribución de OpenStreetMap](https://osmfoundation.org/wiki/Licence/Attribution_Guidelines)
 - [Licencia de datos del NAP (MITRAMS)](https://nap.transportes.gob.es/licencia-datos)
 - [PNOA, condiciones de uso (CC BY 4.0)](https://www.scne.es/)
+
+## Fichas de estación (18/12/2026)
+
+| Dato                                                                          | Licencia                                                                                                                                                | Atribución                                                                                                      |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Fotografías (108)                                                             | La de cada archivo en Wikimedia Commons: CC BY-SA 2.0–4.0, CC BY 2.0–4.0, CC0 o dominio público. Las copias WebP redimensionadas mantienen esa licencia | Bajo la foto, en la ficha: autoría y licencia enlazadas. Registro completo en `data/manual/station-photos.json` |
+| Municipio, distrito, barrio, situación subterránea y parte de las direcciones | ODbL 1.0 (OpenStreetMap)                                                                                                                                | «© colaboradores de OpenStreetMap», ya presente en «Fuentes y licencias»                                        |
+| Elementos de Wikidata y parte de las direcciones                              | CC0                                                                                                                                                     | No exigida; se enlaza la fuente junto a la dirección                                                            |
+| Zona tarifaria                                                                | GTFS de FGV (NAP)                                                                                                                                       | La del GTFS                                                                                                     |
+| Descripciones                                                                 | Texto propio del proyecto                                                                                                                               | —                                                                                                               |

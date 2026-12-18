@@ -5,6 +5,7 @@ import type {
   SourceSpecification,
 } from 'maplibre-gl'
 import { LABEL_PLATE_IMAGE } from '../labelPlate'
+import { stationNameText } from '../landmarkImage'
 import { WALK_LABEL_LAYOUT } from './walkLabel'
 import { LANE_SCALE } from '../rail/scale'
 import { PALETTE } from './palettes'
@@ -273,7 +274,7 @@ export function routeStopLayers(): LayerSpecification[] {
       source: ROUTE_SOURCE,
       filter: kindIs('origin', 'destination', 'transfer'),
       layout: {
-        'text-field': ['get', 'name'],
+        'text-field': stationNameText(),
         'text-font': ['literal', ['Noto Sans Bold']],
         'text-size': ['interpolate', ['linear'], ['zoom'], 10, 12, 16, 14.5],
         'icon-image': LABEL_PLATE_IMAGE,

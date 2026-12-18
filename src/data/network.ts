@@ -1,4 +1,5 @@
 import type { FeatureCollection, LineString, Point } from 'geojson'
+import { parseFareZone, type FareZone } from '@/domain/fareZones'
 
 /**
  * Network data contract consumed by the app. The files are produced outside the browser by
@@ -28,6 +29,8 @@ export interface NetworkStation {
   lines: string[]
   /** Official position of the stop (GTFS), [lon, lat]. */
   position: [number, number]
+  /** Fare zone (GTFS `zone_id`), see domain/fareZones.ts; null if the value is not one we know. */
+  zone: FareZone | null
 }
 
 export type VariantRole = 'full' | 'partial' | 'skip-stop' | 'cross-track'
@@ -154,6 +157,7 @@ interface RawStation {
   lines: string[]
   lon: number
   lat: number
+  zone?: string
 }
 
 async function getJson<T>(url: string, fetcher: typeof fetch): Promise<T> {
@@ -204,7 +208,14 @@ export async function loadNetwork(
   const stations = new Map<string, NetworkStation>(
     rawStations.map((s) => [
       s.id,
-      { id: s.id, name: s.name, kind: s.kind, lines: s.lines, position: [s.lon, s.lat] },
+      {
+        id: s.id,
+        name: s.name,
+        kind: s.kind,
+        lines: s.lines,
+        position: [s.lon, s.lat],
+        zone: parseFareZone(s.zone),
+      },
     ]),
   )
   // Only what the app uses: the files also carry per-service counts and departure ranges.

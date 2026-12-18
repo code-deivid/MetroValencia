@@ -197,7 +197,18 @@ Segunda vista de la red junto al mapa geográfico. Diseño técnico: [docs/ARCHI
 4. Estado compartido con el mapa: cambiar de vista no borra ni recalcula el itinerario, la estación ni la línea.
 5. Itinerario destacado con flechas de dirección animadas, transbordos, tramos a pie y trenes que circulan por vía de otra línea (`cross-track`).
 6. Móvil, teclado y lector de pantalla.
-7. _Preparado, sin datos todavía:_ zonas tarifarias, vías y andenes verificados, fotografías y ampliaciones 2030–2050 irán como capas propias del plano, cada una con su fuente.
+7. Zonas tarifarias: hecho (18/12/2026). _Preparado, sin datos todavía:_ vías y andenes verificados y ampliaciones 2030–2050 irán como capas propias del plano, cada una con su fuente.
+
+## Navegación, fichas de estación y plano tarifario (18/12/2026, pendiente de aprobación)
+
+Pedida tras la prueba del autor en un iPhone. Sin cambios en el motor de planificación ni en la lógica de horarios.
+
+- [x] **Navegación.** Selector de estaciones del planificador corregido en iOS Safari; botón «Buscar trayecto» (desactivado hasta tener dos estaciones válidas y distintas; en el móvil cierra el teclado y la pantalla y encuadra el trayecto); avión junto a Aeroport, por identificador, en mapa, plano, buscador, ficha, listas, diagramas e instrucciones; una línea elegida en el móvil va directa al mapa o al plano; «Siguiente parada» retirado de la interfaz (sigue en el modelo).
+- [x] **Plano.** Tres estados de cámara (inicial cercano a València, red completa y selección), botón «Volver a la vista inicial», capa propia de zonas tarifarias A, B, A·B y + con leyenda y control «Zonas tarifarias».
+- [x] **Fichas.** Foto real con autoría y licencia (108 de 143), municipio y modo, zona, descripción propia en tres idiomas, dirección con fuente (9 de 143), «Ir hasta aquí», salidas y conexiones; estructura preparada para vías y andenes verificados.
+- [x] Pruebas: 261 unitarias, 60 de Playwright (escritorio, Android emulado y WebKit iPhone 15). Capturas en `docs/revision-fichas/`.
+- [ ] Revisión del autor en escritorio y en un iPhone real.
+- [ ] Fotos pendientes (35) y direcciones: completar solo con fuentes abiertas.
 
 ## Fase 4 — Valencia del futuro
 

@@ -14,6 +14,7 @@ import { lineColours } from '@/map/style/network'
 import LinePlate from '@/components/network/LinePlate.vue'
 import ModeIcon from '@/components/network/ModeIcon.vue'
 import WalkIcon from '@/components/ui/WalkIcon.vue'
+import StationName from '@/components/station/StationName.vue'
 
 /**
  * Vertical itinerary diagram (Git-Graph grammar): a rail in the colour of each line, a node per
@@ -24,8 +25,9 @@ import WalkIcon from '@/components/ui/WalkIcon.vue'
  * A walk to another station is a step of its own, neutral and dashed, with both stations named.
  *
  * Each ride says what is needed on the platform, in the order it is needed: which line, metro or
- * tram, the destination shown on the train (set like a platform sign), the next stop to confirm
- * the direction, and where to get off.
+ * tram, the destination shown on the train (set like a platform sign) and
+ * where to get off. The stations in between are in the diagram itself (folded), so the ride no
+ * longer repeats the next stop in words.
  */
 const props = defineProps<{ journey: Journey }>()
 const { t } = useI18n()
@@ -136,7 +138,7 @@ const isCurrent = (id: string) => (explore.stationId === id ? 'true' : undefined
             :aria-current="isCurrent(step.leg.from)"
             @click="locate(step.leg.from)"
           >
-            {{ network.stationName(step.leg.from) }}
+            <StationName :id="step.leg.from" />
           </button>
         </div>
       </li>
@@ -204,7 +206,11 @@ const isCurrent = (id: string) => (explore.stationId === id ? 'true' : undefined
                 <ModeIcon :mode="step.line.mode" />
               </span>
               <ArrowRight class="sign__arrow" aria-hidden="true" />
-              <span class="sign__name">{{ step.direction.destination.name }}</span>
+              <StationName
+                :id="step.direction.destination.station"
+                class="sign__name"
+                :name="step.direction.destination.name"
+              />
             </p>
             <p v-if="step.direction.destination.formerName" class="ride__note">
               {{ t('planner.oldSigns', { name: step.direction.destination.formerName }) }}
@@ -213,10 +219,6 @@ const isCurrent = (id: string) => (explore.stationId === id ? 'true' : undefined
               {{ t('planner.partial', { name: step.direction.terminal.name }) }}
             </p>
           </div>
-          <p class="ride__next">
-            {{ t('planner.nextStop') }}
-            <strong>{{ step.direction.nextStop.name }}</strong>
-          </p>
 
           <div v-if="step.direction.alternatives.length || step.others.length" class="also">
             <p class="ride__label">{{ t('planner.alsoServes') }}</p>
@@ -267,7 +269,7 @@ const isCurrent = (id: string) => (explore.stationId === id ? 'true' : undefined
               :aria-current="isCurrent(stop)"
               @click="locate(stop)"
             >
-              {{ network.stationName(stop) }}
+              <StationName :id="stop" />
             </button>
           </div>
         </li>
@@ -290,7 +292,7 @@ const isCurrent = (id: string) => (explore.stationId === id ? 'true' : undefined
           :aria-current="isCurrent(arrival)"
           @click="locate(arrival)"
         >
-          {{ network.stationName(arrival) }}
+          <StationName :id="arrival" />
         </button>
       </div>
     </li>
@@ -591,16 +593,6 @@ const isCurrent = (id: string) => (explore.stationId === id ? 'true' : undefined
   font-weight: 700;
   line-height: 1.15;
   text-wrap: balance;
-}
-
-.ride__next {
-  color: var(--ink-2);
-  font-size: var(--text-sm);
-
-  strong {
-    color: var(--ink);
-    font-weight: 700;
-  }
 }
 
 .ride__note {

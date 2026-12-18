@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { computed, markRaw, ref, shallowRef, watch } from 'vue'
+import { computed, markRaw, ref, shallowRef } from 'vue'
 import { loadTrackGeometry, type TrackGeometry } from '@/data/network'
 import { planJourneys, type Journey, type PlanResult } from '@/domain/planner'
 import { router } from '@/router'
@@ -68,23 +68,58 @@ export const useExplore = defineStore('explore', () => {
 
   // Itinerary -----------------------------------------------------------------------------------
 
+  // The itinerary is calculated when asked («Buscar trayecto»), not on every change of a field: a
+  // result on screen always answers the two stations shown. Changing either puts it away.
+
   function setOrigin(id: string | null) {
+    if (id !== origin.value) result.value = null
     origin.value = id
     if (id) goToPlanner()
   }
 
   function setDestination(id: string | null) {
+    if (id !== destination.value) result.value = null
     destination.value = id
     if (id) goToPlanner()
   }
 
+  /** Swapping an answered pair answers the reverse journey straight away. */
   function swap() {
+    const answered = result.value !== null
     ;[origin.value, destination.value] = [destination.value, origin.value]
+    result.value = null
+    if (answered) search()
   }
 
   function clearPlan() {
     origin.value = null
     destination.value = null
+    result.value = null
+  }
+
+  /** Why «Buscar trayecto» cannot run yet; null when it can. */
+  const searchBlocker = computed<'stations' | 'same' | 'loading' | null>(() => {
+    if (!origin.value || !destination.value) return 'stations'
+    if (origin.value === destination.value) return 'same'
+    if (!network.data) return 'loading'
+    return null
+  })
+
+  /** Calculates the itinerary between the two chosen stations and frames it. */
+  function search(): PlanResult | null {
+    activeJourney.value = 0
+    const data = network.data
+    if (!origin.value || !destination.value || !data) {
+      result.value = null
+      return null
+    }
+    result.value = markRaw(planJourneys(origin.value, destination.value, data))
+    if (result.value.status === 'ok') {
+      lineId.value = null
+      void ensureTrack()
+      frame({ kind: 'journey' })
+    }
+    return result.value
   }
 
   /**
@@ -115,21 +150,6 @@ export const useExplore = defineStore('explore', () => {
     }
   }
 
-  // Recalculated whenever origin or destination changes (a swap included).
-  watch([origin, destination, () => network.data], ([from, to, data]) => {
-    activeJourney.value = 0
-    if (!from || !to || !data) {
-      result.value = null
-      return
-    }
-    result.value = markRaw(planJourneys(from, to, data))
-    if (result.value.status === 'ok') {
-      lineId.value = null
-      void ensureTrack()
-      frame({ kind: 'journey' })
-    }
-  })
-
   function chooseJourney(index: number) {
     activeJourney.value = index
     frame({ kind: 'journey' })
@@ -158,6 +178,8 @@ export const useExplore = defineStore('explore', () => {
     setDestination,
     swap,
     clearPlan,
+    search,
+    searchBlocker,
     chooseJourney,
     frame,
     ensureTrack,

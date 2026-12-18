@@ -9,6 +9,7 @@ import { useExplore } from '@/stores/explore'
 import { useScreens, type Screen } from '@/composables/useScreens'
 import { useJourneySummary } from '@/composables/useJourneySummary'
 import LinePlate from '@/components/network/LinePlate.vue'
+import StationName from '@/components/station/StationName.vue'
 import WalkIcon from '@/components/ui/WalkIcon.vue'
 
 /**
@@ -55,9 +56,6 @@ const lineEnds = computed(() =>
         .map((ids) => ids.map((id) => network.stationName(id)).join(' / '))
         .join(' – ')
     : '',
-)
-const ends = computed(() =>
-  [explore.origin, explore.destination].map((id) => (id ? network.stationName(id) : '…')),
 )
 
 const target = computed<Screen>(() => {
@@ -138,7 +136,7 @@ onBeforeUnmount(() => {
             </template>
           </span>
           <span class="peek__text">
-            <span class="peek__title">{{ station.name }}</span>
+            <StationName :id="station.id" class="peek__title" :name="station.name" />
             <span class="peek__meta">{{ t('station.label') }}</span>
           </span>
         </template>
@@ -154,7 +152,13 @@ onBeforeUnmount(() => {
           <span class="peek__text">
             <span class="peek__title">
               <template v-if="explore.origin || explore.destination"
-                >{{ ends[0] }} → {{ ends[1] }}</template
+                ><StationName v-if="explore.origin" :id="explore.origin" /><template v-else
+                  >…</template
+                >
+                → <StationName v-if="explore.destination" :id="explore.destination" /><template
+                  v-else
+                  >…</template
+                ></template
               >
               <template v-else>{{ t('mobile.planning') }}</template>
             </span>

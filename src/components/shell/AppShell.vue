@@ -339,6 +339,8 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKey))
 
 .shell {
   position: relative;
+  // A screen sliding in from the side must not widen the page while it moves (WebKit counts it).
+  overflow: clip;
 }
 
 // Phone: 44 px controls on the map and the plan.

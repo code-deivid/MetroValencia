@@ -13,6 +13,7 @@ import { usePreferences } from '@/stores/preferences'
 import { useUi } from '@/stores/ui'
 import SchematicPlan from './SchematicPlan.vue'
 import PlanControls from './PlanControls.vue'
+import PlanZones from './PlanZones.vue'
 import {
   between,
   centreOf,
@@ -209,15 +210,63 @@ function frameSelection(duration = 750) {
 }
 const canFrame = computed(() => !!(route.value || lineId.value || stationId.value))
 
-/** First time on screen: the whole network, or the itinerary when there is one. */
+// Starting view ----------------------------------------------------------------------------------
+
+/**
+ * The heart of the network: stations within CORE_KM (3.5 km) of Xàtiva (the city centre), by their real
+ * position. Measured, not hand-placed, so it follows the data.
+ */
+const CORE_KM = 3.5
+const CENTRE_STATION = 'S71'
+const coreStations = computed(() => {
+  const data = network.data
+  const centre = data?.stations.get(CENTRE_STATION)?.position
+  if (!data || !centre) return []
+  const km = ([lon, lat]: [number, number]) =>
+    6371 *
+    Math.hypot(
+      ((lat - centre[1]) * Math.PI) / 180,
+      ((lon - centre[0]) * Math.PI * Math.cos((centre[1] * Math.PI) / 180)) / 180,
+    )
+  return [...data.stations.values()].filter((s) => km(s.position) <= CORE_KM).map((s) => s.id)
+})
+
+/** Names stay readable: at least ~12 px on a phone, ~11 px with a mouse. */
+const legibleScale = () => (props.compact ? 0.74 : 0.66)
+
+/**
+ * Starting view: Valencia and its main network, framed if that keeps the names readable; on a
+ * narrow screen, the centre at a readable size (the rest is a drag or «whole network» away).
+ */
+function homeView(): View | null {
+  // From the symbols, with room for the names beside them: the same box at any zoom (names come
+  // and go with the zoom, so measuring them would move the starting view).
+  const points = coreStations.value.flatMap((id) => {
+    const at = plan.value?.stationAt.get(id)
+    return at ? [at] : []
+  })
+  const box = union(points.map(([x, y]) => ({ x: x - 90, y: y - 28, width: 180, height: 56 })))
+  if (!box) return null
+  const fit = fitView(box, frame, 1.2)
+  if (fit.k >= legibleScale()) return fit
+  return centreOn([box.x + box.width / 2, box.y + box.height / 2], legibleScale(), frame)
+}
+
+function goHome(duration = 750) {
+  if (!homeView()) return fitAll(duration)
+  intent = () => homeView() ?? view
+  flyTo(intent(), duration)
+}
+
+/** First time on screen: the itinerary, the line or the station if there is one; else the start. */
 function open() {
   frame = measure()
   content = contentBox()
   if (!content) return
   opened = true
   waiting = null
-  if (route.value) frameBox(journeyBox(), { duration: 0, maxScale: JOURNEY_SCALE })
-  else fitAll(0)
+  if (route.value || lineId.value || stationId.value) frameSelection(0)
+  else goHome(0)
 }
 
 watch(
@@ -240,6 +289,9 @@ watch(
       const request = waiting
       waiting = null
       handle(request, 0)
+    } else if (route.value) {
+      // Back from the map with an itinerary: it is what the user is looking at, so frame it.
+      frameBox(journeyBox(), { duration: 0, maxScale: JOURNEY_SCALE })
     }
   },
   { immediate: true },
@@ -482,6 +534,8 @@ function onKeydown(event: KeyboardEvent) {
   else if (event.key === '0') {
     intent = null
     fitAll(0)
+  } else if (event.key === 'Home') {
+    goHome(0)
   } else if (direction && station) {
     const next = neighbour(station, direction)
     if (next) focusStation(next)
@@ -521,7 +575,7 @@ onBeforeUnmount(() => {
   svg.value?.removeEventListener('wheel', onWheel)
 })
 
-defineExpose({ fitAll, frameSelection })
+defineExpose({ fitAll, frameSelection, goHome })
 </script>
 
 <template>
@@ -561,6 +615,7 @@ defineExpose({ fitAll, frameSelection })
           :route="route"
           :tab-station="tabStation"
           :animate="animate"
+          :zones="prefs.fareZones"
         />
       </g>
     </svg>
@@ -574,9 +629,12 @@ defineExpose({ fitAll, frameSelection })
       :at-min="limitsHit.min"
       :at-max="limitsHit.max"
       @zoom="zoomBy"
+      @home="goHome()"
       @fit="fitAll()"
       @frame="frameSelection()"
     />
+
+    <PlanZones v-if="plan" :compact="compact" />
 
     <p class="stage-plan__note">{{ t('plan.notToScale') }}</p>
   </div>

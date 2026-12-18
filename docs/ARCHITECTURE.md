@@ -508,6 +508,20 @@ Requisito del autor: una experiencia propia del móvil, sin panel inferior perma
 
 **Limitaciones conocidas.** Las pruebas son con emulación (Chromium, Pixel 7 y tamaños de 320 a 956 px). Quedan por comprobar en un iPhone y un Android reales: el teclado de Safari, las barras dinámicas del navegador, las áreas seguras con muesca, el gesto de volver de iOS (desliza desde el borde, que Safari interpreta como atrás del historial) y el rendimiento de WebGL.
 
+## 8 septies. Navegación en iOS, cámara del plano, zonas y fichas (18/12/2026)
+
+**iOS Safari.** El desplegable del buscador se cerraba antes del `click` porque Safari dispara `focusout` al tocar la opción. `StationCombobox` marca la pulsación en `pointerdown` del desplegable e ignora ese `focusout`; la opción se elige en `click`, el campo se desenfoca (el teclado se cierra) y `:value` + `@input` sustituye a `v-model` para no perder letras durante la composición. Proyecto Playwright `iphone` (WebKit, iPhone 15) para `mobile.spec.ts`. `.shell { overflow: clip }` evita el desbordamiento horizontal de WebKit durante el deslizamiento de pantallas.
+
+**Buscar trayecto.** El planificador ya no calcula solo: `explore.search()` llama a `planJourneys` (sin cambios) y, si hay resultado, encuadra el trayecto. `searchBlocker` dice por qué el botón está desactivado (faltan estaciones, son la misma o se está calculando).
+
+**Cámara del plano.** Tres estados: inicial (`homeView`: estaciones a menos de 3,5 km de Xàtiva, a una escala con nombres legibles), red completa (`fitView`, tecla 0) y selección (estación, línea o trayecto, también al pasar del mapa al plano). Inicio vuelve a la vista inicial.
+
+**Zonas tarifarias.** `domain/fareZones.ts`: `zone_id` del GTFS → `'A' | 'B' | 'AB' | 'plus'`. `zoneLayer` reparte cada tramo del plano entre las zonas de sus dos estaciones (la mitad para cada una) y coloca las marcas A, B, A·B y + donde no tapan vías ni nombres. Es una capa SVG bajo las líneas; `preferences.fareZones` la guarda (activada por defecto).
+
+**Fichas.** `public/stations/info.json` (`scripts/stations/build-info.ts`): municipio, distrito y barrio (OSM, contrastado con Wikidata), dirección con fuente, subterránea o no (túneles OSM), foto y, cuando haya fuente, vías y andenes (`VerifiedPlatform`). `data/stationInfo.ts` lo descarga la primera vez que se abre una ficha. `domain/stationProfile.ts` reúne los hechos y `domain/stationDescription.ts` los redacta en es, ca y en (2 o 3 frases; lo que no tiene fuente no se dice). Fotos: `scripts/stations/photos.ts` (WebP 400/800 px) y `scripts/stations/validate.ts` (dentro de `npm run data:validate`). Los originales descargados quedan en `data/raw/photos/`, fuera de git.
+
+**Aeroport.** `domain/landmarks.ts` lo identifica por id (S182). `StationName.vue` añade el avión de Lucide en la interfaz; en el mapa es una imagen de MapLibre dentro de una expresión `format` (`map/landmarkImage.ts`); en el plano, un trazado SVG tras el nombre.
+
 ## 9. Riesgos y limitaciones
 
 | Riesgo                                                                   | Impacto                    | Mitigación                                                                                                 |

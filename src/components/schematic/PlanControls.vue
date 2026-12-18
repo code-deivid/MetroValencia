@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { Plus, Minus, House, Scan, Maximize2, Minimize2 } from 'lucide-vue-next'
+import { Plus, Minus, House, Network, Scan, Maximize2, Minimize2 } from 'lucide-vue-next'
 import { useI18n } from '@/i18n'
 import { useFullscreen } from '@/composables/useFullscreen'
 
 /** Zoom, whole network, frame the selection and fullscreen: the plan's counterpart of MapControls. */
 defineProps<{ compact: boolean; canFrame: boolean; atMin: boolean; atMax: boolean }>()
-const emit = defineEmits<{ zoom: [direction: 1 | -1]; fit: []; frame: [] }>()
+const emit = defineEmits<{ zoom: [direction: 1 | -1]; home: []; fit: []; frame: [] }>()
 
 const { t } = useI18n()
 const fullscreen = useFullscreen()
@@ -47,12 +47,22 @@ const fullscreen = useFullscreen()
       <button
         type="button"
         class="controls__button"
+        :aria-label="t('plan.home')"
+        :title="t('plan.home')"
+        aria-keyshortcuts="Home"
+        @click="emit('home')"
+      >
+        <House aria-hidden="true" />
+      </button>
+      <button
+        type="button"
+        class="controls__button"
         :aria-label="t('plan.fit')"
         :title="t('plan.fit')"
         aria-keyshortcuts="0"
         @click="emit('fit')"
       >
-        <House aria-hidden="true" />
+        <Network aria-hidden="true" />
       </button>
       <button
         type="button"

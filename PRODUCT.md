@@ -52,7 +52,7 @@ No es una copia de la web oficial ni un mapa esquemático estático. Su mecanism
 - Mapa geográfico 2D/3D de Valencia y su área metropolitana (MapLibre, edificios `fill-extrusion` progresivos).
 - Líneas sobre trazado real, estaciones como nodos, intercambiadores diferenciados, tramos compartidos sin solapamiento.
 - Panel de líneas con filtros, selección y diagrama vertical tipo Git Graph.
-- Ficha de estación: datos oficiales, correspondencias, accesibilidad, accesos, horarios, próximas salidas programadas, fotografía con licencia compatible.
+- Ficha de estación, en este orden: fotografía real con autoría y licencia, nombre oficial, municipio y modo, líneas, zona tarifaria, descripción breve redactada a partir de datos con fuente, dirección (si una fuente abierta la publica), «Ir hasta aquí», salidas programadas y conexiones. Lo que no tiene fuente no aparece; la falta de foto se dice.
 - Sección «Valencia del futuro» con selector Red actual / 2030 / 2050.
 - Planificador de trayectos dependiente de horarios (RAPTOR sobre el servicio GTFS; la geometría OSM solo dibuja el resultado), entre cualquiera de las 143 estaciones. Origen y destino desde el mapa, el buscador, el diagrama de línea, la ficha de estación («Ir hasta aquí») y el panel del planificador, donde se elige o cambia el origen, con intercambio. Resultado en el mapa (solo el tramo recorrido, chevrones animados en el sentido del viaje, transbordos destacados, resto atenuado) y en un panel con resumen, alternativas y diagrama vertical del itinerario; en móvil, una pantalla propia y, al ver el recorrido, una barra de resumen sobre el mapa. Diseño técnico: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) §8 bis.
 - Simulación opcional de trenes interpolados desde horarios, siempre etiquetada como estimación.
@@ -78,6 +78,8 @@ No es una copia de la web oficial ni un mapa esquemático estático. Su mecanism
 **Horarios (17/12/2026):** cada ficha muestra las próximas salidas programadas, el horario de cualquier fecha publicada y el primer y último servicio. Es horario oficial del GTFS, nunca información en directo, y la ficha lo dice siempre. Cada hora es la de un viaje concreto. Si no hay servicio o la fecha no está publicada, se dice. Detalle: [docs/data/horarios.md](docs/data/horarios.md).
 
 **Vías y andenes (futuro):** se mostrarán solo con una fuente verificada (señalización fotografiada o publicación de FGV). No se deducen del sentido ni de OpenStreetMap. Sin prueba, se omiten. Modelo: [docs/data/vias-y-andenes.md](docs/data/vias-y-andenes.md).
+
+**Zonas tarifarias (18/12/2026):** el plano muestra las zonas A, B, su solape y la zona + de Aeroport como capa propia, con leyenda y un control para ocultarla; la ficha dice la zona de cada estación. No se muestran precios ni se recomiendan billetes.
 
 **Móvil propio (18/12/2026, pendiente de aprobación):** el móvil no es el escritorio encogido. El mapa ocupa la pantalla; líneas, planificador y fichas se abren como pantallas completas que vuelven al mapa con su flecha o con el botón atrás del sistema, y lo seleccionado queda resumido al pie. Las placas de línea llevan siempre el número en blanco y las próximas salidas son una lista clara, sin superficies oscuras. Diseño: DESIGN.md («Pantallas del móvil», «Placas de línea») y [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) §8 sexies.
 

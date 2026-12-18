@@ -8,6 +8,7 @@ export type NetworkView = 'map' | 'plan'
 
 const LITE_KEY = 'mvlc.lite'
 const VIEW_KEY = 'mvlc.view'
+const ZONES_KEY = 'mvlc.zones'
 
 function read<T extends string>(key: string, allowed: readonly T[], fallback: T): T {
   try {
@@ -34,7 +35,11 @@ export const usePreferences = defineStore('preferences', () => {
   /** Active view. Switching it never touches the selection or the itinerary (stores/explore). */
   const view = ref<NetworkView>(read(VIEW_KEY, ['map', 'plan'], 'map'))
 
+  /** Fare zones on the plan: on until the user turns them off. */
+  const fareZones = ref(read(ZONES_KEY, ['on', 'off'], 'on') === 'on')
+
   watch(liteMode, (value) => write(LITE_KEY, value))
   watch(view, (value) => write(VIEW_KEY, value))
-  return { liteMode, reducedMotion, view }
+  watch(fareZones, (value) => write(ZONES_KEY, value ? 'on' : 'off'))
+  return { liteMode, reducedMotion, view, fareZones }
 })

@@ -15,6 +15,7 @@ async function plan(page: Page, from: string, to: string) {
   await waitForMap(page)
   await choose(page, 'Origen', from)
   await choose(page, 'Destino', to)
+  if (from !== to) await page.getByRole('button', { name: 'Buscar trayecto' }).click()
 }
 
 /**
@@ -60,8 +61,17 @@ test.describe('search and selection', () => {
     await expect(card.getByRole('button', { name: 'Ir hasta aquí' })).toBeVisible()
     await expect(card.getByRole('button', { name: 'Salir desde aquí' })).toHaveCount(0)
     await expect(card.getByRole('region', { name: 'Salidas' })).toBeVisible()
-    // Photos are announced as pending, never invented.
-    await expect(card.getByText(/^Sin fotografía/)).toBeVisible()
+    // Card hierarchy: photo with credit and licence, then the place, the zone and a description.
+    const photo = card.getByRole('img', { name: 'Acceso a la estación de Xàtiva' })
+    await expect(photo).toBeVisible()
+    await expect(photo).toHaveAttribute('src', /stations\/photos\/s71-400\.webp$/)
+    await expect(card.getByRole('link', { name: /^CC BY/ })).toHaveAttribute(
+      'href',
+      /creativecommons/,
+    )
+    await expect(card.getByText('València · Metro', { exact: true })).toBeVisible()
+    await expect(card.getByText('Zona A', { exact: true })).toBeVisible()
+    await expect(card.getByTestId('station-about')).toContainText('Paran las líneas 3, 5 y 9')
     await page.keyboard.press('Escape')
     await expect(card).toBeHidden()
     expect(errors).toEqual([])
@@ -227,13 +237,12 @@ test.describe('planner', () => {
   test('same origin and destination, and clearing', async ({ page }) => {
     await plan(page, 'colon', 'colon')
     await expect(page.getByText('El origen y el destino son la misma estación.')).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Buscar trayecto' })).toBeDisabled()
     await page.getByRole('button', { name: 'Limpiar trayecto' }).click()
     await expect(page.getByRole('combobox', { name: 'Origen', exact: true })).toHaveValue('')
   })
 
-  test('says which tram, direction, next stop and where to get off, both ways', async ({
-    page,
-  }) => {
+  test('says which tram, direction and where to get off, both ways', async ({ page }) => {
     const errors = trackErrors(page)
     await plan(page, 'estadi ciutat', 'benimaclet')
     const d = diagram(page)
@@ -241,7 +250,8 @@ test.describe('planner', () => {
     await expect(d.getByText('Sube al tranvía de la Línea 6')).toBeVisible()
     await expect(sign).toHaveText('Marítim')
     await expect(d.getByText('En carteles antiguos: Marítim-Serrería')).toBeVisible()
-    await expect(d.locator('.ride__next')).toHaveText(/Siguiente parada:\s*Orriols/)
+    // The stations in between are in the diagram: no «Siguiente parada» sentence.
+    await expect(page.getByText(/Siguiente parada/)).toHaveCount(0)
     await expect(d.getByRole('listitem').last()).toHaveText(/Baja en\s*Benimaclet/)
     // The partial service is its own alternative, not part of the destination.
     await expect(d.getByText('Dirección Tarongers - Ernest Lluch')).toBeVisible()
@@ -250,7 +260,6 @@ test.describe('planner', () => {
 
     await page.getByRole('button', { name: 'Intercambiar origen y destino' }).click()
     await expect(sign).toHaveText('Tossal del Rei')
-    await expect(d.locator('.ride__next')).not.toContainText('Orriols')
     await expect(d.getByRole('listitem').last()).toHaveText(/Baja en\s*Estadi Ciutat de València/)
     expect(errors).toEqual([])
   })
@@ -270,5 +279,25 @@ test.describe('planner', () => {
     await stop.focus()
     await page.keyboard.press('Enter')
     await expect(card.getByRole('heading', { name: 'Orriols' })).toBeVisible()
+  })
+})
+
+test.describe('station cards without a photo', () => {
+  test('say so plainly, and still describe the station', async ({ page }) => {
+    const errors = trackErrors(page)
+    await page.goto('/')
+    await waitForMap(page)
+    const search = page.getByRole('combobox', { name: 'Buscar estación o línea' })
+    await search.fill('Aeroport')
+    await page
+      .getByRole('option', { name: /^Aeroport/ })
+      .first()
+      .click()
+    const card = page.getByRole('complementary', { name: 'Ficha de estación' })
+    await expect(card.getByTestId('photo-none')).toHaveText('Aún sin fotografía con licencia libre')
+    await expect(card.getByRole('img')).toHaveCount(0)
+    await expect(card.getByText('Zona +', { exact: true })).toBeVisible()
+    await expect(card.getByTestId('station-about')).toContainText('junto al aeropuerto de Valencia')
+    expect(errors).toEqual([])
   })
 })

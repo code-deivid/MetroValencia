@@ -25,6 +25,7 @@ import {
   type StyleOptions,
 } from './style/buildStyle'
 import { LABEL_PLATE_IMAGE, PLATE_RATIO, drawLabelPlate } from './labelPlate'
+import { PLANE_IMAGE, PLANE_RATIO, drawPlane } from './landmarkImage'
 import { toMercator } from './mercator'
 import { WALK_PLATE_IMAGE, drawWalkPlate } from './walkPlate'
 import { LanesLayer } from './rail/LanesLayer'
@@ -183,6 +184,11 @@ export class MapEngine {
           height: SPACER_PX,
           data: new Uint8Array(SPACER_PX * SPACER_PX * 4),
         })
+      if (id === PLANE_IMAGE) {
+        const plane = drawPlane()
+        if (plane) this.map.addImage(id, plane, { pixelRatio: PLANE_RATIO })
+        return
+      }
       const image =
         id === LABEL_PLATE_IMAGE
           ? drawLabelPlate()

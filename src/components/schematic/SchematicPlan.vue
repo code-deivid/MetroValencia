@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import type { NetworkData } from '@/data/network'
 import { item, must } from '@/domain/assert'
 import { LANE_WIDTH, type Point, type Schematic, type SchematicMark } from '@/domain/schematic'
@@ -10,6 +10,9 @@ import { lineStations } from '@/composables/useMapSync'
 import { useI18n } from '@/i18n'
 import { WALK_ICON } from '@/components/ui/walkIcon'
 import PlanRouteLayer from './PlanRouteLayer.vue'
+import { landmarkOf } from '@/domain/landmarks'
+import { zoneLayer, ZONE_MARK } from '@/domain/fareZones'
+import { PLANE_PATH } from '@/components/ui/landmarkIcon'
 
 /**
  * The schematic plan as SVG content, drawn once from the layout and the network data. Selection
@@ -25,10 +28,19 @@ const props = defineProps<{
   /** The station that takes the Tab stop (roving tabindex). */
   tabStation: string | null
   animate: boolean
+  /** The fare zone layer under the network. */
+  zones: boolean
 }>()
 
 const { t } = useI18n()
 const ROW = 18
+
+/** Built once, the first time the layer is shown. */
+const zoneData = computed(() =>
+  props.zones
+    ? zoneLayer(props.plan, props.network, (id) => props.network.stations.get(id)?.zone ?? null)
+    : null,
+)
 
 const lineOf = computed(() => new Map(props.network.lines.map((l) => [l.id, l])))
 const walks = computed(() =>
@@ -120,6 +132,36 @@ function stationLabel(id: string): string {
   })
 }
 
+/**
+ * The plane after «Aeroport» (by id). SVG text cannot hold an icon, so it is placed after the
+ * name once the name has been laid out (and again when the web font arrives).
+ */
+const root = ref<SVGGElement | null>(null)
+const landmarks = ref<{ station: string; x: number; y: number; size: number }[]>([])
+function placeLandmarks() {
+  const placed: typeof landmarks.value = []
+  for (const mark of props.plan.marks) {
+    if (!landmarkOf(mark.station)) continue
+    const row = root.value?.querySelector<SVGTSpanElement>(
+      `.names text[data-station="${mark.station}"] tspan:last-of-type`,
+    )
+    if (!row || typeof row.getBBox !== 'function') continue
+    const box = row.getBBox()
+    const size = 15
+    placed.push({
+      station: mark.station,
+      x: box.x + box.width + 5,
+      y: box.y + (box.height - size) / 2,
+      size,
+    })
+  }
+  landmarks.value = placed
+}
+onMounted(() => {
+  placeLandmarks()
+  void document.fonts?.ready.then(placeLandmarks)
+})
+
 const selectedAt = computed(() =>
   props.stationId ? (props.plan.stationAt.get(props.stationId) ?? null) : null,
 )
@@ -132,10 +174,42 @@ const selectedRadius = computed(() => {
 
 <template>
   <g
+    ref="root"
     class="plan"
     :class="{ 'plan--focus': focus, 'plan--route': route }"
     :data-line-focus="lineId ?? undefined"
   >
+    <g v-if="zoneData" class="zones" aria-hidden="true" data-layer="fare-zones">
+      <defs>
+        <!-- Overlap: both washes in fine stripes, so it reads as «A and B», not as a third zone. -->
+        <pattern
+          id="zone-ab"
+          width="12"
+          height="12"
+          patternUnits="userSpaceOnUse"
+          patternTransform="rotate(45)"
+        >
+          <rect width="12" height="12" style="fill: var(--zone-b)" />
+          <rect width="6" height="12" style="fill: var(--zone-a)" />
+        </pattern>
+      </defs>
+      <g v-for="band in zoneData.bands" :key="band.zone" :data-zone="band.zone">
+        <path class="zone-edge" :class="`zone-edge--${band.zone}`" :d="band.d" />
+        <path class="zone-fill" :class="`zone-fill--${band.zone}`" :d="band.d" />
+      </g>
+      <g
+        v-for="(marker, i) in zoneData.markers"
+        :key="i"
+        class="zone-mark"
+        :class="`zone-mark--${marker.zone}`"
+        :transform="`translate(${marker.at.join(' ')})`"
+        :data-zone-mark="marker.zone"
+      >
+        <circle r="15" />
+        <text y="5.5">{{ ZONE_MARK[marker.zone] }}</text>
+      </g>
+    </g>
+
     <g class="walks">
       <path
         v-for="walk in walks"
@@ -275,6 +349,15 @@ const selectedRadius = computed(() => {
           {{ row }}
         </tspan>
       </text>
+      <path
+        v-for="l in landmarks"
+        :key="`landmark-${l.station}`"
+        class="landmark strong"
+        :class="{ off: stationOff(l.station), selected: l.station === stationId }"
+        :d="PLANE_PATH"
+        :transform="`translate(${l.x} ${l.y}) scale(${l.size / 24})`"
+        :data-landmark="l.station"
+      />
     </g>
 
     <g class="plates">
@@ -319,6 +402,98 @@ const selectedRadius = computed(() => {
 
 .plates .off {
   opacity: 0.28;
+}
+
+// Fare zones: wide, soft bands that follow the track, with a fine edge. Opaque washes, so the
+// stretches of one zone merge into a single area.
+.zone-edge,
+.zone-fill {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.zone-edge {
+  stroke-width: 66;
+}
+
+.zone-fill {
+  stroke-width: 63;
+}
+
+.zone-edge--A {
+  stroke: var(--zone-a-edge);
+}
+.zone-fill--A {
+  stroke: var(--zone-a);
+}
+.zone-edge--B {
+  stroke: var(--zone-b-edge);
+}
+.zone-fill--B {
+  stroke: var(--zone-b);
+}
+.zone-edge--AB {
+  stroke: var(--zone-ab-edge);
+}
+.zone-fill--AB {
+  stroke: url(#zone-ab);
+}
+.zone-edge--plus {
+  stroke: var(--zone-plus-edge);
+}
+.zone-fill--plus {
+  stroke: var(--zone-plus);
+}
+
+.zone-mark {
+  pointer-events: none;
+
+  circle {
+    fill: var(--paper);
+    stroke-width: 2;
+  }
+
+  text {
+    fill: var(--zone-ink);
+    font-size: 15px;
+    font-weight: 700;
+    text-anchor: middle;
+  }
+}
+
+.zone-mark--A circle {
+  stroke: var(--zone-a-edge);
+}
+.zone-mark--B circle {
+  stroke: var(--zone-b-edge);
+}
+.zone-mark--AB {
+  circle {
+    stroke: var(--zone-ab-edge);
+  }
+  text {
+    font-size: 11.5px;
+    transform: translateY(-1px);
+  }
+}
+.zone-mark--plus {
+  circle {
+    stroke: var(--zone-plus-edge);
+  }
+  text {
+    font-size: 20px;
+    transform: translateY(1.5px);
+  }
+}
+
+// Under a selection or an itinerary the zones step back with everything else.
+.plan--focus .zones {
+  opacity: 0.45;
+}
+
+.zones {
+  transition: opacity var(--dur-fast) var(--ease-out);
 }
 
 .line,
@@ -436,6 +611,16 @@ const selectedRadius = computed(() => {
 
 .strong {
   font-weight: 700;
+}
+
+// The plane after Aeroport: Lucide's stroke, in the colour of the name, with its paper halo.
+.landmark {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: opacity var(--dur-fast) var(--ease-out);
 }
 
 .name.selected {

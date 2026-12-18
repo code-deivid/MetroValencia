@@ -7,6 +7,7 @@ import type {
   TrackGeometry,
   WalkTransfer,
 } from '@/data/network'
+import { parseFareZone } from '@/domain/fareZones'
 
 /** The network version published in public/data (what the app serves), for tests on real data. */
 const root = join(__dirname, '../../../public/data')
@@ -34,9 +35,9 @@ function publishedTransfers(): WalkTransfer[] {
 
 export function publishedNetwork() {
   const stations =
-    read<(Omit<NetworkStation, 'position'> & { lon: number; lat: number })[]>(
-      'service/stations.json',
-    )
+    read<
+      (Omit<NetworkStation, 'position' | 'zone'> & { lon: number; lat: number; zone: string })[]
+    >('service/stations.json')
   const lines = read<(NetworkLine & { destinations: string[][] })[]>('service/lines.json').map(
     (l) => ({ ...l, destinations: l.destinations.map((d) => d.map((id) => `S${id}`)) }),
   ) as NetworkLine[]
@@ -45,7 +46,10 @@ export function publishedNetwork() {
     variants: read<NetworkVariant[]>('service/variants.json'),
     transfers: publishedTransfers(),
     stations: new Map(
-      stations.map((s) => [s.id, { ...s, position: [s.lon, s.lat] as [number, number] }]),
+      stations.map((s) => [
+        s.id,
+        { ...s, position: [s.lon, s.lat] as [number, number], zone: parseFareZone(s.zone) },
+      ]),
     ),
   }
 }
