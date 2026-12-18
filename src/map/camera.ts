@@ -63,6 +63,12 @@ export function initialPose(dimension: Dimension): CameraPose {
  */
 export const DEFAULT_3D_ON_DESKTOP = false
 
+/**
+ * The 2D/3D switch is out of the interface since 18/12/2026: its place went to the map/plan switch.
+ * The 3D view still works (engine, store, tests); set to true to bring the switch back.
+ */
+export const SHOW_DIMENSION_SWITCH = false
+
 export function defaultDimension(viewportWidth: number, lowPower: boolean): Dimension {
   if (lowPower || !DEFAULT_3D_ON_DESKTOP) return '2d'
   return viewportWidth >= 1024 ? '3d' : '2d'

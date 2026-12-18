@@ -192,7 +192,7 @@ const published = computed(() => {
           :aria-label="t('departures.onlyLine', { ref: l.ref })"
           @click="pickLine(line === l.id ? null : l.id)"
         >
-          <LinePlate :ref-label="l.ref" :color="l.color" :text-color="l.textColor" />
+          <LinePlate :ref-label="l.ref" :color="l.color" />
         </button>
       </div>
       <select
@@ -374,7 +374,7 @@ const published = computed(() => {
   text-wrap: pretty;
 }
 
-@include below(tablet) {
+@include touch {
   .filters__line {
     min-width: 2.75rem;
     height: 2.75rem;
@@ -383,6 +383,11 @@ const published = computed(() => {
   .filters__direction,
   .departures__more {
     min-height: 2.75rem;
+  }
+
+  // «Próximas | Por día»: a 44 px target with the control's own 2 px frame.
+  :deep(.segmented__option) {
+    height: 2.5rem;
   }
 }
 </style>

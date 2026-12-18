@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { PLATE_TEXT, plateFill } from '@/domain/plate'
 import { computed, ref } from 'vue'
 import { ArrowRight, ChevronDown } from 'lucide-vue-next'
 import { useI18n } from '@/i18n'
@@ -196,7 +197,7 @@ const isCurrent = (id: string) => (explore.stationId === id ? 'true' : undefined
             <p class="ride__label">{{ t('planner.direction') }}</p>
             <p
               class="sign"
-              :style="{ '--sign-bg': step.line.color, '--sign-fg': step.line.textColor }"
+              :style="{ '--sign-bg': plateFill(step.line.color), '--sign-fg': PLATE_TEXT }"
             >
               <span class="sign__line" aria-hidden="true">
                 <span class="sign__ref tabular">{{ step.line.ref }}</span>
@@ -221,21 +222,11 @@ const isCurrent = (id: string) => (explore.stationId === id ? 'true' : undefined
             <p class="ride__label">{{ t('planner.alsoServes') }}</p>
             <ul class="also__list">
               <li v-for="d in step.direction.alternatives" :key="d.station" class="also__item">
-                <LinePlate
-                  size="sm"
-                  :ref-label="step.line.ref"
-                  :color="step.line.color"
-                  :text-color="step.line.textColor"
-                />
+                <LinePlate size="sm" :ref-label="step.line.ref" :color="step.line.color" />
                 <span>{{ t('planner.directionTo', { name: d.name }) }}</span>
               </li>
               <li v-for="o in step.others" :key="o.line.id" class="also__item">
-                <LinePlate
-                  size="sm"
-                  :ref-label="o.line.ref"
-                  :color="o.line.color"
-                  :text-color="o.line.textColor"
-                />
+                <LinePlate size="sm" :ref-label="o.line.ref" :color="o.line.color" />
                 <span>{{ t('planner.directionTo', { name: o.direction.destination.name }) }}</span>
               </li>
             </ul>

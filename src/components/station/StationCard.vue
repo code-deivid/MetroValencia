@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { X, CornerDownRight, Flag, ImageOff } from 'lucide-vue-next'
+import { X, Flag, ImageOff } from 'lucide-vue-next'
 import { useI18n, type MessageKey } from '@/i18n'
 import { useNetwork } from '@/stores/network'
 import { useExplore } from '@/stores/explore'
+import { useUi } from '@/stores/ui'
+import { plateFill } from '@/domain/plate'
 import { stationServices } from '@/domain/service'
 import { formerName } from '@/domain/signage'
 import { walkMinutes, walksFrom } from '@/domain/walks'
@@ -14,7 +16,7 @@ import WalkIcon from '@/components/ui/WalkIcon.vue'
 import StationDepartures from './StationDepartures.vue'
 
 /**
- * Station card (right panel on desktop, bottom sheet on mobile). Facts come from the GTFS:
+ * Station card (right panel on desktop, a full screen on the phone). Facts come from the GTFS:
  * official name, lines, scheduled departures, destinations by direction, interchanges. Photos have
  * their place reserved and say plainly that they are not there yet.
  */
@@ -24,6 +26,7 @@ const props = withDefaults(defineProps<{ stationId: string; variant?: 'panel' | 
 const { t, locale } = useI18n()
 const network = useNetwork()
 const explore = useExplore()
+const ui = useUi()
 
 const station = computed(() => network.data?.stations.get(props.stationId) ?? null)
 const former = computed(() =>
@@ -59,6 +62,24 @@ const KIND_LABEL: Record<string, MessageKey> = {
 const servedLines = computed(() => services.value.map((s) => s.line))
 const regularLines = computed(() => services.value.filter((s) => !s.occasional).map((s) => s.line))
 
+/**
+ * «Ir hasta aquí» takes the colour of the line in play: the selected line when it stops here, or
+ * the only line of the station. Its accessible shade, so the white label always reads (plate.ts).
+ * Several lines and none chosen: ink, the interface's neutral accent.
+ */
+const accent = computed(() => {
+  const chosen =
+    explore.lineId && servedLines.value.includes(explore.lineId) ? explore.lineId : null
+  const id = chosen ?? (servedLines.value.length === 1 ? servedLines.value[0] : null)
+  const line = id ? lineById(id) : undefined
+  return line ? plateFill(line.color) : null
+})
+
+function goHere() {
+  explore.setDestination(props.stationId)
+  if (!explore.origin) ui.askOrigin = true
+}
+
 function refs(ids: string[]) {
   return ids.map((id) => lineById(id)?.ref ?? id).join(', ')
 }
@@ -81,35 +102,30 @@ function names(ids: { station: string }[]) {
               v-if="lineById(id)"
               :ref-label="lineById(id)!.ref"
               :color="lineById(id)!.color"
-              :text-color="lineById(id)!.textColor"
               aria-hidden="true"
             />
           </template>
         </p>
       </div>
-      <IconButton :label="t('station.close')" @click="explore.closeStation()">
+      <IconButton
+        v-if="variant !== 'sheet'"
+        :label="t('station.close')"
+        @click="explore.closeStation()"
+      >
         <X aria-hidden="true" />
       </IconButton>
     </header>
 
-    <div class="card__actions">
-      <button
-        type="button"
-        class="card__action"
-        :aria-pressed="explore.origin === stationId"
-        @click="explore.setOrigin(stationId)"
-      >
-        <CornerDownRight aria-hidden="true" />{{ t('station.fromHere') }}
-      </button>
-      <button
-        type="button"
-        class="card__action card__action--strong"
-        :aria-pressed="explore.destination === stationId"
-        @click="explore.setDestination(stationId)"
-      >
-        <Flag aria-hidden="true" />{{ t('station.toHere') }}
-      </button>
-    </div>
+    <button
+      type="button"
+      class="card__go"
+      :class="{ 'card__go--line': accent }"
+      :style="accent ? { '--go-bg': accent } : undefined"
+      :aria-pressed="explore.destination === stationId"
+      @click="goHere"
+    >
+      <Flag aria-hidden="true" />{{ t('station.toHere') }}
+    </button>
 
     <StationDepartures class="card__section" :station-id="stationId" />
 
@@ -121,7 +137,6 @@ function names(ids: { station: string }[]) {
             v-if="lineById(service.line)"
             :ref-label="lineById(service.line)!.ref"
             :color="lineById(service.line)!.color"
-            :text-color="lineById(service.line)!.textColor"
           />
           <div class="services__dirs">
             <p v-if="service.occasional" class="services__note">{{ t('station.occasional') }}</p>
@@ -172,7 +187,6 @@ function names(ids: { station: string }[]) {
                   size="sm"
                   :ref-label="lineById(id)!.ref"
                   :color="lineById(id)!.color"
-                  :text-color="lineById(id)!.textColor"
                   aria-hidden="true"
                 />
               </template>
@@ -247,54 +261,46 @@ function names(ids: { station: string }[]) {
   margin-top: var(--space-2);
 }
 
-.card__actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-2);
-}
-
-.card__action {
+.card__go {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  height: 2.5rem;
-  padding: 0 var(--space-3);
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0 var(--space-4);
   border: 0;
   border-radius: var(--radius-control);
-  background: var(--paper-sunk);
-  box-shadow: inset 0 0 0 var(--rule) var(--rule-strong);
-  color: var(--ink);
-  font-size: var(--text-sm);
+  background: var(--go-bg, var(--ink));
+  color: #fff;
+  font-size: var(--text-md);
   font-weight: 600;
   transition:
-    background-color var(--dur-fast) ease,
+    filter var(--dur-fast) ease,
     transform var(--dur-press) var(--ease-out);
 
   svg {
-    width: 1rem;
-    height: 1rem;
+    width: 1.125rem;
+    height: 1.125rem;
     stroke-width: 2;
   }
 
   @include hover {
-    background: var(--hover-wash);
+    filter: brightness(1.08);
   }
 
   &:active {
-    transform: scale(0.97);
+    transform: scale(0.98);
   }
 
-  &--strong,
-  &[aria-pressed='true'] {
-    background: var(--ink);
-    box-shadow: none;
-    color: var(--paper-raised);
+  &:focus-visible {
+    outline-offset: 3px;
+  }
+}
 
-    @include hover {
-      background: var(--ink);
-      opacity: 0.92;
-    }
+@media (prefers-reduced-motion: reduce) {
+  .card__go:active {
+    transform: none;
   }
 }
 

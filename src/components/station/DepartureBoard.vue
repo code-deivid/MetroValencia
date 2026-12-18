@@ -5,10 +5,12 @@ import { clockAt } from '@/domain/serviceTime'
 import { minutesUntil, type Departure } from '@/domain/timetable'
 import type { NetworkLine } from '@/data/network'
 import ModeIcon from '@/components/network/ModeIcon.vue'
+import LinePlate from '@/components/network/LinePlate.vue'
 
 /**
- * The next departures as a station display: a block in the colour of the line, where the train ends
- * and, above all, how long until it leaves. It is the timetable, and says so: no live data.
+ * The next departures as a quiet list on paper: the line plate and its mode, where the train ends,
+ * its scheduled time and, on the right, how long until it leaves. It is the timetable, and says so:
+ * no live data. The line's colour lives in its plate only.
  */
 defineProps<{
   departures: Departure[]
@@ -70,16 +72,14 @@ function spokenLine(id: string): string {
       :aria-label="t('departures.listLabel')"
     >
       <li v-for="d in departures" :key="d.key" class="row">
-        <span
-          class="row__line"
-          :style="{
-            '--line-bg': lineById(d.line)?.color,
-            '--line-fg': lineById(d.line)?.textColor,
-          }"
-        >
+        <span class="row__line">
           <span class="visually-hidden">{{ spokenLine(d.line) }}</span>
-          <span class="row__ref tabular" aria-hidden="true">{{ lineById(d.line)?.ref }}</span>
-          <ModeIcon :mode="lineById(d.line)?.mode ?? 'metro'" />
+          <LinePlate
+            aria-hidden="true"
+            :ref-label="lineById(d.line)?.ref ?? d.line"
+            :color="lineById(d.line)?.color ?? '#55565a'"
+          />
+          <ModeIcon class="row__mode" :mode="lineById(d.line)?.mode ?? 'metro'" />
         </span>
         <span class="row__text">
           <span class="row__name">{{ network.stationName(d.destination) }}</span>
@@ -105,28 +105,26 @@ function spokenLine(id: string): string {
 <style scoped lang="scss">
 @use '@/styles/tokens' as *;
 
-// The one ink surface of the app: an object with its own ground, like the displays of a station.
+// A list on paper, like the rest of the card: a hairline frame and soft rules between rows.
 .board {
-  --board-ink-2: rgb(255 255 255 / 0.72);
-  --board-rule: rgb(255 255 255 / 0.14);
-
   overflow: hidden;
   border-radius: var(--radius-control);
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--paper-raised);
+  box-shadow: inset 0 0 0 var(--rule) var(--rule-color);
+  color: var(--ink);
 }
 
 .board__head {
   display: flex;
   justify-content: space-between;
   padding: var(--space-2) var(--space-3);
-  color: var(--board-ink-2);
+  color: var(--ink-2);
   font-size: var(--text-xs);
   font-weight: 500;
 }
 
 .board__clock {
-  color: var(--paper);
+  color: var(--ink);
   font-weight: 600;
 }
 
@@ -134,13 +132,14 @@ function spokenLine(id: string): string {
 .board__following,
 .board__empty {
   padding: var(--space-2) var(--space-3);
-  border-top: var(--rule) solid var(--board-rule);
+  border-top: var(--rule) solid var(--rule-color);
   font-size: var(--text-sm);
   text-wrap: pretty;
 }
 
+.board__note,
 .board__following {
-  color: var(--board-ink-2);
+  color: var(--ink-2);
 }
 
 .board__empty {
@@ -157,43 +156,33 @@ function spokenLine(id: string): string {
 
 .row {
   display: grid;
-  grid-template-columns: 3.75rem minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--space-3);
   width: 100%;
   min-height: 3.5rem;
-  padding-right: var(--space-3);
-  border-top: var(--rule) solid var(--board-rule);
-  background: var(--ink);
+  padding: var(--space-2) var(--space-3);
+  border-top: var(--rule) solid var(--rule-color);
+  background: var(--paper-raised);
 }
 
 .row__line {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  align-self: stretch;
-  justify-content: center;
-  gap: 0.3125rem;
-  background: var(--line-bg, rgb(255 255 255 / 0.08));
-  color: var(--line-fg);
-
-  svg {
-    width: 1.125rem;
-    height: 1.125rem;
-    stroke-width: 2;
-  }
+  gap: 0.375rem;
+  min-width: 3.25rem;
 }
 
-.row__ref {
-  font-family: var(--font-plate);
-  font-size: 1.375rem;
-  font-weight: 700;
-  line-height: 1;
+.row__mode {
+  width: 1.125rem;
+  height: 1.125rem;
+  color: var(--ink-2);
+  stroke-width: 1.9;
 }
 
 .row__text {
   display: grid;
   gap: 0.125rem;
-  padding: var(--space-2) 0;
 }
 
 .row__name {
@@ -207,13 +196,13 @@ function spokenLine(id: string): string {
   display: flex;
   flex-wrap: wrap;
   column-gap: var(--space-2);
-  color: var(--board-ink-2);
+  color: var(--ink-2);
   font-size: var(--text-sm);
   line-height: 1.2;
 }
 
 .row__last {
-  color: var(--paper);
+  color: var(--ink);
   font-weight: 600;
 }
 
@@ -231,18 +220,18 @@ function spokenLine(id: string): string {
 
 .row__figure {
   font-family: var(--font-plate);
-  font-size: 2.125rem;
+  font-size: 1.75rem;
   font-weight: 700;
   line-height: 1;
 }
 
 // Over an hour away: the clock time matters more than the wait.
 .row__part:not(:only-child) .row__figure {
-  font-size: 1.5rem;
+  font-size: 1.25rem;
 }
 
 .row__unit {
-  color: var(--board-ink-2);
+  color: var(--ink-2);
   font-size: var(--text-xs);
   font-weight: 500;
 }
@@ -251,7 +240,16 @@ function spokenLine(id: string): string {
   width: 60%;
   height: 0.75rem;
   border-radius: 4px;
-  background: rgb(255 255 255 / 0.1);
+  background: var(--paper-sunk);
+}
+
+// Skeleton plate.
+div.row .row__line {
+  width: 1.75rem;
+  min-width: 0;
+  height: 1.5rem;
+  border-radius: var(--radius-plate);
+  background: var(--paper-sunk);
 }
 
 // Once a minute at most: the train that has left fades out and the rest move up into place.

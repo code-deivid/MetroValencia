@@ -175,9 +175,20 @@ components:
     textColor: '{colors.ink}'
     rounded: '{rounded.control}'
     width: '40px'
-  bottom-sheet:
-    backgroundColor: '{colors.paper}'
+  mobile-screen:
+    backgroundColor: '{colors.paper-raised}'
+    textColor: '{colors.ink}'
+  mobile-toolbar-button:
+    backgroundColor: '{colors.paper-raised}'
+    textColor: '{colors.ink}'
+    typography: '{typography.label}'
+    rounded: '{rounded.control}'
+    height: '44px'
+  selection-bar:
+    backgroundColor: '{colors.paper-raised}'
+    textColor: '{colors.ink}'
     rounded: '{rounded.panel}'
+    height: '60px'
   menu-list:
     backgroundColor: '{colors.paper-raised}'
     textColor: '{colors.ink}'
@@ -215,7 +226,7 @@ El gesto firma es la transición 2D⇄3D: un único movimiento de cámara con sa
 - Barlow como única familia de interfaz, autoalojada; etiquetas del mapa en Noto Sans.
 - Ciudad 3D blanca que crece desde el suelo entre z14 y z14,4; la red siempre por encima.
 - Un solo tema, claro, sea cual sea la preferencia del sistema.
-- Movimiento de salida exponencial; hoja móvil que sigue el dedo 1:1.
+- Movimiento de salida exponencial; en el móvil, pantallas que entran de lado sobre un mapa quieto.
 
 ## Colors
 
@@ -223,17 +234,17 @@ Blanco y tinta casi negra. Sin color de marca: el acento de interacción es la t
 
 ### Primary
 
-- **Tinta de imprenta** (ink #17181a): texto principal, iconos, botón primario relleno, opción activa del conmutador 2D/3D, anillo de foco, aguja norte de la brújula, nodo de la marca. Es el acento de interacción: nunca se confunde con una línea porque no es un color.
+- **Tinta de imprenta** (ink #17181a): texto principal, iconos, botón primario relleno, opción activa del conmutador Mapa / Plano, botón «Ir hasta aquí» sin línea en juego, anillo de foco, aguja norte de la brújula, nodo de la marca. Es el acento de interacción: nunca se confunde con una línea porque no es un color.
 
 ### Neutral
 
-- **Papel** (paper #ffffff): cabecera, paneles laterales, hoja inferior.
+- **Papel** (paper #ffffff): cabecera, paneles laterales, pantallas del móvil.
 - **Papel elevado** (paper-raised #ffffff): lo que flota sobre el mapa (grupos de controles, menús, desplegable de búsqueda, tarjetas de error del mapa) y la opción seleccionada de un control segmentado.
 - **Papel hundido** (paper-sunk #f4f4f1): pozos de controles segmentados, campo de búsqueda, aviso del panel Acerca de y la loseta del estado vacío.
 - **Tinta segunda** (ink-2 #55565a): texto de apoyo, pestañas inactivas, opciones segmentadas en reposo, pie de datos y aro del estado pendiente.
 - **Tinta tercera** (ink-3 #6b6c70): marcadores de posición, pistas de teclado, controles deshabilitados, mitad sur de la aguja. Cumple AA (≈4,8:1) incluso sobre papel hundido.
 - **Filete** (rule #e8e7e3): todos los bordes de 1 px.
-- **Filete marcado** (rule-strong #d5d4cf): hover del campo de búsqueda, botón discreto, asa de la hoja, barras de desplazamiento.
+- **Filete marcado** (rule-strong #d5d4cf): hover del campo de búsqueda, botón discreto, barras de desplazamiento.
 - **Lavados de tinta**: hover 5 %, pulsado 9 %, seleccionado 7 % de tinta; selección de texto al 14 %. No son colores, son tinta diluida.
 
 ### Estado
@@ -280,7 +291,7 @@ Blanco y tinta casi negra. Sin color de marca: el acento de interacción es la t
 - **Caption** (400, 0.75rem/12 px): pie de estado de datos, pistas de teclado (600).
 - **Micro** (400, 0.6875rem/11 px, 1,5): atribución del mapa.
 - **Brand** (17 px, «MetroVLC» 700 en tinta + «Explorer» 400 en tinta segunda).
-- **Placa de línea** (Barlow Condensed 700, 15 px, cifras tabulares): número de línea sobre su color con el color de texto del GTFS, esquina `plate` de 3 px y filete interior de tinta al 12 %.
+- **Placa de línea** (Barlow Condensed 700, 15 px, cifras tabulares): número **siempre en blanco** (#ffffff) sobre el color de su línea, o sobre su variante accesible cuando el blanco no alcanza 4,5:1 (ver «Placas de línea»). Esquina `plate` de 3 px, sin filete.
 - **Nombres de estación** (Noto Sans Bold): tinta sobre una placa redondeada blanca con sombra suave, que se estira con el texto; aparecen por rango: correspondencias desde z10, cabeceras desde z12,2, estaciones compartidas o de bifurcación desde z13,4 y el resto desde z14,3. La placa y el texto aparecen juntos: nunca hay placas vacías.
 - **Etiquetas de mapa** (Noto Sans): lugares #2f2f2d, barrios #55534e (12→16 px), calles #7a776f, con halo; ciudad en Bold versal espaciada 14→21 px.
 
@@ -294,9 +305,9 @@ Blanco y tinta casi negra. Sin color de marca: el acento de interacción es la t
 
 Lienzo de mapa a sangre bajo una cabecera de 52 px; los paneles se superponen anclados a los cantos y la cámara recibe su ancho como `padding`, de modo que el encuadre nunca queda debajo de un panel. Ritmo en base 4 px (4, 8, 12, 16, 20, 24, 32, 40); el margen interior de los paneles es de 20 px.
 
-- **Escritorio (≥ 1024 px):** cabecera en rejilla marca │ secciones (con icono; solo icono por debajo de 1200 px) · búsqueda (14–26 rem, a la derecha) · herramientas (idioma, información). Panel izquierdo de 320 px, plegable con la tecla «[» o su botón; al plegarse aparece un botón flotante arriba a la izquierda. Panel derecho de contexto de 380 px, solo con selección; Escape lo cierra. Conmutador 2D/3D flotando arriba a la izquierda del mapa, junto al canto del panel (o junto al botón de reabrir panel). Controles del mapa abajo a la derecha, 32 px sobre el borde inferior y desplazándose con el panel derecho. Vista inicial en 3D: inclinación 58°, rumbo 16°, zoom 14,6 sobre Ciutat Vella, con el Turia cruzando el encuadre.
+- **Escritorio (≥ 1024 px):** cabecera en rejilla marca │ secciones (con icono; solo icono por debajo de 1200 px) · búsqueda (14–26 rem, a la derecha) · herramientas (idioma, información). Panel izquierdo de 320 px, plegable con la tecla «[» o su botón; al plegarse aparece un botón flotante arriba a la izquierda. Panel derecho de contexto de 380 px, solo con selección; Escape lo cierra. Conmutador Mapa / Plano flotando arriba a la izquierda del mapa (el 2D/3D queda interno), junto al canto del panel (o junto al botón de reabrir panel). Controles del mapa abajo a la derecha, 32 px sobre el borde inferior y desplazándose con el panel derecho. Vista inicial en 3D: inclinación 58°, rumbo 16°, zoom 14,6 sobre Ciutat Vella, con el Turia cruzando el encuadre.
 - **Tableta (768–1023 px):** misma estructura de paneles; la cabecera comprime la rejilla. Vista inicial en 2D.
-- **Móvil (< 768 px):** cabecera compacta (marca, búsqueda, menú). Los dos paneles se convierten en la hoja inferior con tres posiciones: asomada de 100 px (asa, pestañas de sección y fila de estado de datos), media (50 % del alto disponible) y completa. Controles compactos arriba a la derecha, sin botones de zoom. Vista inicial 2D al norte, zoom 12,4, toda la ciudad.
+- **Móvil (< 768 px, y también un teléfono en horizontal: alto ≤ 520 px y ancho < 1024 px):** sin panel inferior permanente. El mapa (o el plano) ocupa toda la pantalla bajo una cabecera compacta (marca, búsqueda, menú «⋯»). Encima del mapa flota una barra de 44 px: «Líneas» y «Planificar» a la izquierda, Mapa / Plano a la derecha (por debajo de 360 px los dos botones quedan solo con icono). Los controles, de 44 px, van en columna a la derecha bajo esa barra, sin zoom en el mapa (se pellizca). Las líneas, el planificador, la ficha de estación, «Valencia del futuro» y «Acerca de» se abren como **pantallas completas** (ver «Pantallas del móvil»). Lo seleccionado se resume en una **barra de selección** al pie. Vista inicial 2D al norte, zoom 12,4, toda la ciudad.
 - Puntos de corte: 768, 1024 y 1440 px.
 
 ### Named Rules
@@ -305,13 +316,12 @@ Lienzo de mapa a sangre bajo una cabecera de 52 px; los paneles se superponen an
 
 ## Elevation & Depth
 
-Híbrido sobrio. La cabecera lleva filete de 1 px; los paneles laterales se separan del mapa con una sombra suave de panel (`shadow-panel`). Lo que flota sobre el mapa se eleva con una sombra difusa (`shadow-raised`); la hoja inferior lleva su propia sombra hacia arriba. La profundidad real la pone la ciudad: extrusiones con gradiente vertical, luz direccional y niebla al horizonte.
+Híbrido sobrio. La cabecera lleva filete de 1 px; los paneles laterales se separan del mapa con una sombra suave de panel (`shadow-panel`). Lo que flota sobre el mapa se eleva con una sombra difusa (`shadow-raised`); las pantallas del móvil no llevan sombra: tapan el mapa entero. La profundidad real la pone la ciudad: extrusiones con gradiente vertical, luz direccional y niebla al horizonte.
 
 ### Shadow Vocabulary
 
 - **Panel** (`0 0 1px rgb(20 24 30 / 0.12), 0 8px 28px rgb(20 24 30 / 0.08)`): paneles laterales.
 - **Elevado** (`0 1px 2px rgb(20 24 30 / 0.06), 0 6px 20px rgb(20 24 30 / 0.1)`): grupos de controles, menús, desplegable de búsqueda, tarjetas sobre el mapa, botón de reabrir panel.
-- **Hoja** (`0 -2px 6px rgb(20 24 30 / 0.05), 0 -10px 30px rgb(20 24 30 / 0.09)`): solo la hoja inferior.
 - **Segmento** (`0 1px 2px rgb(0 0 0 / 0.08)` sobre filete): la opción seleccionada de un segmentado y la pestaña activa compacta.
 
 ### Named Rules
@@ -320,7 +330,7 @@ Híbrido sobrio. La cabecera lleva filete de 1 px; los paneles laterales se sepa
 
 ## Shapes
 
-Esquinas suaves: 8 px en controles, campos y menús; 4 px en elementos interiores (opciones de segmentado, elementos de menú, tecla de atajo); 14 px en la hoja inferior, los grupos de controles y las tarjetas sobre el mapa; píldora en las placas de nombre de estación. `plate` (3 px) queda reservado a las placas de línea. Los bordes son siempre filetes de 1 px dibujados como `box-shadow` interior o exterior, no como `border` que altere la caja, salvo en los cantos de panel y cabecera. Los nodos son círculos; la marca dibuja dos carriles que se bifurcan desde un nodo, en trazo de 2,4 con remate redondo.
+Esquinas suaves: 8 px en controles, campos y menús; 4 px en elementos interiores (opciones de segmentado, elementos de menú, tecla de atajo); 14 px en la barra de selección del móvil, los grupos de controles y las tarjetas sobre el mapa; píldora en las placas de nombre de estación. `plate` (3 px) queda reservado a las placas de línea. Los bordes son siempre filetes de 1 px dibujados como `box-shadow` interior o exterior, no como `border` que altere la caja, salvo en los cantos de panel y cabecera. Los nodos son círculos; la marca dibuja dos carriles que se bifurcan desde un nodo, en trazo de 2,4 con remate redondo.
 
 ## Components
 
@@ -336,7 +346,7 @@ Tranquilos y precisos: tinta sobre blanco, estados por lavado de tinta; el únic
 
 ### Chips
 
-- **Segmented control:** pozo de papel hundido con filete y 2 px de margen; opción en reposo en tinta segunda 500, seleccionada en papel elevado, tinta 600, filete y sombra de segmento. Variante pequeña de 28 px de alto y 12 px de texto. Variante de contraste (conmutador 2D/3D flotante): pozo en papel elevado con sombra, opción seleccionada rellena de tinta con texto de papel. Se usa para 2D/3D y las pestañas compactas; los filtros Todo/Metro/Tranvía vuelven en la Fase 2.3, cuando funcionen.
+- **Segmented control:** pozo de papel hundido con filete y 2 px de margen; opción en reposo en tinta segunda 500, seleccionada en papel elevado, tinta 600, filete y sombra de segmento. Variante pequeña de 28 px de alto y 12 px de texto. Variante de contraste (conmutador Mapa / Plano flotante en escritorio; en el móvil, la variante normal de 44 px dentro de la barra flotante): pozo en papel elevado con sombra, opción seleccionada rellena de tinta con texto de papel. Se usa para Mapa / Plano, Próximas / Por día (44 px al tacto) y las preferencias; los filtros Todo/Metro/Tranvía vuelven en la Fase 2.3, cuando funcionen.
 
 ### Cards / Containers
 
@@ -352,16 +362,24 @@ Tranquilos y precisos: tinta sobre blanco, estados por lavado de tinta; el únic
 ### Navigation
 
 - **Pestañas de cabecera:** píldoras con icono Lucide (Mapa, Planificador, Valencia del futuro) en Barlow 15 px, tinta segunda 500 en reposo, tinta 600 sobre lavado de tinta al 7 % la activa. Por debajo de 1200 px solo el icono (el nombre queda como nombre accesible y como `title`).
-- **Móvil:** las mismas secciones como segmentado compacto dentro de la hoja asomada.
+- **Móvil:** «Líneas» y «Planificar» en la barra flotante sobre el mapa; «Valencia del futuro» desde el menú «⋯», al principio de la pantalla «Acerca de». Cada pantalla vuelve al mapa con su flecha, con el botón atrás del sistema o con Escape.
 - **Menú:** lista en papel elevado con filete y sombra; el elemento marcado lleva un punto de tinta de 8 px y peso 600; aparece en 150 ms con escala 0,97.
 
 ### Map Controls
 
-En escritorio, el conmutador 2D/3D flota arriba a la izquierda del mapa (variante de contraste) y la pila abajo a la derecha lleva brújula, grupo de zoom (+/−) y grupo de restablecer, localizar y pantalla completa. Cada grupo es una columna de botones de 40 px en papel elevado con filetes entre botones, esquina de 14 px y sombra elevada. La aguja de la brújula es tinta al norte y tinta tercera al sur. En móvil la pila es compacta, arriba a la derecha y sin zoom.
+En escritorio, el conmutador Mapa / Plano flota arriba a la izquierda del mapa (variante de contraste) y la pila abajo a la derecha lleva brújula, grupo de zoom (+/−) y grupo de restablecer, localizar y pantalla completa. Cada grupo es una columna de botones de 40 px en papel elevado con filetes entre botones, esquina de 14 px y sombra elevada. La aguja de la brújula es tinta al norte y tinta tercera al sur. En móvil la pila es compacta, de 44 px, a la derecha bajo la barra flotante y sin zoom en el mapa.
 
-### Bottom Sheet
+### Pantallas del móvil
 
-Hoja no modal en papel, esquinas superiores de 14 px, asa de 36 × 5 px en filete marcado. Sigue el dedo 1:1 y al soltar proyecta la velocidad (180 ms) para elegir la posición más cercana; se asienta en 500 ms con la curva de cajón `cubic-bezier(0.32, 0.72, 0, 1)`. El asa también se acciona con un toque y con teclado (asomada → media → completa).
+Cada sección es una pantalla completa en papel elevado sobre el mapa, que sigue ahí detrás con su cámara, su selección y su itinerario. Barra superior de 52 px en papel con flecha de volver (44 × 44 px) y título en Title; cuerpo con desplazamiento propio (`overscroll-behavior: contain`), que nunca arrastra el mapa ni la página; si hay una acción para volver al mapa con algo a la vista («Ver recorrido en el mapa», «Ver en el mapa»), va fija al pie en un botón primario de 44 px a todo el ancho. En horizontal, el contenido se queda en 40 rem centrados. Áreas seguras de iOS por arriba y por abajo.
+
+- **Historial:** la pantalla abierta vive en la URL (`?panel=red|ruta|ficha|futuro|info`), así que el botón atrás del sistema la cierra y volver devuelve el mismo mapa. «Ir hasta aquí» sustituye la ficha por el planificador en el historial: atrás vuelve al mapa, no a una ficha ya resuelta.
+- **Foco:** al abrirse, el foco va al título (diálogo modal: cabecera y mapa quedan `inert`). Con «Ir hasta aquí» y sin origen, el cursor espera en el campo Origen cuando la pantalla ha terminado de entrar.
+- **Movimiento:** entran desde la derecha y salen por donde entraron, solo con `transform`, en 280 ms con la curva de cajón. Con movimiento reducido, un fundido de 180 ms.
+
+### Selection Bar
+
+Al pie del mapa en el móvil, solo cuando hay algo seleccionado y su pantalla está cerrada: estación (placas y nombre), itinerario (placas de cada tramo o peatón, «Paterna → Colón», «≈ 21 min en tren · 1 transbordo»), línea (placa y terminales) o «Valencia del futuro». Papel elevado, esquina de 14 px, sombra elevada, 60 px de alto; toda la barra reabre su pantalla y la cruz de 48 px la guarda (la estación o la línea se deseleccionan; el itinerario se guarda y se vuelve a explorar). La cámara recibe su alto como `padding`. Sube desde el pie en 280 ms con salida exponencial; con movimiento reducido, solo fundido.
 
 ### Data Status
 
@@ -375,7 +393,7 @@ Combobox ARIA en la cabecera (atajo `/`) y en los campos del planificador. Resul
 
 Seleccionar una línea atenúa el resto de la red (carriles al 16 %, nodos al 28 %, en 200 ms) y encuadra la línea; el panel muestra su detalle sobre un carril de su color: volver, número y nombre, terminales como texto secundario, modo con su icono, número de estaciones y el diagrama. No hay lista de destinos aparte: los terminales y los ramales ya lo dicen.
 
-Una estación se selecciona igual desde su símbolo, su nombre en el mapa, la fila entera del panel o la fila entera del itinerario (nodo incluido). Lleva un halo de tinta y abre su ficha en el panel derecho (hoja inferior en móvil). En el mapa:
+Una estación se selecciona igual desde su símbolo, su nombre en el mapa, la fila entera del panel o la fila entera del itinerario (nodo incluido). Lleva un halo de tinta y abre su ficha en el panel derecho (pantalla completa en móvil, que al cerrarse deja la estación en la barra de selección). En el mapa:
 
 - La estación tiene prioridad sobre la línea que pasa por debajo. Orden: parada del itinerario, símbolo bajo el puntero, nombre, símbolo cercano (11 px), línea (8 px). El dibujo no crece: solo el área que responde.
 - Al pasar por encima, el cursor es una mano y el símbolo lleva un halo tenue. Los nombres forman parte del área.
@@ -399,17 +417,40 @@ Avisos en tinta segunda solo cuando aportan: nombre antiguo que puede seguir en 
 
 ### Departure Board
 
-Las próximas salidas de una estación son un **panel de tinta** dentro de la ficha blanca: la única superficie oscura de la aplicación. Toma la estructura de los teleindicadores de andén (línea, destino, espera), no su estética de puntos luminosos ni la marca de FGV. No es un modo oscuro: es un objeto con fondo propio.
+Las próximas salidas de una estación son una **lista clara** dentro de la ficha: papel elevado, filete interior de 1 px y separadores de filete entre filas. Toma la estructura de los teleindicadores de andén (línea, destino, espera), no su aspecto: sin fondo oscuro ni bloques de color a toda altura. El color de la línea vive solo en su placa.
 
 - **Cabecera:** «Hora programada» y la hora de València. Si hoy no circula el horario habitual, una línea lo dice.
-- **Fila (56 px):** bloque del color de la línea con número e icono de metro o tranvía; destino en 15 px / 600 y hora programada debajo; a la derecha, los minutos en Barlow Condensed 700 de 34 px, el elemento de más peso. Más de una hora: «1 h 07 min» en 24 px. El último de cada línea y sentido se marca.
+- **Fila (56 px):** placa de línea compacta (número blanco) e icono de metro o tranvía en tinta segunda; destino en 15 px / 600 en tinta y hora programada debajo en tinta segunda; a la derecha, los minutos en Barlow Condensed 700 de 28 px con cifras tabulares, el elemento de más peso. Más de una hora: «1 h 07 min» en 20 px. El último de cada línea y sentido se marca.
 - **Final del día:** menos filas y la primera salida del siguiente día con servicio.
 - **Filtros:** placas de línea con aro de tinta en la elegida y un selector nativo de dirección. Las direcciones se nombran por sus destinos, nunca por una vía.
 - **Por día:** fecha con selector nativo, tipo de horario, primero y último por dirección y una fila plegable por hora. Las horas pasada la medianoche llevan su rótulo.
 - **Pie:** fecha de publicación y «No es información en directo».
 - **Movimiento:** una vez por minuto como mucho. El tren que sale se desvanece en 180 ms y el resto sube en 280 ms, solo con `transform` y `opacity`. Los minutos cambian sin animación y los filtros también: son datos que se están leyendo. Con movimiento reducido, nada se desplaza.
 
-**The Una Sola Tinta Rule.** El fondo de tinta es exclusivo de este panel. Si otra cosa pide peso, se resuelve con tamaño o posición.
+**The Sin Superficies Oscuras Rule.** Ninguna superficie de la aplicación es oscura: la tinta rellena botones, no paneles. Si algo pide peso, se resuelve con tamaño o posición.
+
+### Placas de línea
+
+El número va siempre en blanco. Las vías y los trazados conservan el color oficial del GTFS; la placa usa ese mismo color si el blanco alcanza 4,5:1 (WCAG AA para texto) y, si no, su tono accesible: el mismo matiz en OKLCH, oscurecido solo lo necesario (y con la croma justa para caber en sRGB). Un solo cálculo, `plateFill` en `src/domain/plate.ts`, sirve a `LinePlate`, la señal de dirección del itinerario y las placas del plano; el botón «Ir hasta aquí» toma el mismo tono. Pruebas: `tests/unit/domain/plate.spec.ts`.
+
+| Línea | Color oficial (vías) | Blanco sobre él | Placa     | Blanco sobre la placa |
+| ----- | -------------------- | --------------- | --------- | --------------------- |
+| 1     | #FEC601              | 1,58:1          | #937204   | 4,52:1                |
+| 2     | #E60096              | 4,37:1          | #E10393   | 4,53:1                |
+| 3     | #DD052C              | 5,08:1          | = oficial | 5,08:1                |
+| 4     | #014A99              | 8,60:1          | = oficial | 8,60:1                |
+| 5     | #008F71              | 4,06:1          | #09866A   | 4,54:1                |
+| 6     | #8884BF              | 3,44:1          | #746FA9   | 4,58:1                |
+| 7     | #F28D01              | 2,45:1          | #AE6402   | 4,54:1                |
+| 8     | #82CEE6              | 1,76:1          | #328096   | 4,50:1                |
+| 9     | #B8804F              | 3,37:1          | #A06A39   | 4,55:1                |
+| 10    | #B7DD79              | 1,54:1          | #608115   | 4,52:1                |
+
+Los amarillos, naranjas y verdes claros (1, 7, 10) se notan más oscuros en la placa que en la vía: es el precio de leer un número blanco. El chevrón del itinerario sigue usando el color de texto del GTFS sobre el trazo oficial.
+
+### Station Card Action
+
+Una sola acción, **«Ir hasta aquí»**, a todo el ancho, 44 px, Barlow 600 15 px con bandera, texto blanco. Toma el tono de placa de la línea en juego (la línea seleccionada si para aquí, o la única de la estación); con varias líneas y ninguna elegida, tinta. Abre el planificador con la estación como destino, conserva el origen y, si falta, deja el cursor en el campo Origen. Nunca pide la ubicación. El origen se elige siempre en el planificador.
 
 ### Line List
 
@@ -470,6 +511,8 @@ Todo movimiento programado de cámara usa salida exponencial: 2D⇄3D 700 ms, en
 - **Don't** añadir estilos condicionados a `prefers-color-scheme`.
 - **Don't** animar la pintura de los edificios por fotograma ni hacer saltar los edificios: crecen con el zoom.
 
-## Futuro: plano esquemático
+## Plano esquemático
 
-Sin implementar. Segunda vista de la red con esta misma gramática, no otra identidad: trazos continuos con el color aprobado, a 45° y 90°, nodos circulares, cápsulas con un punto por línea, guiones neutros para ir a pie y nombres siempre en horizontal. Fondo de papel, sin cartografía. El plano oficial orienta la composición; no se copian su tipografía, sus pictogramas ni su marca. Diseño técnico: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) §8 quinquies.
+Implementado (18/12/2026, pendiente de aprobación). Segunda vista de la red con esta misma gramática, no otra identidad: trazos continuos con el color aprobado, a 45° y 90°, nodos circulares, cápsulas con un punto por línea, guiones neutros para ir a pie y nombres siempre en horizontal. Fondo de papel, sin cartografía. El plano oficial orienta la composición; no se copian su tipografía, sus pictogramas ni su marca.
+
+Interacción: el selector Mapa / Plano ocupa la esquina del antiguo 2D/3D. Lo seleccionado atenúa el resto a un 16 % de opacidad; la estación elegida lleva un anillo de tinta y su nombre en negrita subrayada; el foco de teclado, un anillo del color de foco. El itinerario va por encima, con casco de papel, el grosor de metro o tranvía ×1,5, chevrones del color del texto de la placa de la línea y los mismos marcadores de origen, transbordo y destino que el mapa. Cámara con `easeOutExpo` en 750 ms como el mapa; botones de zoom en 250 ms; teclado instantáneo; todo instantáneo con movimiento reducido. Diseño técnico: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) §8 quinquies.

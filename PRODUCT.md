@@ -54,7 +54,7 @@ No es una copia de la web oficial ni un mapa esquemático estático. Su mecanism
 - Panel de líneas con filtros, selección y diagrama vertical tipo Git Graph.
 - Ficha de estación: datos oficiales, correspondencias, accesibilidad, accesos, horarios, próximas salidas programadas, fotografía con licencia compatible.
 - Sección «Valencia del futuro» con selector Red actual / 2030 / 2050.
-- Planificador de trayectos dependiente de horarios (RAPTOR sobre el servicio GTFS; la geometría OSM solo dibuja el resultado), entre cualquiera de las 143 estaciones. Origen y destino desde el mapa, el buscador, el diagrama de línea, la ficha de estación («Salir desde aquí» / «Ir hasta aquí») y el panel del planificador, con intercambio. Resultado en el mapa (solo el tramo recorrido, chevrones animados en el sentido del viaje, transbordos destacados, resto atenuado) y en un panel con resumen, alternativas y diagrama vertical del itinerario; en móvil, hoja inferior. Diseño técnico: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) §8 bis.
+- Planificador de trayectos dependiente de horarios (RAPTOR sobre el servicio GTFS; la geometría OSM solo dibuja el resultado), entre cualquiera de las 143 estaciones. Origen y destino desde el mapa, el buscador, el diagrama de línea, la ficha de estación («Ir hasta aquí») y el panel del planificador, donde se elige o cambia el origen, con intercambio. Resultado en el mapa (solo el tramo recorrido, chevrones animados en el sentido del viaje, transbordos destacados, resto atenuado) y en un panel con resumen, alternativas y diagrama vertical del itinerario; en móvil, una pantalla propia y, al ver el recorrido, una barra de resumen sobre el mapa. Diseño técnico: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) §8 bis.
 - Simulación opcional de trenes interpolados desde horarios, siempre etiquetada como estimación.
 - Idiomas: castellano (por defecto), valenciano, inglés.
 
@@ -79,7 +79,9 @@ No es una copia de la web oficial ni un mapa esquemático estático. Su mecanism
 
 **Vías y andenes (futuro):** se mostrarán solo con una fuente verificada (señalización fotografiada o publicación de FGV). No se deducen del sentido ni de OpenStreetMap. Sin prueba, se omiten. Modelo: [docs/data/vias-y-andenes.md](docs/data/vias-y-andenes.md).
 
-**Plano esquemático (futuro):** la red se podrá ver como mapa geográfico o como plano interactivo, con la misma selección y el mismo itinerario en las dos vistas. Tendrá identidad propia y se construirá con los datos actuales: el plano oficial es solo una referencia de composición. Diseño: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) §8 quinquies.
+**Móvil propio (18/12/2026, pendiente de aprobación):** el móvil no es el escritorio encogido. El mapa ocupa la pantalla; líneas, planificador y fichas se abren como pantallas completas que vuelven al mapa con su flecha o con el botón atrás del sistema, y lo seleccionado queda resumido al pie. Las placas de línea llevan siempre el número en blanco y las próximas salidas son una lista clara, sin superficies oscuras. Diseño: DESIGN.md («Pantallas del móvil», «Placas de línea») y [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) §8 sexies.
+
+**Plano esquemático (integrado el 18/12/2026, pendiente de aprobación):** la red se ve como mapa geográfico o como plano interactivo, con la misma selección y el mismo itinerario en las dos vistas. Tendrá identidad propia y se construirá con los datos actuales: el plano oficial es solo una referencia de composición. Diseño: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) §8 quinquies.
 
 **Abierto:**
 

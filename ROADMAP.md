@@ -20,7 +20,7 @@
 - [x] Proyecto Vite + Vue 3 + TS estricto; ESLint, Prettier, Vitest, Playwright; `vercel.json` (SPA, cabeceras de caché).
 - [x] Tokens SCSS + custom properties; temas claro/oscuro _(el oscuro se retiró el 17/12/2026)_; Barlow autoalojada.
 - [x] i18n propio tipado (es por defecto, ca-ES-valencia, en) con preferencia guardada (docs/decisions/0002-i18n.md).
-- [x] Layout: cabecera, panel izquierdo plegable, panel derecho contextual, hoja inferior móvil con tres posiciones.
+- [x] Layout: cabecera, panel izquierdo plegable, panel derecho contextual; en móvil, pantallas completas y barra de selección (la hoja inferior se retiró el 18/12/2026).
 - [x] `MapEngine` + estilo cartográfico propio sobre OpenFreeMap, con cartografía oscura propia (docs/decisions/0001-motor-de-mapa.md).
 - [x] Edificios `fill-extrusion` progresivos (z 13,3 → 14); conmutador 2D/3D; zoom, rotación, inclinación, brújula, restablecer, geolocalización voluntaria, pantalla completa.
 - [x] Detección de bajo rendimiento y modo ligero (automático / sí / no).
@@ -87,7 +87,7 @@ Por decisión del autor se pausan las iteraciones estéticas: primero el mapa 2D
 - [x] **A.** Buscador de las 143 estaciones y las 10 líneas (sin acentos ni mayúsculas, parcial, teclado, estado vacío; solo datos locales)
 - [x] **A.** Selección de línea desde la lista y desde el mapa: resto atenuado, encuadre, destinos y estaciones en orden con sus ramales; «Toda la red» para volver
 - [x] **A.** Selección de estación desde el mapa, el buscador y los diagramas; ficha con líneas, destinos por sentido, correspondencias y secciones de horarios y foto marcadas como pendientes
-- [x] **A.** «Salir desde aquí» / «Ir hasta aquí»
+- [x] **A.** «Ir hasta aquí» desde la ficha (el 18/12/2026 se retira «Salir desde aquí»: el origen se elige en el planificador)
 - [x] **B.** Motor de itinerarios v1 sobre las 108 variantes del GTFS: directos y con transbordo en la misma estación, alternativas, casos sin ruta y misma estación; etiquetado como itinerario teórico
 - [x] **B.** Diagrama vertical del itinerario (Git Graph) e itinerario dibujado en el mapa con el resto atenuado
 - [x] **C.** Chevrones animados en el sentido del viaje (capa WebGL), por tramo y en el color de su línea; parada sin ruta, con la página oculta y con movimiento reducido; medidos
@@ -130,7 +130,7 @@ Datos, fuentes y criterio: [docs/data/conexiones-peatonales.md](docs/data/conexi
 
 - [x] Primera versión del diagrama vertical por línea (carril, nodos, ramales como grupos, correspondencias); pulsar una estación la encuadra
 - [ ] Ramificaciones dibujadas como bifurcaciones del carril
-- [ ] _Futuro:_ plano esquemático interactivo (ver más abajo)
+- [x] Plano esquemático interactivo integrado en la aplicación (ver más abajo), pendiente de la aprobación del autor
 
 ### Fase 2.5 — Auditoría de la red
 
@@ -171,19 +171,33 @@ Diseño técnico: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) («Planificador y
 6. Panel de resultados: resumen (salida, llegada, duración, transbordos, paradas, líneas, esperas, destino de cada tren) y diagrama vertical del itinerario; estaciones intermedias plegables; pulsar una estación la encuadra. Horarios siempre «programados».
 7. Cámara: encuadre suave del itinerario, sin mover la cámara después; vista previa voluntaria que recorre el trayecto (no es seguimiento de un tren).
 8. Rendimiento de la animación medido antes de elegir implementación; reposo sin animación; parada al cerrar, al ocultar la página, sin capa visible o en modo ligero; flechas estáticas con `prefers-reduced-motion`.
-9. Móvil: buscador accesible, selección sencilla de origen y destino, hoja inferior con resultados y diagrama.
+9. Móvil: buscador accesible, selección sencilla de origen y destino, pantalla del planificador con resultados y diagrama, y el recorrido en el mapa con la barra de selección.
 10. Pruebas con rutas reales.
 
-## Plano esquemático interactivo (en curso)
+## Revisión de interfaz y rediseño móvil (18/12/2026, pendiente de aprobación)
 
-Segunda vista de la red junto al mapa geográfico. Diseño técnico: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) §8 quinquies. **Prioridad del autor (17/12/2026):** va antes que la Entrega F. Entrega E aprobada el 17/12/2026. **Etapa 1 hecha, pendiente de su aprobación:** la composición estática (puntos 1 y 2), en `plano.html`, una página que solo existe en desarrollo. Los puntos 3 a 6 no han empezado.
+Pedida por el autor antes de aprobar el plano y empezar la Entrega F. Sin cambios en el motor de planificación ni en la lógica de horarios.
+
+- [x] Números de línea siempre en blanco; placas con el color oficial o su variante accesible (≥ 4,5:1), un solo cálculo (`domain/plate.ts`), tabla en DESIGN.md
+- [x] Panel de próximas salidas claro: lista en papel con filetes, placa compacta, icono de modo, minutos tabulares a la derecha
+- [x] Ficha de estación con una sola acción, «Ir hasta aquí», a todo el ancho y con acento de línea cuando procede; sin origen, el cursor espera en el campo Origen
+- [x] Móvil sin panel inferior: mapa a pantalla completa, barra flotante (Líneas, Planificar, Mapa / Plano), pantallas completas para líneas, planificador, ficha, futuro y «Acerca de», barra de selección al pie, historial del sistema
+- [x] Teléfono en horizontal con la interfaz móvil; objetivos de 44 px; `interactive-widget=resizes-content`
+- [x] Pruebas: placas (unitarias) y 8 escenarios móviles (Playwright); capturas antes/después en `docs/movil/`
+- [ ] Revisión del autor en escritorio y móvil
+- [ ] Comprobación en un iPhone y un Android reales (ver ARCHITECTURE §8 sexies, limitaciones)
+
+## Plano esquemático interactivo (integrado, pendiente de aprobación)
+
+Segunda vista de la red junto al mapa geográfico. Diseño técnico: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) §8 quinquies. **Prioridad del autor (17/12/2026):** va antes que la Entrega F. Entrega E aprobada el 17/12/2026. Etapa 1 (composición estática) aprobada como punto de partida el 18/12/2026. **Etapa 2 hecha, pendiente de su aprobación:** el plano es una vista de la aplicación (selector Mapa / Plano, en el lugar del antiguo 2D/3D) y la página provisional `plano.html` se ha retirado. Puntos 1 a 6 hechos.
 
 1. Disposición propia de las 143 estaciones (`data/manual/schematic.json`), validada contra los datos actuales.
 2. Plano vectorial en SVG + Vue 3: 10 líneas, ramales, correspondencias y conexiones a pie.
-3. Zoom, desplazamiento, selección por símbolo y por nombre.
-4. Estado compartido con el mapa: cambiar de vista no borra ni recalcula el itinerario.
-5. Itinerario destacado con flechas de dirección animadas.
+3. Zoom (rueda, botones, pellizco, teclado), desplazamiento con límites, encuadre de la red completa, selección por símbolo, nombre y área táctil.
+4. Estado compartido con el mapa: cambiar de vista no borra ni recalcula el itinerario, la estación ni la línea.
+5. Itinerario destacado con flechas de dirección animadas, transbordos, tramos a pie y trenes que circulan por vía de otra línea (`cross-track`).
 6. Móvil, teclado y lector de pantalla.
+7. _Preparado, sin datos todavía:_ zonas tarifarias, vías y andenes verificados, fotografías y ampliaciones 2030–2050 irán como capas propias del plano, cada una con su fuente.
 
 ## Fase 4 — Valencia del futuro
 

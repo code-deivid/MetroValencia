@@ -1,12 +1,13 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { PanelLeftClose, ArrowUpDown, Route, Info, Ban, X } from 'lucide-vue-next'
 import { useI18n } from '@/i18n'
 import { useUi } from '@/stores/ui'
 import { useNetwork } from '@/stores/network'
 import { useExplore } from '@/stores/explore'
 import type { SearchResult } from '@/domain/search'
-import { mainRide, rideLegs, type Journey } from '@/domain/planner'
+import type { Journey } from '@/domain/planner'
+import { useJourneySummary } from '@/composables/useJourneySummary'
 import PanelHeader from '@/components/ui/PanelHeader.vue'
 import IconButton from '@/components/ui/IconButton.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
@@ -41,22 +42,19 @@ function pick(set: (id: string | null) => void) {
   }
 }
 
-const lineById = (id: string) => network.data?.lines.find((l) => l.id === id)
-const minutes = (j: Journey) => Math.max(1, Math.round(j.seconds / 60))
-const walkingMinutes = (j: Journey) => Math.max(1, Math.round(j.walkSeconds / 60))
+const { minutes, walkingMinutes, transfers, legLines } = useJourneySummary()
 
-/** How many trains, in words. Walking to the first train is not a transfer, nor a direct ride. */
-function transfers(j: Journey): string {
-  const trains = rideLegs(j).length
-  if (!trains) return t('planner.onlyWalk')
-  if (trains > 2) return t('planner.transfersMany', { n: j.transfers })
-  if (trains === 2) return t('planner.transfersOne')
-  return j.walkSeconds ? t('planner.oneTrain') : t('planner.direct')
+// «Ir hasta aquí» with no origin yet: the cursor waits in the origin field (after the phone's
+// screen has slid in, so the keyboard does not push a moving page).
+const originField = ref<InstanceType<typeof StationCombobox> | null>(null)
+function askOrigin() {
+  if (!ui.askOrigin) return
+  ui.askOrigin = false
+  if (explore.origin) return
+  window.setTimeout(() => originField.value?.focus(), ui.compact ? 320 : 0)
 }
-
-/** The lines of each option, in order; null stands for a walk. */
-const legLines = (j: Journey) =>
-  j.legs.map((leg) => (leg.kind === 'ride' ? (lineById(mainRide(leg).line) ?? null) : null))
+onMounted(askOrigin)
+watch(() => ui.askOrigin, askOrigin)
 </script>
 
 <template>
@@ -77,6 +75,7 @@ const legLines = (j: Journey) =>
         </div>
         <div class="form__fields">
           <StationCombobox
+            ref="originField"
             variant="field"
             :label="t('planner.originLabel')"
             :placeholder="t('planner.originPlaceholder')"
@@ -166,13 +165,7 @@ const legLines = (j: Journey) =>
             <span class="option__plates" aria-hidden="true">
               <template v-for="(line, k) in legLines(j)" :key="k">
                 <span v-if="k" class="option__sep">›</span>
-                <LinePlate
-                  v-if="line"
-                  size="sm"
-                  :ref-label="line.ref"
-                  :color="line.color"
-                  :text-color="line.textColor"
-                />
+                <LinePlate v-if="line" size="sm" :ref-label="line.ref" :color="line.color" />
                 <WalkIcon v-else class="option__walk" />
               </template>
             </span>

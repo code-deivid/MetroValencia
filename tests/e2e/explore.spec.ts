@@ -56,7 +56,9 @@ test.describe('search and selection', () => {
     await page.keyboard.press('Enter')
     const card = page.getByRole('complementary', { name: 'Ficha de estación' })
     await expect(card.getByRole('heading', { name: 'Xàtiva' })).toBeVisible()
-    await expect(card.getByRole('button', { name: 'Salir desde aquí' })).toBeVisible()
+    // One action only: «Ir hasta aquí»; the origin is chosen in the planner.
+    await expect(card.getByRole('button', { name: 'Ir hasta aquí' })).toBeVisible()
+    await expect(card.getByRole('button', { name: 'Salir desde aquí' })).toHaveCount(0)
     await expect(card.getByRole('region', { name: 'Salidas' })).toBeVisible()
     // Photos are announced as pending, never invented.
     await expect(card.getByText(/^Sin fotografía/)).toBeVisible()

@@ -3,14 +3,16 @@ import { ref } from 'vue'
 import type { Dimension } from '@/map/camera'
 
 export type ContextPanel = 'about' | 'station' | null
-export type SheetSnap = 'peek' | 'half' | 'full'
 
 /** Session UI state shared between the shell, the panels and the map. Not persisted. */
 export const useUi = defineStore('ui', () => {
   const leftPanelOpen = ref(true)
   const contextPanel = ref<ContextPanel>(null)
-  const sheetSnap = ref<SheetSnap>('peek')
   const dimension = ref<Dimension>('2d')
+  /** Phone layout: panels become full screens over the map (AppShell sets it). */
+  const compact = ref(false)
+  /** «Ir hasta aquí» with no origin yet: the planner puts the cursor in the origin field. */
+  const askOrigin = ref(false)
 
   function toggleLeftPanel(open = !leftPanelOpen.value) {
     leftPanelOpen.value = open
@@ -33,8 +35,9 @@ export const useUi = defineStore('ui', () => {
   return {
     leftPanelOpen,
     contextPanel,
-    sheetSnap,
     dimension,
+    compact,
+    askOrigin,
     toggleLeftPanel,
     toggleContext,
     openContext,

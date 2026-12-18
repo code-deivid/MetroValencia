@@ -11,7 +11,8 @@ import IconButton from '@/components/ui/IconButton.vue'
 import SegmentedControl from '@/components/ui/SegmentedControl.vue'
 import BrandMark from '@/components/shell/BrandMark.vue'
 
-const props = defineProps<{ showPreferences: boolean }>()
+/** `bare`: inside a phone screen, which brings its own title bar and «back». */
+const props = defineProps<{ showPreferences: boolean; bare?: boolean }>()
 const { t, locale, setLocale } = useI18n()
 const prefs = usePreferences()
 const ui = useUi()
@@ -40,13 +41,14 @@ void props
 
 <template>
   <div class="about">
-    <PanelHeader :title="t('about.title')">
+    <PanelHeader v-if="!bare" :title="t('about.title')">
       <IconButton :label="t('panel.close')" @click="ui.closeContext()">
         <X aria-hidden="true" />
       </IconButton>
     </PanelHeader>
 
-    <div class="about__body">
+    <div class="about__body" :class="{ 'about__body--bare': bare }">
+      <slot name="lead" />
       <BrandMark class="about__mark" />
       <p class="about__intro">{{ t('about.intro') }}</p>
 
@@ -153,6 +155,10 @@ void props
 .about__body {
   padding: var(--space-2) var(--space-5) var(--space-8);
   overflow-y: auto;
+}
+
+.about__body--bare {
+  padding-top: var(--space-4);
 }
 
 .about__mark {

@@ -183,7 +183,6 @@ defineExpose({ focus: () => input.value?.focus() })
                     size="sm"
                     :ref-label="lineOf(id)!.ref"
                     :color="lineOf(id)!.color"
-                    :text-color="lineOf(id)!.textColor"
                     aria-hidden="true"
                   />
                 </template>
@@ -195,7 +194,6 @@ defineExpose({ focus: () => input.value?.focus() })
                   size="sm"
                   :ref-label="result.line.ref"
                   :color="result.line.color"
-                  :text-color="result.line.textColor"
                   aria-hidden="true"
                 />
                 <span class="combo__name">{{
@@ -271,7 +269,7 @@ defineExpose({ focus: () => input.value?.focus() })
   }
 
   // iOS zooms inputs below 16px.
-  @include below(tablet) {
+  @include touch {
     font-size: 1rem;
   }
 }

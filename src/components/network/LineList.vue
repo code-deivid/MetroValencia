@@ -54,7 +54,7 @@ function label(line: NetworkLine): string {
             :aria-pressed="explore.lineId === line.id"
             @click="explore.toggleLine(line.id)"
           >
-            <LinePlate :ref-label="line.ref" :color="line.color" :text-color="line.textColor" />
+            <LinePlate :ref-label="line.ref" :color="line.color" />
             <span class="lines__route" aria-hidden="true">
               {{ side(line.destinations[0]) }}<span class="lines__sep"> – </span
               >{{ side(line.destinations[1]) }}

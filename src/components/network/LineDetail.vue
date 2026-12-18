@@ -86,7 +86,7 @@ function otherLines(stationId: string) {
     </button>
 
     <header class="detail__header">
-      <LinePlate :ref-label="line.ref" :color="line.color" :text-color="line.textColor" />
+      <LinePlate :ref-label="line.ref" :color="line.color" />
       <div>
         <h2 class="detail__title">{{ line.name }}</h2>
         <p class="detail__terminals">{{ terminals }}</p>
@@ -125,7 +125,6 @@ function otherLines(stationId: string) {
                   size="sm"
                   :ref-label="other.ref"
                   :color="other.color"
-                  :text-color="other.textColor"
                 />
               </span>
             </button>

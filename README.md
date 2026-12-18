@@ -12,7 +12,9 @@ Mapa interactivo de la red de metro y tranvía de Valencia y su área metropolit
 | Planificador de itinerarios teóricos: directos, transbordos, alternativas, instrucciones y animación    | Implementado |
 | Conexiones a pie oficiales con la L10 ([Entrega D](docs/data/conexiones-peatonales.md))                 | Implementado |
 | Horarios oficiales y próximas salidas programadas en cada estación ([Entrega E](docs/data/horarios.md)) | Implementado |
-| Planificador por horarios (Entrega F) · plano esquemático · vías y andenes                              | Futuro       |
+| Plano esquemático interactivo, sincronizado con el mapa (selector Mapa / Plano)                         | Implementado |
+| Interfaz móvil propia: mapa a pantalla completa, pantallas de líneas, planificador y fichas             | Implementado |
+| Planificador por horarios (Entrega F) · vías y andenes                                                  | Futuro       |
 | Fotografías de estaciones · Valencia del futuro                                                         | Futuro       |
 
 Las fichas de estación usan el horario oficial; el planificador todavía no, y lo dice la propia interfaz. No hay información en tiempo real. Detalle en [ROADMAP.md](ROADMAP.md).

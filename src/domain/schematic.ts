@@ -48,14 +48,31 @@ export interface SchematicMark {
   terminus: boolean
 }
 
+export interface SchematicRoute {
+  /** Rounded SVG path. */
+  d: string
+  points: Point[]
+  /** Where each stop of the train is drawn. */
+  stops: Map<string, Point>
+  /** Lines whose track is borrowed (cross-track trains), in order; empty when it keeps to its own. */
+  borrowed: string[]
+}
+
 export interface Schematic {
   /** Full course of every line, branches included; repeated stretches overlap exactly. */
   lines: { id: string; mode: LineMode; color: string; paths: string[] }[]
   marks: SchematicMark[]
-  walks: { id: string; path: string; plate: Point }[]
+  walks: { id: string; from: string; to: string; path: string; points: Point[]; plate: Point }[]
   plates: SchematicLayout['plates']
+  /** Centre of each station's symbol. */
+  stationAt: Map<string, Point>
   /** Rounded path of a line through consecutive stops of a train. */
   path: (line: string, stops: string[]) => string
+  /**
+   * Course of a train through its stops. A train that runs onto another line's track (a
+   * cross-track service, such as L5 to Machado) is drawn on that track for that stretch.
+   */
+  route: (line: string, stops: string[]) => SchematicRoute
 }
 
 /** Order across a track, for every slant used in the plan. */
@@ -265,28 +282,99 @@ export function buildSchematic(
     }
   })
 
+  const stationAt = new Map(
+    marks.map((m): [string, Point] => {
+      const dots = m.groups.flat()
+      return [
+        m.station,
+        [
+          dots.reduce((sum, d) => sum + d.at[0], 0) / dots.length,
+          dots.reduce((sum, d) => sum + d.at[1], 0) / dots.length,
+        ],
+      ]
+    }),
+  )
+
   const walks = network.transfers.map(({ id }) => {
     const walk = must(layout.walks[id], `walk ${id}`)
-    const points = walk.path.map((p): Point => {
-      if (typeof p !== 'string') return p
-      const dots = must(
-        marks.find((m) => m.station === stationOf(p)),
-        p,
-      ).groups.flat()
-      return [
-        dots.reduce((sum, d) => sum + d.at[0], 0) / dots.length,
-        dots.reduce((sum, d) => sum + d.at[1], 0) / dots.length,
-      ]
-    })
-    return { id, path: roundedPath(points), plate: walk.plate }
+    const points = walk.path.map((p): Point =>
+      typeof p === 'string' ? must(stationAt.get(stationOf(p)), p) : p,
+    )
+    const ends = [item(walk.path, 0), item(walk.path, -1)].map((p) => stationOf(String(p)))
+    return {
+      id,
+      from: item(ends, 0),
+      to: item(ends, 1),
+      path: roundedPath(points),
+      points,
+      plate: walk.plate,
+    }
   })
+
+  /** Whether a graph has drawn track between two consecutive stops of a train. */
+  const draws = (graph: LineGraph, a: string, b: string) => {
+    try {
+      course(graph, [a, b], true)
+      return true
+    } catch {
+      return false
+    }
+  }
+
+  function route(line: string, stops: string[]): SchematicRoute {
+    const own = graphOf(line)
+    const others = [...graphs].filter(([id]) => id !== line)
+    // Runs of consecutive stops on one track: the line's own whenever it can, otherwise the
+    // track that carries the train furthest from there.
+    const runs: { line: string; graph: LineGraph; stops: string[] }[] = []
+    for (let i = 0; i < stops.length - 1; i++) {
+      const [a, b] = [item(stops, i), item(stops, i + 1)]
+      const last = runs.at(-1)
+      if (last && item(last.stops, -1) === a && draws(last.graph, a, b)) {
+        last.stops.push(b)
+        continue
+      }
+      if (draws(own, a, b)) {
+        runs.push({ line, graph: own, stops: [a, b] })
+        continue
+      }
+      let best: { line: string; graph: LineGraph; reach: number } | null = null
+      for (const [id, graph] of others) {
+        let reach = i
+        while (reach < stops.length - 1 && draws(graph, item(stops, reach), item(stops, reach + 1)))
+          reach++
+        if (reach > i && (!best || reach > best.reach)) best = { line: id, graph, reach }
+      }
+      if (!best) throw new Error(`No track drawn between ${a} and ${b}`)
+      runs.push({ line: best.line, graph: best.graph, stops: [a, b] })
+    }
+    const points: Point[] = []
+    const placed = new Map<string, Point>()
+    for (const run of runs) {
+      const drawn = course(run.graph, run.stops, true)
+      for (const p of drawn.points) {
+        const prev = points.at(-1)
+        if (!prev || Math.hypot(prev[0] - p[0], prev[1] - p[1]) > 0.01) points.push(p)
+      }
+      for (const [station, at] of drawn.stops) if (!placed.has(station)) placed.set(station, at)
+    }
+    if (stops.length === 1) placed.set(item(stops, 0), must(stationAt.get(item(stops, 0))))
+    return {
+      d: points.length > 1 ? roundedPath(points) : '',
+      points,
+      stops: placed,
+      borrowed: [...new Set(runs.filter((r) => r.line !== line).map((r) => r.line))],
+    }
+  }
 
   return {
     lines,
     marks,
     walks,
     plates: layout.plates,
-    path: (line, stops) => roundedPath(course(graphOf(line), stops, true).points),
+    stationAt,
+    path: (line, stops) => route(line, stops).d,
+    route,
   }
 }
 

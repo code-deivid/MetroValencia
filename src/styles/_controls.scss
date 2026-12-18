@@ -1,0 +1,54 @@
+@use 'tokens' as *;
+
+// Floating stage controls (zoom, reset, fullscreen): shared by the map and the plan.
+
+@mixin group {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-panel);
+  background: var(--paper-raised);
+  box-shadow:
+    0 0 0 var(--rule) var(--rule-color),
+    var(--shadow-raised);
+  overflow: hidden;
+}
+
+@mixin button {
+  display: grid;
+  place-items: center;
+  width: var(--control-size);
+  height: var(--control-size);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  transition: background-color var(--dur-fast) ease;
+
+  & + & {
+    border-top: var(--rule) solid var(--rule-color);
+  }
+
+  @include hover {
+    background: var(--hover-wash);
+  }
+
+  &:active {
+    background: var(--press-wash);
+  }
+
+  &:focus-visible {
+    outline-offset: -3px;
+    border-radius: var(--radius-control);
+  }
+
+  &:disabled {
+    color: var(--ink-3);
+    background: transparent;
+  }
+
+  svg {
+    width: 1.125rem;
+    height: 1.125rem;
+    stroke-width: 1.75;
+  }
+}

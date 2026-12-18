@@ -169,7 +169,6 @@ function toggle(id: string) {
                 size="sm"
                 :ref-label="lineById(d.line)?.ref ?? ''"
                 :color="lineById(d.line)?.color ?? ''"
-                :text-color="lineById(d.line)?.textColor ?? ''"
               />
             </td>
           </tr>
@@ -202,7 +201,6 @@ function toggle(id: string) {
                 size="sm"
                 :ref-label="lineById(d.line)?.ref ?? ''"
                 :color="lineById(d.line)?.color ?? ''"
-                :text-color="lineById(d.line)?.textColor ?? ''"
               />
               <span>{{ network.stationName(d.destination) }}</span>
             </li>
@@ -381,7 +379,7 @@ function toggle(id: string) {
   font-weight: 700;
 }
 
-@include below(tablet) {
+@include touch {
   .hours__head {
     min-height: 2.75rem;
   }

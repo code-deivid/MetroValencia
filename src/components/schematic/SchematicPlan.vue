@@ -1,36 +1,75 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import layoutFile from '../../../data/manual/schematic.json'
 import type { NetworkData } from '@/data/network'
 import { item, must } from '@/domain/assert'
-import {
-  buildSchematic,
-  LANE_WIDTH,
-  type Point,
-  type SchematicLayout,
-  type SchematicMark,
-} from '@/domain/schematic'
+import { LANE_WIDTH, type Point, type Schematic, type SchematicMark } from '@/domain/schematic'
+import type { PlanRoute } from '@/domain/schematicRoute'
+import { PLATE_TEXT, plateFill } from '@/domain/plate'
 import { walkMinutes } from '@/domain/walks'
+import { lineStations } from '@/composables/useMapSync'
+import { useI18n } from '@/i18n'
 import { WALK_ICON } from '@/components/ui/walkIcon'
+import PlanRouteLayer from './PlanRouteLayer.vue'
 
-/** The schematic plan of the network, as a vector drawing. Static for now: no selection yet. */
-const props = defineProps<{ network: NetworkData; label: string }>()
+/**
+ * The schematic plan as SVG content, drawn once from the layout and the network data. Selection
+ * only switches classes (dimmed, selected): nothing is rebuilt. Camera, pointer and keyboard live
+ * in PlanStage; this component carries the names, roles and data attributes they rely on.
+ */
+const props = defineProps<{
+  network: NetworkData
+  plan: Schematic
+  lineId: string | null
+  stationId: string | null
+  route: PlanRoute | null
+  /** The station that takes the Tab stop (roving tabindex). */
+  tabStation: string | null
+  animate: boolean
+}>()
 
-const VIEW = { x: 20, y: 70, width: 2030, height: 2206 }
+const { t } = useI18n()
 const ROW = 18
 
-const layout = layoutFile as unknown as SchematicLayout
-const plan = computed(() => buildSchematic(layout, props.network))
 const lineOf = computed(() => new Map(props.network.lines.map((l) => [l.id, l])))
 const walks = computed(() =>
-  plan.value.walks.map((walk) => {
+  props.plan.walks.map((walk) => {
     const transfer = must(
-      props.network.transfers.find((t) => t.id === walk.id),
+      props.network.transfers.find((tr) => tr.id === walk.id),
       walk.id,
     )
     return { ...walk, minutes: walkMinutes(transfer) }
   }),
 )
+
+/** What stays at full strength: everything, the selected line's world, or the itinerary. */
+const focus = computed(() => {
+  if (props.route)
+    return {
+      lines: new Set<string>(),
+      stations: new Set(props.route.stations),
+      walks: new Set(props.route.walks),
+    }
+  if (props.lineId) {
+    const stations = lineStations(props.network, props.lineId)
+    const touching = props.network.transfers.filter((w) =>
+      stations.some((s) => s === w.from || s === w.to),
+    )
+    return {
+      lines: new Set([props.lineId]),
+      stations: new Set([...stations, ...touching.flatMap((w) => [w.from, w.to])]),
+      walks: new Set(touching.map((w) => w.id)),
+    }
+  }
+  return null
+})
+
+const keyStops = computed(
+  () => new Set(props.route?.stops.filter((s) => s.kind !== 'stop').map((s) => s.station) ?? []),
+)
+
+const lineOff = (id: string) => !!focus.value && !focus.value.lines.has(id)
+const stationOff = (id: string) => !!focus.value && !focus.value.stations.has(id)
+const walkOff = (id: string) => !!focus.value && !focus.value.walks.has(id)
 
 /** A capsule over the lanes of each group of platforms. */
 const capsules = ({ groups }: SchematicMark) =>
@@ -44,6 +83,13 @@ function passage({ groups }: SchematicMark): string | null {
     return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2].join()
   }
   return `M${groups.map(centre).join('L')}`
+}
+
+/** Target around a station symbol: a comfortable margin beyond its widest dot. */
+function hitRadius(mark: SchematicMark): number {
+  const [cx, cy] = must(props.plan.stationAt.get(mark.station))
+  const reach = Math.max(...mark.groups.flat().map((d) => Math.hypot(d.at[0] - cx, d.at[1] - cy)))
+  return reach + 13
 }
 
 const ANCHOR = {
@@ -63,120 +109,276 @@ function firstRow({ label: { side, rows, at } }: SchematicMark): number {
   if (side.startsWith('b')) return at[1] + 11
   return at[1] + 5 - extra / 2
 }
+
+function stationLabel(id: string): string {
+  const station = must(props.network.stations.get(id), id)
+  const refs = station.lines.map((l) => lineOf.value.get(l)?.ref ?? l)
+  const list = refs.join(', ')
+  return t('plan.station', {
+    name: station.name,
+    lines: t(refs.length > 1 ? 'plan.stationLines' : 'plan.stationLine', { lines: list }),
+  })
+}
+
+const selectedAt = computed(() =>
+  props.stationId ? (props.plan.stationAt.get(props.stationId) ?? null) : null,
+)
+/** The selection ring hugs the symbol: just outside a single dot, around a whole capsule. */
+const selectedRadius = computed(() => {
+  const mark = props.plan.marks.find((m) => m.station === props.stationId)
+  return mark ? hitRadius(mark) - (mark.kind === 'single' ? 2 : 3) : 12
+})
 </script>
 
 <template>
-  <svg
+  <g
     class="plan"
-    :viewBox="`${VIEW.x} ${VIEW.y} ${VIEW.width} ${VIEW.height}`"
-    role="img"
-    :aria-label="label"
+    :class="{ 'plan--focus': focus, 'plan--route': route }"
+    :data-line-focus="lineId ?? undefined"
   >
-    <g v-for="walk in walks" :key="walk.id" class="walk">
-      <path :d="walk.path" />
-    </g>
-
-    <g v-for="line in plan.lines" :key="line.id" class="line" :data-line="line.id">
+    <g class="walks">
       <path
-        v-for="d in line.paths"
-        :key="d"
-        :d="d"
-        :stroke="line.color"
-        :stroke-width="LANE_WIDTH[line.mode]"
+        v-for="walk in walks"
+        :key="walk.id"
+        class="walk"
+        :class="{ off: walkOff(walk.id) }"
+        :d="walk.path"
+        :data-walk="walk.id"
       />
     </g>
 
-    <g v-for="mark in plan.marks" :key="mark.station" :class="['mark', mark.kind]">
-      <template v-if="mark.kind === 'single'">
-        <circle
-          v-for="dot in mark.groups.flat()"
-          :key="dot.line"
-          :cx="dot.at[0]"
-          :cy="dot.at[1]"
-          :r="mark.terminus ? 6.4 : 4.6"
-          :stroke="lineOf.get(dot.line)?.color"
-        />
-      </template>
-      <template v-else>
-        <path v-if="passage(mark)" class="passage-edge" :d="passage(mark) ?? ''" />
-        <path class="edge" :d="capsules(mark)" />
-        <path v-if="passage(mark)" class="passage-body" :d="passage(mark) ?? ''" />
-        <path class="body" :d="capsules(mark)" />
-        <circle
-          v-for="dot in mark.groups.flat()"
-          :key="dot.line"
-          class="dot"
-          :cx="dot.at[0]"
-          :cy="dot.at[1]"
-          :r="mark.kind === 'interchange' ? 3.5 : 2.8"
-          :fill="lineOf.get(dot.line)?.color"
-        />
-      </template>
-    </g>
-
-    <g
-      v-for="walk in walks"
-      :key="walk.id"
-      class="walk-plate"
-      :transform="`translate(${walk.plate.join()})`"
-    >
-      <rect x="-33" y="-10" width="66" height="20" rx="10" />
-      <path :d="WALK_ICON" transform="translate(-28 -6.5) scale(0.54)" />
-      <text x="-12" y="4.4">≈ {{ walk.minutes }} min</text>
-    </g>
-
-    <text
-      v-for="mark in plan.marks"
-      :key="mark.station"
-      :class="['name', { strong: mark.terminus || mark.kind === 'interchange' }]"
-      :text-anchor="ANCHOR[mark.label.side]"
-      :data-station="mark.station"
-    >
-      <tspan
-        v-for="(row, i) in mark.label.rows"
-        :key="row"
-        :x="mark.label.at[0]"
-        :y="firstRow(mark) + i * ROW"
+    <g class="lines">
+      <g
+        v-for="line in plan.lines"
+        :key="line.id"
+        class="line"
+        :class="[line.mode, { off: lineOff(line.id), on: line.id === lineId }]"
+        :data-line="line.id"
       >
-        {{ row }}
-      </tspan>
-    </text>
-
-    <g
-      v-for="({ line, at }, i) in plan.plates"
-      :key="i"
-      class="plate"
-      :transform="`translate(${at.join()})`"
-    >
-      <rect x="-12" y="-12" width="24" height="24" rx="4" :fill="lineOf.get(line)?.color" />
-      <text y="6" :fill="lineOf.get(line)?.textColor">{{ lineOf.get(line)?.ref }}</text>
+        <template v-if="line.id === lineId">
+          <path
+            v-for="d in line.paths"
+            :key="`glow${d}`"
+            class="glow"
+            :d="d"
+            :stroke="line.color"
+            :stroke-width="LANE_WIDTH[line.mode] + 9"
+          />
+        </template>
+        <path
+          v-for="d in line.paths"
+          :key="d"
+          class="stroke"
+          :d="d"
+          :stroke="line.color"
+          :stroke-width="LANE_WIDTH[line.mode]"
+        />
+        <path v-for="d in line.paths" :key="`hit${d}`" class="hit" :d="d" />
+      </g>
     </g>
-  </svg>
+
+    <g class="marks">
+      <g
+        v-for="mark in plan.marks"
+        :key="mark.station"
+        :class="[
+          'mark',
+          mark.kind,
+          { off: stationOff(mark.station), selected: mark.station === stationId },
+        ]"
+        :data-station="mark.station"
+        role="button"
+        :tabindex="mark.station === tabStation ? 0 : -1"
+        :aria-label="stationLabel(mark.station)"
+        :aria-pressed="mark.station === stationId"
+      >
+        <circle
+          class="hit"
+          :cx="plan.stationAt.get(mark.station)?.[0]"
+          :cy="plan.stationAt.get(mark.station)?.[1]"
+          :r="hitRadius(mark)"
+        />
+        <template v-if="mark.kind === 'single'">
+          <circle
+            v-for="dot in mark.groups.flat()"
+            :key="dot.line"
+            :cx="dot.at[0]"
+            :cy="dot.at[1]"
+            :r="mark.terminus ? 6.4 : 4.6"
+            :stroke="lineOf.get(dot.line)?.color"
+          />
+        </template>
+        <template v-else>
+          <path v-if="passage(mark)" class="passage-edge" :d="passage(mark) ?? ''" />
+          <path class="edge" :d="capsules(mark)" />
+          <path v-if="passage(mark)" class="passage-body" :d="passage(mark) ?? ''" />
+          <path class="body" :d="capsules(mark)" />
+          <circle
+            v-for="dot in mark.groups.flat()"
+            :key="dot.line"
+            class="dot"
+            :cx="dot.at[0]"
+            :cy="dot.at[1]"
+            :r="mark.kind === 'interchange' ? 3.5 : 2.8"
+            :fill="lineOf.get(dot.line)?.color"
+          />
+        </template>
+      </g>
+    </g>
+
+    <PlanRouteLayer v-if="route" :route="route" :animate="animate" />
+
+    <g class="walk-plates" aria-hidden="true">
+      <g
+        v-for="walk in walks"
+        :key="walk.id"
+        class="walk-plate"
+        :class="{ off: walkOff(walk.id) }"
+        :transform="`translate(${walk.plate.join()})`"
+      >
+        <rect x="-33" y="-10" width="66" height="20" rx="10" />
+        <path :d="WALK_ICON" transform="translate(-28 -6.5) scale(0.54)" />
+        <text x="-12" y="4.4">≈ {{ walk.minutes }} min</text>
+      </g>
+    </g>
+
+    <circle
+      v-if="selectedAt"
+      class="selected-ring"
+      :cx="selectedAt[0]"
+      :cy="selectedAt[1]"
+      :r="selectedRadius"
+      aria-hidden="true"
+    />
+
+    <g class="names" aria-hidden="true">
+      <text
+        v-for="mark in plan.marks"
+        :key="mark.station"
+        :class="[
+          'name',
+          {
+            strong: mark.terminus || mark.kind === 'interchange' || keyStops.has(mark.station),
+            off: stationOff(mark.station),
+            selected: mark.station === stationId,
+          },
+        ]"
+        :text-anchor="ANCHOR[mark.label.side]"
+        :data-station="mark.station"
+      >
+        <tspan
+          v-for="(row, i) in mark.label.rows"
+          :key="row"
+          :x="mark.label.at[0]"
+          :y="firstRow(mark) + i * ROW"
+        >
+          {{ row }}
+        </tspan>
+      </text>
+    </g>
+
+    <g class="plates">
+      <g
+        v-for="({ line, at }, i) in plan.plates"
+        :key="i"
+        class="plate"
+        :class="{
+          off: lineOff(line) && !(route && route.legs.some((l) => 'line' in l && l.line === line)),
+        }"
+        :transform="`translate(${at.join()})`"
+        :data-line="line"
+      >
+        <title>{{ t('plan.line', { ref: lineOf.get(line)?.ref ?? line }) }}</title>
+        <rect
+          x="-12"
+          y="-12"
+          width="24"
+          height="24"
+          rx="4"
+          :fill="plateFill(lineOf.get(line)?.color ?? '#000000')"
+        />
+        <text y="6" :fill="PLATE_TEXT">{{ lineOf.get(line)?.ref }}</text>
+      </g>
+    </g>
+  </g>
 </template>
 
 <style scoped lang="scss">
 .plan {
-  display: block;
-  width: 100%;
-  background: var(--paper);
   font-family: var(--font-ui);
 }
 
+// Dimming is one opacity per group, switched by class: cheap, and nothing is redrawn.
+.off {
+  opacity: 0.16;
+}
+
+.names .off {
+  opacity: 0.3;
+}
+
+.plates .off {
+  opacity: 0.28;
+}
+
+.line,
+.walk,
+.mark,
+.name,
+.plate,
+.walk-plate {
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+
 .line path,
-.walk path {
+.walk {
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
-.walk path {
+.line .glow {
+  opacity: 0.22;
+}
+
+.line .hit {
+  stroke: transparent;
+  stroke-width: 22;
+  pointer-events: stroke;
+}
+
+.line,
+.plate,
+.mark,
+.name {
+  cursor: pointer;
+}
+
+.walk {
   stroke: var(--ink-2);
   stroke-width: 3;
   stroke-linecap: butt;
   stroke-dasharray: 5 5;
 }
 
-.mark circle:not(.dot) {
+.mark {
+  outline: none;
+
+  .hit {
+    fill: transparent;
+    stroke: none;
+  }
+
+  // Keyboard focus: a ring around the symbol, in the interface's focus colour.
+  &:focus-visible .hit {
+    fill: var(--paper);
+    fill-opacity: 0.6;
+    stroke: var(--focus-ring);
+    stroke-width: 3;
+  }
+}
+
+.mark circle:not(.dot, .hit) {
   fill: var(--paper);
   stroke-width: 2.6;
 }
@@ -215,6 +417,13 @@ function firstRow({ label: { side, rows, at } }: SchematicMark): number {
   stroke-width: 6.6;
 }
 
+.selected-ring {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 3;
+  pointer-events: none;
+}
+
 .name {
   fill: var(--ink);
   font-size: 16.5px;
@@ -229,14 +438,25 @@ function firstRow({ label: { side, rows, at } }: SchematicMark): number {
   font-weight: 700;
 }
 
+.name.selected {
+  font-weight: 700;
+  stroke-width: 7;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
 .plate text {
   font-family: var(--font-plate);
   font-size: 18px;
   font-weight: 700;
   text-anchor: middle;
+  pointer-events: none;
 }
 
 .walk-plate {
+  pointer-events: none;
+
   rect {
     fill: var(--paper);
     stroke: var(--rule-strong);

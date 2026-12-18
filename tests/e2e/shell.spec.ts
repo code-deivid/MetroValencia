@@ -10,8 +10,10 @@ test.describe('desktop shell', () => {
     await expect(
       page.getByRole('region', { name: 'Mapa de Valencia y su área metropolitana' }),
     ).toBeVisible()
-    // 3D stays available but is off by default: the 2D map is the working view.
-    await expect(page.getByRole('radio', { name: '2D' })).toHaveAttribute('aria-checked', 'true')
+    // The geographic map is the default view; the plan is one click away.
+    await expect(page.getByRole('radio', { name: 'Mapa' })).toHaveAttribute('aria-checked', 'true')
+    // The 2D/3D switch is out of the interface (3D kept internal, camera.ts).
+    await expect(page.getByRole('radio', { name: '3D' })).toHaveCount(0)
     await expect(
       page.getByRole('heading', { name: 'Red de Metrovalencia', exact: true }),
     ).toBeVisible()
@@ -26,16 +28,6 @@ test.describe('desktop shell', () => {
     await expect(lines.getByText('Bétera')).toBeVisible()
     await expect(page.getByRole('link', { name: 'OpenStreetMap' })).toBeVisible()
     expect(errors).toEqual([])
-  })
-
-  test('switches between 3D and 2D', async ({ page }) => {
-    await page.goto('/')
-    await waitForMap(page)
-    const threeD = page.getByRole('radio', { name: '3D' })
-    await threeD.click()
-    await expect(threeD).toHaveAttribute('aria-checked', 'true')
-    await page.getByRole('radio', { name: '2D' }).click()
-    await expect(page.getByRole('radio', { name: '2D' })).toHaveAttribute('aria-checked', 'true')
   })
 
   test('collapses and restores the network panel', async ({ page }) => {

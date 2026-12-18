@@ -324,8 +324,29 @@ export class MapEngine {
 
   setReducedMotion(reducedMotion: boolean): void {
     this.state.reducedMotion = reducedMotion
-    this.chevrons.setStill(reducedMotion)
-    this.scene.setStill(reducedMotion)
+    this.applyStill()
+  }
+
+  /**
+   * Whether the map is the view on screen. While the plan is shown the map stays alive (no reload,
+   * same camera) but hidden, and its animation loops stop.
+   */
+  setActive(active: boolean): void {
+    if (active === this.active) return
+    this.active = active
+    this.applyStill()
+    if (active) {
+      this.map.resize()
+      this.map.triggerRepaint()
+    }
+  }
+
+  private active = true
+
+  private applyStill(): void {
+    const still = this.state.reducedMotion || !this.active
+    this.chevrons.setStill(still)
+    this.scene.setStill(still)
   }
 
   setLowPower(lowPower: boolean): void {

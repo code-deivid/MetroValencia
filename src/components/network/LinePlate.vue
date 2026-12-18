@@ -1,16 +1,22 @@
 <script setup lang="ts">
-/** Line plate: the line number on its approved colour, in Barlow Condensed (DESIGN.md, plate). */
-withDefaults(
-  defineProps<{ refLabel: string; color: string; textColor: string; size?: 'md' | 'sm' }>(),
-  { size: 'md' },
-)
+import { computed } from 'vue'
+import { PLATE_TEXT, plateFill } from '@/domain/plate'
+
+/**
+ * Line plate: the line number, always white, in Barlow Condensed (DESIGN.md, plate). `color` is the
+ * official line colour; the plate uses it, or its accessible shade when white would not read on it.
+ */
+const props = withDefaults(defineProps<{ refLabel: string; color: string; size?: 'md' | 'sm' }>(), {
+  size: 'md',
+})
+const fill = computed(() => plateFill(props.color))
 </script>
 
 <template>
   <span
     class="plate tabular"
     :class="`plate--${size}`"
-    :style="{ '--plate-bg': color, '--plate-fg': textColor }"
+    :style="{ '--plate-bg': fill, '--plate-fg': PLATE_TEXT }"
     >{{ refLabel }}</span
   >
 </template>
@@ -24,8 +30,6 @@ withDefaults(
   padding: 0 0.3rem;
   border-radius: var(--radius-plate);
   background: var(--plate-bg);
-  // Light colours (L1 yellow, L8 blue, L10 green) keep their edge on paper with an ink hairline.
-  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12);
   color: var(--plate-fg);
   font-family: var(--font-plate);
   font-size: 0.9375rem;

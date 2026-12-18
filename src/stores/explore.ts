@@ -87,8 +87,19 @@ export const useExplore = defineStore('explore', () => {
     destination.value = null
   }
 
+  /**
+   * Shows the planner. On the phone it opens as a screen (query `panel`, see useScreens); coming
+   * from a station screen it takes that screen's place, so «back» returns to the map.
+   */
   function goToPlanner() {
-    if (router.currentRoute.value.name !== 'planner') void router.push({ name: 'planner' })
+    const current = router.currentRoute.value
+    if (ui.compact) {
+      if (current.name === 'planner' && current.query.panel === 'ruta') return
+      const to = { name: 'planner', query: { panel: 'ruta' } }
+      void (current.query.panel === 'ficha' ? router.replace(to) : router.push(to))
+      return
+    }
+    if (current.name !== 'planner') void router.push({ name: 'planner' })
     ui.toggleLeftPanel(true)
   }
 

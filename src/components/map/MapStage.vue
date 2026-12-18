@@ -17,7 +17,8 @@ import MapControls from './MapControls.vue'
 import MapAttribution from './MapAttribution.vue'
 import { useMapSync } from '@/composables/useMapSync'
 
-const props = defineProps<{ padding: Padding; compact: boolean }>()
+/** `active`: the map is the view on screen; hidden, it keeps its state but stops animating. */
+const props = defineProps<{ padding: Padding; compact: boolean; active: boolean }>()
 
 const { t, locale } = useI18n()
 const prefs = usePreferences()
@@ -75,6 +76,7 @@ async function createEngine() {
       sync.onPick(event.target)
     }
   })
+  engine.setActive(props.active)
   handle.engine.value = engine
 }
 
@@ -111,6 +113,10 @@ watch(
 )
 watch(lowPower, (value) => handle.engine.value?.setLowPower(value))
 watch(
+  () => props.active,
+  (value) => handle.engine.value?.setActive(value),
+)
+watch(
   () => network.data,
   (data) => handle.engine.value?.setNetwork(data),
 )
@@ -128,7 +134,13 @@ const autoLite = computed(() => prefs.liteMode === 'auto' && capabilities.value?
 </script>
 
 <template>
-  <div class="stage-map" :data-status="handle.status.value">
+  <div
+    class="stage-map"
+    :class="{ 'stage-map--hidden': !active }"
+    :data-status="handle.status.value"
+    :inert="!active"
+    :aria-hidden="!active || undefined"
+  >
     <div id="map" ref="container" class="stage-map__canvas" tabindex="-1" />
 
     <Transition name="fade">
@@ -183,6 +195,12 @@ const autoLite = computed(() => prefs.liteMode === 'auto' && capabilities.value?
   position: absolute;
   inset: 0;
   background: var(--map-ground);
+}
+
+// Hidden, not removed: the map keeps its size, camera and data for when it comes back.
+.stage-map--hidden {
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .stage-map__canvas {
@@ -283,10 +301,11 @@ const autoLite = computed(() => prefs.liteMode === 'auto' && capabilities.value?
   pointer-events: none;
   transition: left var(--dur-panel) var(--ease-out);
 
-  @include below(tablet) {
+  @include phone {
     bottom: auto;
-    top: var(--space-3);
-    right: 3.5rem;
+    // Below the phone toolbar, left of the controls column.
+    top: calc(var(--space-3) * 2 + 2.75rem);
+    right: 4.25rem;
   }
 }
 

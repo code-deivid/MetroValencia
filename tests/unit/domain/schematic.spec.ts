@@ -31,11 +31,27 @@ describe('schematic layout against the published network', () => {
     }
   })
 
-  it('has track for every train that keeps to its own line', () => {
+  it('has track for every train, own line or not', () => {
     // Building the plan already throws when two stops of a full course are not neighbours.
-    // The few trips that run onto another line (cross-track) are not drawn yet.
-    for (const { line, stops } of network.variants.filter((v) => v.role !== 'cross-track'))
+    for (const { line, stops } of network.variants)
       expect(plan.path(line, stops)).toMatch(/^M.*L[\d. -]+$/)
+  })
+
+  it('draws cross-track trains on the track they borrow, never skipping a stop', () => {
+    const crossing = network.variants.filter((v) => v.role === 'cross-track')
+    expect(crossing.length).toBeGreaterThan(0)
+    for (const { line, stops } of crossing) {
+      const drawn = plan.route(line, stops)
+      expect([...drawn.stops.keys()]).toEqual(expect.arrayContaining(stops))
+      expect(drawn.borrowed).not.toContain(line)
+    }
+    // L5 to Machado runs on the L3/L9 track beyond Alameda.
+    const machado = crossing.find((v) => v.line === 'L5' && v.stops.at(-1) === 'S66')!
+    expect(plan.route('L5', machado.stops).borrowed.length).toBeGreaterThan(0)
+  })
+
+  it('keeps regular trains on their own track', () => {
+    for (const { line, stops } of full) expect(plan.route(line, stops).borrowed).toEqual([])
   })
 
   it('shows one dot per line at every station', () => {

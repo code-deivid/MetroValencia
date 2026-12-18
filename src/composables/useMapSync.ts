@@ -1,5 +1,4 @@
 import { computed, watch, type ShallowRef } from 'vue'
-import { useRouter } from 'vue-router'
 import type { MapEngine, MapPick } from '@/map/MapEngine'
 import type { NetworkData } from '@/data/network'
 import { routeDrawing } from '@/map/route'
@@ -7,6 +6,8 @@ import { NO_FOCUS, type MapFocus } from '@/map/style/focus'
 import { useExplore } from '@/stores/explore'
 import { useNetwork } from '@/stores/network'
 import { useUi } from '@/stores/ui'
+import { usePreferences } from '@/stores/preferences'
+import { usePick } from './usePick'
 
 type Coord = [number, number]
 
@@ -41,7 +42,8 @@ export function useMapSync(engine: ShallowRef<MapEngine | null>) {
   const explore = useExplore()
   const network = useNetwork()
   const ui = useUi()
-  const router = useRouter()
+  const prefs = usePreferences()
+  const pick = usePick()
 
   const drawing = computed(() => {
     const data = network.data
@@ -103,46 +105,49 @@ export function useMapSync(engine: ShallowRef<MapEngine | null>) {
     engine.value?.fitTo(d.extent, 15.5)
   }
 
+  // A request made while the plan is the active view waits until the map is shown again.
+  let waiting: typeof explore.camera = null
+
   watch(
     () => explore.camera,
     (request) => {
-      const e = engine.value
-      const data = network.data
-      if (!request || !e || !data) return
-      const target = request.target
-      if (target.kind === 'station') {
-        const point = stationPoints(data).get(target.id)
-        if (point) e.focusPoint(point, 14.5)
-      } else if (target.kind === 'line') {
-        const coords = data.lanes.features
-          .filter((f) => f.properties.line === target.id)
-          .flatMap((f) => f.geometry.coordinates as Coord[])
-        e.fitTo(coords, 14)
-      } else {
-        frameJourney()
-      }
+      if (prefs.view !== 'map') waiting = request
+      else apply(request)
     },
   )
+
+  watch(
+    () => prefs.view,
+    (view) => {
+      if (view !== 'map' || !waiting) return
+      const request = waiting
+      waiting = null
+      // After the stage is visible again, so MapLibre measures the right size.
+      requestAnimationFrame(() => apply(request))
+    },
+  )
+
+  function apply(request: typeof explore.camera) {
+    const e = engine.value
+    const data = network.data
+    if (!request || !e || !data) return
+    const target = request.target
+    if (target.kind === 'station') {
+      const point = stationPoints(data).get(target.id)
+      if (point) e.focusPoint(point, 14.5)
+    } else if (target.kind === 'line') {
+      const coords = data.lanes.features
+        .filter((f) => f.properties.line === target.id)
+        .flatMap((f) => f.geometry.coordinates as Coord[])
+      e.fitTo(coords, 14)
+    } else {
+      frameJourney()
+    }
+  }
 
   watch(drawing, (d) => {
     if (d && pendingJourney) frameJourney()
   })
 
-  // Map clicks ----------------------------------------------------------------------------------
-
-  function onPick(target: MapPick) {
-    if (target.kind === 'station') {
-      explore.selectStation(target.id, { moveCamera: false })
-    } else if (target.kind === 'line') {
-      if (router.currentRoute.value.name !== 'map') void router.push({ name: 'map' })
-      ui.toggleLeftPanel(true)
-      explore.selectLine(target.id, { moveCamera: false })
-    } else if (ui.contextPanel === 'station') {
-      explore.closeStation()
-    } else if (explore.lineId && !explore.plannerOpen) {
-      explore.selectLine(null)
-    }
-  }
-
-  return { onPick, drawing }
+  return { onPick: (target: MapPick) => pick(target), drawing }
 }

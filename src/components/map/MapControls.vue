@@ -14,7 +14,7 @@ import { useMapHandle } from '@/composables/useMapEngine'
 import { useGeolocation } from '@/composables/useGeolocation'
 import { useFullscreen } from '@/composables/useFullscreen'
 import { useUi } from '@/stores/ui'
-import type { Dimension } from '@/map/camera'
+import { SHOW_DIMENSION_SWITCH, type Dimension } from '@/map/camera'
 import SegmentedControl from '@/components/ui/SegmentedControl.vue'
 
 const props = defineProps<{ compact: boolean; lowPower: boolean }>()
@@ -73,24 +73,15 @@ async function locate() {
 </script>
 
 <template>
-  <!-- Desktop: the view switch floats at the top-left of the map, as in the reference. -->
-  <SegmentedControl
-    v-if="!compact"
-    v-model="ui.dimension"
-    class="view-switch"
-    :class="{ 'view-switch--after-reveal': !ui.leftPanelOpen }"
-    :label="t('map.dimensionLabel')"
-    :options="dimensionOptions"
-    tone="contrast"
-  />
   <div
     class="controls"
     :class="{ 'controls--compact': compact }"
     role="group"
     :aria-label="t('map.controlsLabel')"
   >
+    <!-- 2D/3D: kept working but out of sight while the 2D map is the priority (camera.ts). -->
     <SegmentedControl
-      v-if="compact"
+      v-if="SHOW_DIMENSION_SWITCH"
       v-model="ui.dimension"
       class="controls__dimension"
       :label="t('map.dimensionLabel')"
@@ -175,6 +166,7 @@ async function locate() {
 
 <style scoped lang="scss">
 @use '@/styles/tokens' as *;
+@use '@/styles/controls';
 
 .controls {
   position: absolute;
@@ -190,21 +182,9 @@ async function locate() {
     bottom var(--dur-sheet) var(--ease-drawer);
 }
 
-.view-switch {
-  position: absolute;
-  top: var(--space-3);
-  left: calc(var(--inset-left) + var(--space-3));
-  z-index: 10;
-  transition: left var(--dur-panel) var(--ease-out);
-}
-
-// With the network panel hidden, its reveal button takes the corner: the switch sits beside it.
-.view-switch--after-reveal {
-  left: calc(var(--inset-left) + var(--space-3) * 2 + var(--control-size) - var(--space-1));
-}
-
 .controls--compact {
-  top: var(--space-3);
+  // Below the phone toolbar (MobileToolbar).
+  top: calc(var(--space-3) * 2 + 2.75rem);
   bottom: auto;
 }
 
@@ -216,49 +196,11 @@ async function locate() {
 }
 
 .controls__group {
-  display: flex;
-  flex-direction: column;
-  border-radius: var(--radius-panel);
-  background: var(--paper-raised);
-  box-shadow:
-    0 0 0 var(--rule) var(--rule-color),
-    var(--shadow-raised);
-  overflow: hidden;
+  @include controls.group;
 }
 
 .controls__button {
-  display: grid;
-  place-items: center;
-  width: var(--control-size);
-  height: var(--control-size);
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--ink);
-  transition: background-color var(--dur-fast) ease;
-
-  & + & {
-    border-top: var(--rule) solid var(--rule-color);
-  }
-
-  @include hover {
-    background: var(--hover-wash);
-  }
-
-  &:active {
-    background: var(--press-wash);
-  }
-
-  &:focus-visible {
-    outline-offset: -3px;
-    border-radius: var(--radius-control);
-  }
-
-  svg {
-    width: 1.125rem;
-    height: 1.125rem;
-    stroke-width: 1.75;
-  }
+  @include controls.button;
 }
 
 .controls__compass svg {

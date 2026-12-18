@@ -83,14 +83,15 @@ MetroValencia/
 │  │  ├─ dataRepository.ts       carga perezosa + caché en memoria + Cache Storage
 │  │  └─ departures/             DepartureProvider, ScheduledDepartureProvider
 │  ├─ stores/                    selection.ts, filters.ts, preferences.ts (modo ligero, movimiento)
-│  ├─ composables/               useMapEngine, useStation, useDepartures, useBottomSheet, useMediaQuery
+│  ├─ composables/               useMapEngine, useStation, useDepartures, useScreens, useJourneySummary, useMediaQuery
 │  ├─ components/
 │  │  ├─ shell/                  AppHeader, SearchBox, LocaleSwitch
 │  │  ├─ network/                LinePanel, LineBadge, LineDiagram (Git Graph)
 │  │  ├─ station/                StationSheet, DepartureBoard, StationPhoto
 │  │  ├─ expansion/              HorizonSelector, ProjectSheet
 │  │  ├─ planner/                PlannerForm, JourneyList, JourneyDiagram
-│  │  └─ ui/                     BottomSheet, SidePanel, SegmentedControl, IconButton
+│  │  ├─ mobile/                 MobileScreen, MobileToolbar, MobilePeek (pantallas del móvil)
+│  │  └─ ui/                     SidePanel, SegmentedControl, IconButton
 │  ├─ views/                     MapView, PlannerView, FutureView, AboutView (rutas perezosas)
 │  ├─ i18n/                      index.ts + es.ts · ca-ES-valencia.ts · en.ts (tipados)
 │  ├─ styles/                    tokens.scss, theme.scss, base.scss, mixins.scss
@@ -127,7 +128,7 @@ Barlow Condensed (aprobada «donde esté justificado») se añadirá en la Fase 
 | i18n                   | Módulo de ~60 líneas con claves tipadas, `Intl.PluralRules`, carga perezosa por idioma | 3 idiomas, sin ICU complejo; el tipado comprueba que los tres idiomas tienen todas las claves |
 | Búsqueda de estaciones | Normalización sin acentos + puntuación por prefijo/palabra                             | 143 estaciones; Fuse.js no aporta nada a esta escala                                          |
 | Fechas y zona horaria  | `Intl.DateTimeFormat` con `timeZone: 'Europe/Madrid'`                                  | Evita date-fns-tz/Luxon; se prueban los dos cambios de hora                                   |
-| Hoja inferior móvil    | Componente propio con Pointer Events                                                   | Ninguna biblioteca encaja con el control de la cámara                                         |
+| Pantallas del móvil    | Componentes propios (`components/mobile`) con `vue-router` para el historial             | Sin dependencias: una transición CSS y la URL bastan                                          |
 | Geometría en cliente   | Utilidades propias (haversine, longitud acumulada, interpolación)                      | Solo se necesitan 4 funciones                                                                 |
 
 ### Desarrollo
@@ -386,7 +387,7 @@ Requisitos del autor (17/12/2026).
 
 **Principio:** los itinerarios se calculan sobre el **servicio** (GTFS: viajes, variantes, horarios, calendarios y correspondencias), nunca sobre la infraestructura. La geometría OSM solo dibuja el resultado. Así, una ruta no puede seguir una vía que ningún tren recorre ni proponer un cambio que no existe.
 
-**Entradas de origen y destino:** pulsar una estación en el mapa, el buscador global, el diagrama de línea, la ficha de estación («Salir desde aquí» / «Ir hasta aquí») y el panel del planificador. Las 143 estaciones son válidas. Intercambio de origen y destino. El estado vive en la URL (`/planificar?de=…&a=…&fecha=…&hora=…`).
+**Entradas de origen y destino:** pulsar una estación en el mapa, el buscador global, el diagrama de línea, la ficha de estación («Ir hasta aquí», el destino; el origen se elige en el planificador) y el panel del planificador. Las 143 estaciones son válidas. Intercambio de origen y destino. El estado vive en la URL (`/planificar?de=…&a=…&fecha=…&hora=…`).
 
 **Motor:**
 
@@ -409,7 +410,7 @@ Requisitos del autor (17/12/2026).
 
 **Cámara:** al calcular, un único encuadre suave del itinerario descontando los paneles; después la cámara no se mueve sola. Vista previa opcional, a petición del usuario, que recorre el trayecto (no es el seguimiento de un tren real).
 
-**Panel de resultados:** resumen (salida, llegada, duración, transbordos, paradas, líneas, esperas, destino de cada tren) y diagrama vertical del itinerario con la gramática de los diagramas de línea (Fase 2.4); estaciones intermedias plegables; pulsar una estación la encuadra. Todos los horarios llevan la etiqueta «Programado». En móvil, hoja inferior con el resumen arriba y el diagrama al desplegar.
+**Panel de resultados:** resumen (salida, llegada, duración, transbordos, paradas, líneas, esperas, destino de cada tren) y diagrama vertical del itinerario con la gramática de los diagramas de línea (Fase 2.4); estaciones intermedias plegables; pulsar una estación la encuadra. Todos los horarios llevan la etiqueta «Programado». En móvil, pantalla propia; «Ver recorrido en el mapa» la cierra y deja el resumen en la barra de selección (§8 sexies).
 
 ## 8 ter. Dibujo de la red y dirección de viaje (17/12/2026)
 
@@ -445,7 +446,7 @@ El texto anterior («hacia Marítim, Tarongers - Ernest Lluch») salía de unir 
 
 Registro independiente `data/manual/platforms.json`, validado al construir. Está vacío y no se publica. Modelo, criterio de prueba y uso previsto: [data/vias-y-andenes.md](data/vias-y-andenes.md). Es un dato del **servicio en la estación**, no de la geometría: no se enlaza con las vías de OSM ni se deduce de `direction`.
 
-## 8 quinquies. Plano esquemático interactivo (etapa 1: composición estática)
+## 8 quinquies. Plano esquemático interactivo
 
 Requisito del autor (17/12/2026): dos vistas de la misma red, **mapa geográfico** y **plano esquemático**.
 
@@ -457,22 +458,55 @@ Requisito del autor (17/12/2026): dos vistas de la misma red, **mapa geográfico
 - cada par de paradas consecutivas de las variantes completas tiene su tramo;
 - no hay nombres, estaciones ni líneas que no estén en los datos actuales.
 
-Estado: lo comprueba `tests/unit/domain/schematic.spec.ts`. `src/domain/schematic.ts` convierte la disposición en trazos (carriles paralelos, esquinas redondeadas) y símbolos; `SchematicPlan.vue` los dibuja. `plano.html` y `src/plano.ts` son la página de revisión: no entran en el build y se borrarán al integrar la vista. Pendiente para el itinerario: los pocos viajes `cross-track`, que circulan por la vía de otra línea.
+Estado: lo comprueba `tests/unit/domain/schematic.spec.ts`. `src/domain/schematic.ts` convierte la disposición en trazos (carriles paralelos, esquinas redondeadas) y símbolos. La composición de la etapa 1 se aprobó como punto de partida el 18/12/2026 y se compactó: la L2 norte baja junto al tronco y la cola sur de la L1 (Col·legi El Vedat → Castelló) pasa a un tramo horizontal en el hueco del sureste (de unas 2 200 a unas 1 770 unidades de alto).
 
 Así el plano no puede heredar información antigua de la imagen de referencia. La foto del plano solo orienta la composición: no es fondo, ni se calca, ni se copia su identidad gráfica.
 
-**Estado compartido.** Las dos vistas leen y escriben los mismos stores (`network`, `explore`): línea, estación, origen, destino, resultado, alternativa elegida y, desde la Entrega F, fecha y hora. La vista activa es una preferencia más.
+**Vista de la aplicación (etapa 2, 18/12/2026).** `preferences.view` (`map` | `plan`, persistida) elige la vista con el selector `ViewSwitch`, que ocupa el sitio del antiguo 2D/3D. El 3D sigue funcionando por dentro: `SHOW_DIMENSION_SWITCH` en `map/camera.ts` devuelve el selector. Cabecera, buscador, paneles, fichas y planificador son los mismos en las dos vistas.
 
-- Cambiar de vista no toca `explore`: ni borra ni recalcula el itinerario.
-- La cámara es de cada vista. Al cambiar, se encuadra la selección actual.
-- `useMapSync` traduce el estado al motor del mapa. El plano tendrá su equivalente declarativo, sin lógica de negocio.
-- El mapa no se destruye al pasar al plano: se oculta y se detiene su bucle de animación.
+| Pieza | Papel |
+| --- | --- |
+| `components/schematic/PlanStage.vue` | Superficie interactiva: un único `transform` sobre el dibujo (arrastre, rueda en el cursor, pellizco, doble clic, teclado), encuadres y peticiones de cámara. Chunk diferido; se monta la primera vez y ya no se destruye. |
+| `components/schematic/viewport.ts` | Matemática pura de la cámara: `fitView` (equivalente a `fitBounds`), `zoomAt`, límites de zoom, `clampView` (siempre quedan 96 px del plano a la vista) e interpolación. |
+| `components/schematic/SchematicPlan.vue` | Dibujo, roles y nombres accesibles. La selección solo cambia clases (atenuado, seleccionado): nada se reconstruye. |
+| `components/schematic/PlanRouteLayer.vue` | Itinerario y chevrones. |
+| `domain/schematicRoute.ts` | Traduce un `Journey` de `planJourneys` a trazos del plano. No calcula rutas. |
+| `composables/usePick.ts` | Un único significado para un clic en la red, en el mapa y en el plano. |
 
-**Dibujo:** trazos continuos paralelos con el color aprobado; nodos circulares y cápsulas con un punto por línea; conexiones a pie con guiones neutros; metro y tranvía con dos grosores, como en el mapa. El itinerario atenúa el resto y lleva flechas animadas con `stroke-dashoffset` o `offset-path`, quietas con movimiento reducido.
+**Estado compartido.** Las dos vistas leen y escriben los mismos stores (`network`, `explore`, `ui`): línea, estación, origen, destino, resultado, alternativa elegida y, desde la Entrega F, fecha y hora. Un solo motor de rutas, un solo buscador, unas fichas.
 
-**Interacción:** desplazamiento y zoom con `viewBox` o `transform` (rueda, pellizco, teclado, botones); selección por símbolo y por nombre, con la misma prioridad que en el mapa; etiquetas por nivel de zoom.
+- Cambiar de vista no toca `explore`: ni borra ni recalcula el itinerario. Lo comprueba `tests/e2e/plan.spec.ts`.
+- La cámara es de cada vista. Una petición de cámara (`explore.camera`) hecha mientras la otra vista está activa espera y se aplica al volver. La primera apertura del plano muestra la red entera, o el itinerario si lo hay.
+- El mapa no se destruye al pasar al plano: queda oculto (`visibility: hidden`, `inert`) y `MapEngine.setActive(false)` detiene sus bucles de animación. El plano hace lo mismo al ocultarse.
+- Los límites que encuadra el plano salen de `getBBox()` de lo dibujado (trazos, símbolos y **nombres**), no de la geometría de las líneas. El último encuadre se guarda como intención y se repite cuando se abre o cierra un panel, aparece la barra de selección del móvil o cambia la ventana.
 
-**Orden de trabajo propuesto:** disposición y validación → dibujo estático → selección y estado compartido → itinerario y animación → móvil y accesibilidad.
+**Itinerario.** Cada viaje se dibuja con la ruta de su línea por las paradas del servicio elegido. Los trenes `cross-track` (L5 y L7 hasta Machado, L1 hasta Torrent Avinguda, L8 por Dr. Lluch) se dibujan, en el tramo que no es suyo, sobre la vía de la línea que lo recorre (`Schematic.route`, que elige la vía que lleva el tren más lejos), con el color de la línea que hace el viaje. La prueba unitaria dibuja las 108 variantes publicadas, todas sus paradas incluidas, y todos los itinerarios entre siete extremos de la red. Los transbordos entre andenes separados llevan la cápsula de paso; las conexiones a pie, sus guiones.
+
+**Animación.** Los chevrones se muestrean una vez por itinerario a lo largo de los trazos dibujados (`getPointAtLength`); por fotograma solo cambian sus `transform`, a 30 fps como máximo. Solo animan con el plano visible, la página visible y sin `prefers-reduced-motion`; si no, quedan quietos (siguen indicando el sentido). Los guiones a pie avanzan con una animación CSS más lenta.
+
+**Interacción.** Un toque se distingue de un arrastre por un umbral de 5 px (ratón) o 10 px (dedo). Responde primero el símbolo o el nombre; si no, la estación más cercana a 20 px de pantalla, a cualquier zoom; luego la línea; si no, se cierra lo seleccionado. Teclado: el plano recibe el foco (flechas desplazan, + y − zoom, 0 red completa); Tab entra en las estaciones con `tabindex` itinerante, las flechas saltan a la estación vecina en esa dirección y Enter abre la ficha. Lejos, los nombres corrientes se ocultan y quedan cabeceras, correspondencias e itinerario.
+
+**Preparado para más adelante.** Zonas tarifarias, vías y andenes verificados, fotografías y ampliaciones 2030–2050 serán capas nuevas de `SchematicPlan.vue` alimentadas por datos con fuente, sobre `stationAt` y `route`. No se dibuja ninguna sin fuente fiable, ni se copia la foto de referencia.
+
+## 8 sexies. Interfaz móvil (18/12/2026)
+
+Requisito del autor: una experiencia propia del móvil, sin panel inferior permanente. La hoja inferior (`BottomSheet`) se ha retirado.
+
+**Cuándo es móvil.** `useLayout`: ancho < 768 px, o un teléfono en horizontal (alto ≤ 520 px y ancho < 1024 px). Los mixins SCSS `phone` y `touch` (`styles/_tokens.scss`) dicen lo mismo en CSS; `touch` añade cualquier puntero grueso para los objetivos de 44 px y los campos de 16 px.
+
+| Pieza | Papel |
+| --- | --- |
+| `composables/useScreens.ts` | Qué pantalla está abierta: `?panel=red|ruta|ficha|futuro|info` en la URL. Abrir es `router.push`; cerrar es `router.back()` si la entrada anterior es el mismo mapa sin pantalla, y si no `router.replace`. Así el botón atrás del sistema cierra pantallas sin dejar entradas muertas. |
+| `components/mobile/MobileScreen.vue` | Pantalla completa: barra con volver y título, cuerpo con desplazamiento propio, acción al pie. Diálogo modal; cabecera y escenario quedan `inert`. |
+| `components/mobile/MobileToolbar.vue` | «Líneas», «Planificar» y Mapa / Plano, flotando sobre el mapa. |
+| `components/mobile/MobilePeek.vue` | Barra de selección: estación, itinerario, línea o red del futuro. Su alto entra en el `padding` de la cámara. |
+| `composables/useJourneySummary.ts` | Las palabras y placas que resumen un itinerario, compartidas con `PlannerPanel`. |
+
+**Reglas de estado.** Las pantallas solo muestran; el estado sigue en `explore` y `ui`. Elegir una estación en cualquier sitio (`ui.contextPanel = 'station'`) abre su pantalla; al cerrarla la estación sigue seleccionada. `explore.goToPlanner` abre el planificador como pantalla (`ui.compact`) y, si venía de una ficha, la sustituye en el historial; al llegar al planificador la ficha se cierra. «Ver recorrido en el mapa» cierra la pantalla en la ruta `/planificar`, así que el itinerario se sigue dibujando con sus chevrones. Un enlace a `/planificar` o `/futuro` abre esa pantalla. Mapa y plano no se desmontan nunca: su cámara se conserva al volver.
+
+**Teclado virtual.** `interactive-widget=resizes-content` en la etiqueta `viewport`: en Chrome para Android el teclado encoge el viewport y `100dvh` con él, y los campos quedan visibles. Safari no lo admite: allí el teclado se superpone y el campo enfocado se desplaza dentro de la pantalla (que es lo único que tiene scroll).
+
+**Limitaciones conocidas.** Las pruebas son con emulación (Chromium, Pixel 7 y tamaños de 320 a 956 px). Quedan por comprobar en un iPhone y un Android reales: el teclado de Safari, las barras dinámicas del navegador, las áreas seguras con muesca, el gesto de volver de iOS (desliza desde el borde, que Safari interpreta como atrás del historial) y el rendimiento de WebGL.
 
 ## 9. Riesgos y limitaciones
 
