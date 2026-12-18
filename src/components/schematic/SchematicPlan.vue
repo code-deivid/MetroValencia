@@ -2,7 +2,13 @@
 import { computed, onMounted, ref } from 'vue'
 import type { NetworkData } from '@/data/network'
 import { item, must } from '@/domain/assert'
-import { LANE_WIDTH, type Point, type Schematic, type SchematicMark } from '@/domain/schematic'
+import {
+  LANE_WIDTH,
+  type LabelSide,
+  type Point,
+  type Schematic,
+  type SchematicMark,
+} from '@/domain/schematic'
 import type { PlanRoute } from '@/domain/schematicRoute'
 import { PLATE_TEXT, plateFill } from '@/domain/plate'
 import { walkMinutes } from '@/domain/walks'
@@ -100,7 +106,7 @@ function hitRadius(mark: SchematicMark): number {
   return reach + 13
 }
 
-const ANCHOR = {
+const ANCHOR: Record<LabelSide, 'start' | 'middle' | 'end'> = {
   l: 'end',
   r: 'start',
   a: 'middle',
@@ -109,9 +115,9 @@ const ANCHOR = {
   bl: 'end',
   ar: 'start',
   br: 'start',
-} as const
+}
 
-function firstRow({ label: { side, rows, at } }: SchematicMark): number {
+function firstRow({ label: { side, rows, at } }: { label: SchematicMark['label'] }): number {
   const extra = (rows.length - 1) * ROW
   if (side.startsWith('a')) return at[1] - extra
   if (side.startsWith('b')) return at[1] + 11
@@ -164,8 +170,11 @@ const selectedAt = computed(() =>
 /** The selection ring hugs the symbol: just outside a single dot, around a whole capsule. */
 const selectedRadius = computed(() => {
   const mark = props.plan.marks.find((m) => m.station === props.stationId)
-  return mark ? hitRadius(mark) - (mark.kind === 'single' ? 2 : 3) : 12
+  return mark ? hitRadius(mark) - (mark.kind === 'single' ? 2 : 3) : SPECIAL_RADIUS + 4.5
 })
+
+/** Stations with a special service only: an open stop at the end of their double-lined branch. */
+const SPECIAL_RADIUS = 6.4
 </script>
 
 <template>
@@ -208,6 +217,27 @@ const selectedRadius = computed(() => {
         >
           {{ ZONE_MARK[mark.zone] }}
         </text>
+      </g>
+    </g>
+
+    <!-- Branches with a special service only (Fira València): the line's colour as a double line,
+         under the regular lines, so the trunk keeps its own stroke where the branch leaves it. -->
+    <g class="specials">
+      <g
+        v-for="special in plan.specials"
+        :key="special.station"
+        class="special"
+        :class="{ off: lineOff(special.line) && stationOff(special.station) }"
+        :data-line="special.line"
+        :data-special="special.station"
+      >
+        <path
+          class="special__rail"
+          :d="special.d"
+          :stroke="special.color"
+          :stroke-width="LANE_WIDTH[special.mode] + 2"
+        />
+        <path class="special__core" :d="special.d" :stroke-width="LANE_WIDTH[special.mode] - 2" />
       </g>
     </g>
 
@@ -299,6 +329,29 @@ const selectedRadius = computed(() => {
           />
         </template>
       </g>
+      <g
+        v-for="special in plan.specials"
+        :key="special.station"
+        :class="[
+          'mark',
+          'single',
+          'mark--special',
+          { off: stationOff(special.station), selected: special.station === stationId },
+        ]"
+        :data-station="special.station"
+        role="button"
+        :tabindex="special.station === tabStation ? 0 : -1"
+        :aria-label="`${stationLabel(special.station)}. ${t('plan.specialService')}`"
+        :aria-pressed="special.station === stationId"
+      >
+        <circle class="hit" :cx="special.at[0]" :cy="special.at[1]" :r="SPECIAL_RADIUS + 13" />
+        <circle
+          :cx="special.at[0]"
+          :cy="special.at[1]"
+          :r="SPECIAL_RADIUS"
+          :stroke="special.color"
+        />
+      </g>
     </g>
 
     <PlanRouteLayer v-if="route" :route="route" :animate="animate" />
@@ -346,6 +399,26 @@ const selectedRadius = computed(() => {
           :key="row"
           :x="mark.label.at[0]"
           :y="firstRow(mark) + i * ROW"
+        >
+          {{ row }}
+        </tspan>
+      </text>
+      <text
+        v-for="special in plan.specials"
+        :key="special.station"
+        :class="[
+          'name',
+          'name--special',
+          { off: stationOff(special.station), selected: special.station === stationId },
+        ]"
+        :text-anchor="ANCHOR[special.label.side]"
+        :data-station="special.station"
+      >
+        <tspan
+          v-for="(row, i) in special.label.rows"
+          :key="row"
+          :x="special.label.at[0]"
+          :y="firstRow(special) + i * ROW"
         >
           {{ row }}
         </tspan>
@@ -476,12 +549,24 @@ const selectedRadius = computed(() => {
 }
 
 .line,
+.special,
 .walk,
 .mark,
 .name,
 .plate,
 .walk-plate {
   transition: opacity var(--dur-fast) var(--ease-out);
+}
+
+// A special-service branch: two fine lines of the line's colour with paper between them.
+.special path {
+  fill: none;
+  stroke-linecap: butt;
+  stroke-linejoin: round;
+}
+
+.special__core {
+  stroke: var(--paper);
 }
 
 .line path,
@@ -583,7 +668,6 @@ const selectedRadius = computed(() => {
   font-size: 16.5px;
   font-weight: 500;
   stroke: none;
- 
 }
 
 .strong {

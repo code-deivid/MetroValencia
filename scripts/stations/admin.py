@@ -6,7 +6,8 @@ Uso: .venv-data/Scripts/python -I scripts/stations/admin.py
      lee data/raw/osm/valencia-latest.osm.pbf y public/data/latest.json
      escribe data/interim/station-admin.json
 
-La posición es la oficial de la parada (GTFS). Se comprueba con un punto en polígono sobre las
+La posición es la oficial de la parada (GTFS); para las estaciones especiales, que no están en el
+GTFS, la de data/manual/special-stations.json. Se comprueba con un punto en polígono sobre las
 áreas multipolígono que monta libosmium. Datos © colaboradores de OpenStreetMap, ODbL 1.0.
 """
 
@@ -21,6 +22,8 @@ LATEST = json.loads(Path("public/data/latest.json").read_text(encoding="utf8"))[
 STATIONS = json.loads(
     Path(f"public/data/{LATEST}/service/stations.json").read_text(encoding="utf8")
 )
+SPECIAL = json.loads(Path("data/manual/special-stations.json").read_text(encoding="utf8"))["stations"]
+STATIONS += [{"id": s["id"], "lon": s["position"][0], "lat": s["position"][1]} for s in SPECIAL]
 LEVELS = {"8", "9", "10"}
 BBOX = (-0.75, 39.0, -0.2, 39.75)
 

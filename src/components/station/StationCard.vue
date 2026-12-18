@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { X, Flag, ImageOff, MapPin } from 'lucide-vue-next'
+import { X, Flag, ImageOff, MapPin, CalendarClock } from 'lucide-vue-next'
 import { useI18n, type MessageKey } from '@/i18n'
 import { useNetwork } from '@/stores/network'
 import { useExplore } from '@/stores/explore'
@@ -35,6 +35,10 @@ const explore = useExplore()
 const ui = useUi()
 
 const station = computed(() => network.data?.stations.get(props.stationId) ?? null)
+/** Served only during some events, outside the GTFS (Fira València): no times, no departures. */
+const special = computed(() => station.value?.special ?? null)
+/** Official site, for the programme of special services (link only, nothing copied). */
+const OPERATOR_URL = 'https://www.metrovalencia.es/'
 const former = computed(() =>
   station.value ? formerName(station.value.id, station.value.name) : null,
 )
@@ -112,7 +116,10 @@ const stripes = computed(() =>
   servedLines.value.map((id) => lineById(id)?.color).filter((c): c is string => !!c),
 )
 
-const servedLines = computed(() => services.value.map((s) => s.line))
+// A station with a special service only has no GTFS services: its line comes from our register.
+const servedLines = computed(() =>
+  special.value ? (station.value?.lines ?? []) : services.value.map((s) => s.line),
+)
 const regularLines = computed(() => services.value.filter((s) => !s.occasional).map((s) => s.line))
 
 /**
@@ -210,6 +217,14 @@ function names(ids: { station: string }[]) {
       <span class="card__zone-label">{{ t('station.zoneLabel') }}</span>
     </p>
 
+    <aside v-if="special" class="special" data-testid="station-special">
+      <CalendarClock class="special__icon" aria-hidden="true" />
+      <p>
+        <strong>{{ t('station.specialTitle') }}.</strong> {{ t('station.specialBody') }}
+        <a :href="OPERATOR_URL" target="_blank" rel="noopener">{{ t('station.specialLink') }}</a>.
+      </p>
+    </aside>
+
     <p v-if="description" class="card__about" data-testid="station-about">{{ description }}</p>
     <p v-else class="card__about card__about--wait" aria-hidden="true" />
 
@@ -235,9 +250,41 @@ function names(ids: { station: string }[]) {
       <Flag aria-hidden="true" />{{ t('station.toHere') }}
     </button>
 
-    <StationDepartures class="card__section" :station-id="stationId" />
+    <StationDepartures v-if="!special" class="card__section" :station-id="stationId" />
 
-    <section class="card__section">
+    <section v-if="special" class="card__section">
+      <h3 class="card__section-title">{{ t('station.servicesTitle') }}</h3>
+      <div class="services__line">
+        <LinePlate
+          v-for="id in station.lines"
+          :key="id"
+          :ref-label="lineById(id)?.ref ?? id"
+          :color="lineById(id)?.color ?? '#000000'"
+        />
+        <div class="services__dirs">
+          <p class="services__main">
+            {{
+              t('station.specialBranch', {
+                line: refs(station.lines),
+                name: network.stationName(special.branchFrom),
+              })
+            }}
+          </p>
+          <p class="services__also">{{ t('station.specialNoTimes') }}</p>
+        </div>
+      </div>
+      <p class="special__sources">
+        {{ t('station.specialSources') }}:
+        <template v-for="(source, i) in special.sources.filter((x) => x.url)" :key="i"
+          ><template v-if="i">, </template
+          ><a :href="source.url ?? undefined" target="_blank" rel="noopener">{{
+            source.publisher
+          }}</a></template
+        >.
+      </p>
+    </section>
+
+    <section v-else class="card__section">
       <h3 class="card__section-title">{{ t('station.servicesTitle') }}</h3>
       <ul class="services">
         <li v-for="service in services" :key="service.line" class="services__line">
@@ -725,5 +772,44 @@ function names(ids: { station: string }[]) {
   color: var(--ink-2);
   font-size: var(--text-xs);
   text-wrap: pretty;
+}
+
+// Served only during some events: the one fact a rider must see before going, in the line's own
+// grammar of the plan (a double rule), on the warm wash used for warnings.
+.special {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-control);
+  background: var(--warn-wash);
+  color: var(--ink);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  text-wrap: pretty;
+
+  a {
+    color: var(--ink);
+    font-weight: 600;
+    text-underline-offset: 0.15em;
+  }
+}
+
+.special__icon {
+  width: 1.125rem;
+  height: 1.125rem;
+  margin-top: 0.0625rem;
+  color: var(--warn);
+}
+
+.special__sources {
+  margin-top: var(--space-3);
+  color: var(--ink-3);
+  font-size: var(--text-xs);
+
+  a {
+    color: var(--ink-2);
+    text-underline-offset: 0.15em;
+  }
 }
 </style>

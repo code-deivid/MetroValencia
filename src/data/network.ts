@@ -1,5 +1,6 @@
 import type { FeatureCollection, LineString, Point } from 'geojson'
 import { parseFareZone, type FareZone } from '@/domain/fareZones'
+import { SPECIAL_STATIONS, type SpecialService } from './specialStations'
 
 /**
  * Network data contract consumed by the app. The files are produced outside the browser by
@@ -31,6 +32,11 @@ export interface NetworkStation {
   position: [number, number]
   /** Fare zone (GTFS `zone_id`), see domain/fareZones.ts; null if the value is not one we know. */
   zone: FareZone | null
+  /**
+   * Only for a station outside the GTFS with a special service (Fira València): never part of an
+   * ordinary itinerary, no times of its own. See data/specialStations.ts.
+   */
+  special?: SpecialService
 }
 
 export type VariantRole = 'full' | 'partial' | 'skip-stop' | 'cross-track'
@@ -218,6 +224,9 @@ export async function loadNetwork(
       },
     ]),
   )
+  // Stations with a special service only, from our own register: next to the GTFS, never in it.
+  for (const s of SPECIAL_STATIONS)
+    if (!stations.has(s.id)) stations.set(s.id, { ...s, kind: 'single' })
   // Only what the app uses: the files also carry per-service counts and departure ranges.
   const variants = rawVariants.map(
     ({ id, line, stops, origin, destination, headsigns, direction, role, trips, legSeconds }) => ({

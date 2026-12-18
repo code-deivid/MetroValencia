@@ -2352,6 +2352,26 @@
       "retrievedAt": "2026-12-18",
       "width": 800,
       "height": 451
+    },
+    {
+      "station": "X-fira-valencia",
+      "status": "ok",
+      "file": "x-fira-valencia",
+      "kind": "platform",
+      "author": "Izan De Assís",
+      "source": "https://commons.wikimedia.org/wiki/File:Parada_de_Fira_Val%C3%A8ncia.jpg",
+      "title": "File:Parada de Fira València.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "attribution": "Izan De Assís, CC BY-SA 4.0, via Wikimedia Commons",
+      "alt": {
+        "es": "Andén de la parada Fira València, junto al edificio de Feria Valencia",
+        "ca-ES-valencia": "Andana de la parada Fira València, al costat de l'edifici de Fira València",
+        "en": "Platform of Fira València stop, next to the Feria Valencia building"
+      },
+      "retrievedAt": "2026-12-18",
+      "width": 800,
+      "height": 534
     }
   ]
 }

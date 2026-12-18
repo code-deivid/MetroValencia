@@ -31,7 +31,7 @@ import { WALK_PLATE_IMAGE, drawWalkPlate } from './walkPlate'
 import { LanesLayer } from './rail/LanesLayer'
 import { MarksLayer } from './rail/MarksLayer'
 import { RailScene } from './rail/scene'
-import { SPACER_IMAGE, SPACER_PX, STATION_LABEL_LAYER } from './style/network'
+import { SPACER_IMAGE, SPACER_PX, SPECIAL_STOP_LAYER, STATION_LABEL_LAYER } from './style/network'
 import type { NetworkData } from '@/data/network'
 import { ChevronLayer, type ChevronLeg } from './chevrons'
 import {
@@ -547,7 +547,9 @@ export class MapEngine {
       this.stationFeatureAt(point, ROUTE_STOP_LAYERS, 6) ??
       this.scene.stationAt(world, zoom, PICK_PX.touching) ??
       this.stationFeatureAt(point, LABEL_LAYERS, 2) ??
-      this.scene.stationAt(world, zoom, PICK_PX.station)
+      this.scene.stationAt(world, zoom, PICK_PX.station) ??
+      // A stop with a special service only is not in the WebGL scene: its own layer answers.
+      this.stationFeatureAt(point, [SPECIAL_STOP_LAYER], PICK_PX.station)
     )
   }
 

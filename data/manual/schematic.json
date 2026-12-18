@@ -1,5 +1,5 @@
 {
-  "$comment": "Disposición del plano esquemático: posiciones, agrupación de carriles, lado de las etiquetas y grandes áreas de las zonas tarifarias. Líneas, estaciones, nombres, recorridos y la zona de cada estación salen de service/*; las pruebas exigen que coincidan y que cada estación quede dentro de las áreas de su zona. Composición vertical propia, orientada por la organización del plano zonal de FGV (FGV-01/2026) sin copiar su dibujo. Los carriles de cada tramo van de izquierda a derecha en el sentido en que está escrito; «-» deja el hueco. «S29/L4» es un segundo grupo de andenes de S29. Ver docs/ARCHITECTURE.md §8 quinquies.",
+  "$comment": "Disposición del plano esquemático: posiciones, agrupación de carriles, lado de las etiquetas y grandes áreas de las zonas tarifarias. Líneas, estaciones, nombres, recorridos y la zona de cada estación salen de service/*; las pruebas exigen que coincidan y que cada estación quede dentro de las áreas de su zona. Composición vertical propia, orientada por la organización del plano zonal de FGV (FGV-01/2026) sin copiar su dibujo. Los carriles de cada tramo van de izquierda a derecha en el sentido en que está escrito; «-» deja el hueco. «S29/L4» es un segundo grupo de andenes de S29. «specials» dibuja aparte el ramal de las estaciones con servicio especial que no están en el GTFS (data/manual/special-stations.json): desde el punto donde deja la vía de su línea hasta la estación. Ver docs/ARCHITECTURE.md §8 quinquies.",
   "nodes": {
     "S54": [396, 234],
     "S53": [396, 263],
@@ -630,6 +630,10 @@
     {
       "line": "L7",
       "at": [794, 1926]
+    },
+    {
+      "line": "L4",
+      "at": [470, 790]
     }
   ],
   "zones": {
@@ -688,5 +692,15 @@
       "zone": "plus",
       "at": [70, 1470]
     }
-  ]
+  ],
+  "specials": {
+    "X-fira-valencia": {
+      "path": [
+        [580, 720],
+        [500, 720],
+        [500, 790]
+      ],
+      "label": ["b"]
+    }
+  }
 }

@@ -27,6 +27,12 @@ export interface SchematicLayout {
    */
   zones: Record<'A' | 'B' | 'plus', Point[]>
   zoneMarks: { zone: 'A' | 'B' | 'plus'; at: Point }[]
+  /**
+   * Stations outside the GTFS with a special service only (data/specialStations.ts), by id: the
+   * branch from the point where it leaves its line's track to the station, which is its last
+   * point, and the side of the name. Drawn apart from the corridors, which only hold GTFS service.
+   */
+  specials?: Record<string, { path: Point[]; label: [LabelSide] | [LabelSide, number] }>
 }
 
 /** Distance between neighbouring lanes, and stroke widths. */
@@ -54,6 +60,18 @@ export interface SchematicMark {
   terminus: boolean
 }
 
+/** A branch with a special service only (Fira València): drawn apart, never part of a route. */
+export interface SchematicSpecial {
+  station: string
+  line: string
+  mode: LineMode
+  color: string
+  /** Rounded path of the branch, from the line's track to the station. */
+  d: string
+  at: Point
+  label: { side: LabelSide; rows: string[]; at: Point }
+}
+
 export interface SchematicRoute {
   /** Rounded SVG path. */
   d: string
@@ -68,6 +86,7 @@ export interface Schematic {
   /** Full course of every line, branches included; repeated stretches overlap exactly. */
   lines: { id: string; mode: LineMode; color: string; paths: string[] }[]
   marks: SchematicMark[]
+  specials: SchematicSpecial[]
   walks: { id: string; from: string; to: string; path: string; points: Point[]; plate: Point }[]
   plates: SchematicLayout['plates']
   zones: SchematicLayout['zones']
@@ -260,7 +279,8 @@ export function buildSchematic(
   })
 
   const termini = new Set(network.lines.flatMap((l) => l.destinations.flat()))
-  const marks = [...network.stations.values()].map((station): SchematicMark => {
+  const regular = [...network.stations.values()].filter((s) => !s.special)
+  const marks = regular.map((station): SchematicMark => {
     const nodes = Object.keys(layout.nodes).filter((n) => stationOf(n) === station.id)
     const groups = nodes.map((node) => {
       return station.lines
@@ -290,6 +310,25 @@ export function buildSchematic(
     }
   })
 
+  const specials = Object.entries(layout.specials ?? {}).flatMap(([id, drawn]) => {
+    const station = network.stations.get(id)
+    const line = network.lines.find((l) => l.id === station?.lines[0])
+    if (!station?.special || !line) return []
+    const at = item(drawn.path, -1)
+    const [side, rows = 1] = drawn.label
+    return [
+      {
+        station: id,
+        line: line.id,
+        mode: line.mode,
+        color: line.color,
+        d: roundedPath(drawn.path),
+        at,
+        label: { side, rows: nameRows(station.name, rows), at: labelPoint(side, [at]) },
+      } satisfies SchematicSpecial,
+    ]
+  })
+
   const stationAt = new Map(
     marks.map((m): [string, Point] => {
       const dots = m.groups.flat()
@@ -302,6 +341,7 @@ export function buildSchematic(
       ]
     }),
   )
+  for (const s of specials) stationAt.set(s.station, s.at)
 
   const walks = network.transfers.map(({ id }) => {
     const walk = must(layout.walks[id], `walk ${id}`)
@@ -378,6 +418,7 @@ export function buildSchematic(
   return {
     lines,
     marks,
+    specials,
     walks,
     plates: layout.plates,
     zones: layout.zones,

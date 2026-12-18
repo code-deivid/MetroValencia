@@ -462,6 +462,8 @@ Estado: lo comprueba `tests/unit/domain/schematic.spec.ts`. `src/domain/schemati
 
 Así el plano no puede heredar información antigua de la imagen de referencia. La foto del plano solo orienta la composición: no es fondo, ni se calca, ni se copia su identidad gráfica.
 
+**Estaciones con servicio especial (18/12/2026).** Fira València no está en el GTFS. `data/manual/special-stations.json` la registra aparte, con sus fuentes, y `src/data/specialStations.ts` la añade a `network.stations` en `loadNetwork` con un campo `special` (ramal de OSM, estación de donde sale, fuentes y `schedule: null`). No tiene variantes, así que el motor de planificación no la ve. `explore.searchBlocker` vale `special` cuando es origen o destino, y el planificador muestra un aviso. En el plano, `schematic.json` → `specials` dibuja su ramal aparte de los `corridors`, que siguen siendo solo servicio del GTFS: las pruebas de corredores no cambian. En el mapa, la fuente `network-specials` dibuja el ramal y la parada; la capa de la parada responde al toque. `lineStations` la incluye en el foco de su línea.
+
 **Vista de la aplicación (etapa 2, 18/12/2026).** `preferences.view` (`map` | `plan`, persistida) elige la vista con el selector `ViewSwitch`, que ocupa el sitio del antiguo 2D/3D. El 3D sigue funcionando por dentro: `SHOW_DIMENSION_SWITCH` en `map/camera.ts` devuelve el selector. Cabecera, buscador, paneles, fichas y planificador son los mismos en las dos vistas.
 
 | Pieza | Papel |

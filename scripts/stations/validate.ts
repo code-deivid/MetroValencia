@@ -1,7 +1,9 @@
 /**
  * Validates the station card data before it is published: every station has an entry, every
  * approved photo has its WebP files, author, source, licence and alt text in the three languages,
- * the licence is one that allows reuse with credit, and every address names its source.
+ * the licence is one that allows reuse with credit, and every address names its source. Stations
+ * with a special service only (data/manual/special-stations.json) stay outside the GTFS, have no
+ * schedule until one is confirmed, cite their sources and end their branch on their stop.
  *
  * Uso: node scripts/stations/validate.ts  (también dentro de npm run data:validate)
  */
@@ -30,6 +32,33 @@ for (const { id, zone } of stations) {
   if (entries.length !== 1) fail(`${id}: ${entries.length} entradas de foto (se espera una)`)
 }
 
+interface Special {
+  id: string
+  lines: string[]
+  zone: string
+  position: [number, number]
+  service: { branchFrom: string; schedule: unknown }
+  evidence: { publisher: string; title: string; url: string | null }[]
+  track: { osmWays: number[]; coordinates: [number, number][] }
+}
+const specials = read<{ stations: Special[] }>('data/manual/special-stations.json').stations
+const gtfs = new Map(stations.map((s) => [s.id, s]))
+const metres = (a: [number, number], b: [number, number]) =>
+  Math.hypot((a[0] - b[0]) * 85950, (a[1] - b[1]) * 110540)
+for (const s of specials) {
+  if (gtfs.has(s.id)) fail(`${s.id}: la estación especial choca con una del GTFS`)
+  if (!info[s.id]) fail(`${s.id}: sin entrada en public/stations/info.json`)
+  if (!['A', 'B', 'A B', '+'].includes(s.zone)) fail(`${s.id}: zona tarifaria desconocida`)
+  if (!gtfs.has(s.service.branchFrom)) fail(`${s.id}: el ramal sale de una estación que no existe`)
+  if (s.service.schedule !== null) fail(`${s.id}: horario especial sin revisar en la validación`)
+  if (!s.evidence.length || s.evidence.some((e) => !e.publisher || !e.title))
+    fail(`${s.id}: fuentes incompletas`)
+  const track = s.track.coordinates
+  if (track.length < 2 || !s.track.osmWays.length) fail(`${s.id}: sin vía del ramal`)
+  else if (metres(track.at(-1)!, s.position) > 30) fail(`${s.id}: el ramal no acaba en la parada`)
+  if (photos.filter((p) => p.station === s.id).length !== 1) fail(`${s.id}: foto sin registrar`)
+}
+
 for (const p of photos) {
   if (p.status !== 'ok') {
     if (p.status !== 'pending' || typeof p.note !== 'string') fail(`${p.station}: foto sin estado`)
@@ -56,7 +85,7 @@ for (const [id, entry] of Object.entries(info)) {
 
 const count = (key: string) => Object.values(info).filter((e) => e[key]).length
 console.log(
-  `Fichas: ${stations.length} estaciones · foto ${count('photo')} · municipio ${count('municipality')} · dirección ${count('address')} · zona ${stations.length}`,
+  `Fichas: ${stations.length} estaciones del GTFS + ${specials.length} con servicio especial · foto ${count('photo')} · municipio ${count('municipality')} · dirección ${count('address')} · zona ${stations.length + specials.length}`,
 )
 if (errors.length) {
   console.error(errors.join('\n'))

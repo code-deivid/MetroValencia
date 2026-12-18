@@ -19,6 +19,8 @@ export interface StationProfile {
   /** Lines that start or end here (commercial termini). */
   termini: string[]
   interchange: boolean
+  /** Served only during some events, outside the GTFS (Fira València). */
+  special: boolean
   zone: FareZone | null
   setting: StationInfo['setting']
   place:
@@ -56,6 +58,7 @@ export function stationProfile(
     lines,
     termini,
     interchange: lines.length > 1,
+    special: !!station.special,
     zone: station.zone,
     setting: info?.setting ?? null,
     place: !town

@@ -10,6 +10,8 @@
  *   data/manual/station-wikidata.json   municipio según Wikidata (CC0), solo para contrastar
  *   data/manual/station-addresses.json  direcciones publicadas para el objeto de la estación
  *   data/manual/station-photos.json     fotografías de Wikimedia Commons con autoría y licencia
+ *   data/manual/special-stations.json   estaciones con servicio especial, fuera del GTFS
+ *   data/interim/osm-rail.json          vías de OSM, para saber si la parada especial está en túnel
  *   public/data/<versión>/geometry      túneles de cada vía (OSM) y posición de cada andén
  *
  * Salida: public/stations/info.json. La aplicación solo la descarga al abrir la primera ficha.
@@ -50,7 +52,17 @@ interface Photo {
 
 const { version } = read<{ version: string }>('public/data/latest.json')
 const base = join('public/data', version)
-const stations = read<{ id: string; name: string }[]>(join(base, 'service/stations.json'))
+interface Special {
+  id: string
+  name: string
+  wikidata: string | null
+  track: { osmWays: number[] }
+}
+const specials = read<{ stations: Special[] }>('data/manual/special-stations.json').stations
+const stations = [
+  ...read<{ id: string; name: string }[]>(join(base, 'service/stations.json')),
+  ...specials,
+]
 const lanes = read<{
   features: { properties: { id: string; tunnels?: [number, number][] } }[]
 }>(join(base, 'geometry/render-lanes.geojson'))
@@ -71,7 +83,20 @@ const photos = existsSync('data/manual/station-photos.json')
 
 // Underground or on the surface: each platform's position along its track, inside a tunnel or not.
 const tunnels = new Map(lanes.features.map((f) => [f.properties.id, f.properties.tunnels ?? []]))
+// A special stop is not on the published tracks: the OSM way it ends on says it.
+const osmWays = existsSync('data/interim/osm-rail.json')
+  ? new Map(
+      read<{ ways: { id: number; tags: Record<string, string> }[] }>(
+        'data/interim/osm-rail.json',
+      ).ways.map((w) => [w.id, w.tags]),
+    )
+  : null
 function setting(station: string): 'underground' | 'surface' | 'mixed' | null {
+  const special = specials.find((s) => s.id === station)
+  if (special) {
+    const tags = osmWays?.get(special.track.osmWays.at(-1) ?? 0)
+    return !tags ? null : tags.tunnel ? 'underground' : 'surface'
+  }
   const feature = marks.features.find((f) => f.properties.station === station)
   if (!feature) return null
   const flags = feature.properties.groups
@@ -125,7 +150,7 @@ for (const { id } of stations) {
         : null,
     address: address && { text: address.text, source: address.source, ref: address.ref },
     setting: setting(id),
-    wikidata: wikidata[id]?.wikidata ?? null,
+    wikidata: wikidata[id]?.wikidata ?? specials.find((s) => s.id === id)?.wikidata ?? null,
     // Tracks and platforms: only when a source documents them (none published yet).
     platforms: null,
     photo: photo && {

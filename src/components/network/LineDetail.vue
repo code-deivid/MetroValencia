@@ -38,7 +38,7 @@ const groups = computed(() => {
   const main = routes[0]
   if (!main) return []
   const seen = new Set<string>()
-  const out: { title: string | null; stations: string[] }[] = []
+  const out: { title: string | null; stations: string[]; special?: boolean }[] = []
   for (const route of routes.filter((r) => r.direction === main.direction)) {
     const fresh = route.stops.filter((s) => !seen.has(s))
     if (!fresh.length) continue
@@ -50,10 +50,18 @@ const groups = computed(() => {
       stations: fresh,
     })
   }
+  // Stations with a special service only (Fira València), last and apart: not in the count.
+  const special = [...network.data.stations.values()]
+    .filter((s) => s.special && s.lines.includes(props.lineId))
+    .map((s) => s.id)
+  if (special.length)
+    out.push({ title: t('network.legendSpecial'), stations: special, special: true })
   return out
 })
 
-const stationCount = computed(() => groups.value.reduce((n, g) => n + g.stations.length, 0))
+const stationCount = computed(() =>
+  groups.value.filter((g) => !g.special).reduce((n, g) => n + g.stations.length, 0),
+)
 
 /** Stations reached on foot from here, by an official connection. */
 const onFoot = (stationId: string) =>
@@ -103,7 +111,7 @@ function otherLines(stationId: string) {
       <h3 class="detail__section-title">{{ t('line.stationsTitle') }}</h3>
       <div v-for="(group, g) in groups" :key="g" class="rail-group">
         <p v-if="group.title" class="rail-group__title">{{ group.title }}</p>
-        <ol class="rail" :class="{ 'rail--branch': g > 0 }">
+        <ol class="rail" :class="{ 'rail--branch': g > 0, 'rail--special': group.special }">
           <li v-for="id in group.stations" :key="id" class="rail__stop">
             <button
               type="button"
@@ -244,6 +252,12 @@ function otherLines(stationId: string) {
 
   &--branch::before {
     top: 0;
+  }
+
+  // Special service only: the double rule of the plan and the map (line colour, paper inside).
+  &--special::before {
+    background: var(--paper);
+    box-shadow: inset 0 0 0 1.5px var(--line);
   }
 }
 

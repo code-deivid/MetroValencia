@@ -97,8 +97,23 @@ export const useExplore = defineStore('explore', () => {
     result.value = null
   }
 
+  /**
+   * A chosen station with a special service only (Fira València), while no special service is
+   * confirmed: it is never part of an ordinary itinerary, so the planner explains instead.
+   */
+  const specialStop = computed(() => {
+    const data = network.data
+    if (!data) return null
+    return (
+      [origin.value, destination.value]
+        .map((id) => (id ? data.stations.get(id) : undefined))
+        .find((s) => s?.special && !s.special.schedule) ?? null
+    )
+  })
+
   /** Why «Buscar trayecto» cannot run yet; null when it can. */
-  const searchBlocker = computed<'stations' | 'same' | 'loading' | null>(() => {
+  const searchBlocker = computed<'stations' | 'same' | 'loading' | 'special' | null>(() => {
+    if (specialStop.value) return 'special'
     if (!origin.value || !destination.value) return 'stations'
     if (origin.value === destination.value) return 'same'
     if (!network.data) return 'loading'
@@ -109,7 +124,7 @@ export const useExplore = defineStore('explore', () => {
   function search(): PlanResult | null {
     activeJourney.value = 0
     const data = network.data
-    if (!origin.value || !destination.value || !data) {
+    if (!origin.value || !destination.value || !data || specialStop.value) {
       result.value = null
       return null
     }
@@ -180,6 +195,7 @@ export const useExplore = defineStore('explore', () => {
     clearPlan,
     search,
     searchBlocker,
+    specialStop,
     chooseJourney,
     frame,
     ensureTrack,

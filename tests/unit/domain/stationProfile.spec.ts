@@ -1,10 +1,12 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import type { NetworkStation } from '@/data/network'
 import type { StationInfo } from '@/data/stationInfo'
 import { LOCALES } from '@/i18n'
 import { describeStation } from '@/domain/stationDescription'
 import { stationProfile } from '@/domain/stationProfile'
+import { SPECIAL_STATIONS } from '@/data/specialStations'
 import { published, publishedNetwork } from './published'
 
 const info = JSON.parse(
@@ -21,7 +23,8 @@ describe.runIf(published)('station profiles and descriptions (published data)', 
     })
 
   it('covers every station with info, and every station gets two or three sentences in each language', () => {
-    expect(Object.keys(info.stations)).toHaveLength(network.stations.size)
+    // The GTFS stations, and apart the ones with a special service only (Fira València).
+    expect(Object.keys(info.stations)).toHaveLength(network.stations.size + SPECIAL_STATIONS.length)
     for (const id of network.stations.keys())
       for (const locale of LOCALES) {
         const text = say(id, locale)
@@ -53,6 +56,30 @@ describe.runIf(published)('station profiles and descriptions (published data)', 
     expect(say('S92', 'ca-ES-valencia')).toMatch(/^Parada de tramvia/)
     // Occasional lines are not named: Benimaclet is 3, 4, 6 and 9
     expect(say('S67')).toContain('Paran las líneas 3, 4, 6 y 9,')
+  })
+
+  it('says a station with a special service only is served during some events', () => {
+    const fira = SPECIAL_STATIONS.find((s) => s.id === 'X-fira-valencia')!
+    const data = {
+      ...network,
+      stations: new Map<string, NetworkStation>([
+        ...network.stations,
+        [fira.id, { ...fira, kind: 'single' as const }],
+      ]),
+    }
+    const text = (locale: (typeof LOCALES)[number]) =>
+      describeStation(
+        stationProfile(fira.id, data, info.stations[fira.id] ?? null, locale)!,
+        locale,
+        { lineRef },
+      )
+    // Benimàmet (OSM), line 4 only during some events, zones A and B (FGV zonal plan).
+    expect(text('es')).toBe(
+      "Parada de tranvía en superficie en el barrio de Benimàmet (distrito de Pobles de l'Oest), en València. Solo tiene servicio de la línea 4 con motivo de determinados eventos. Está a la vez en las zonas tarifarias A y B.",
+    )
+    expect(text('ca-ES-valencia')).toContain('amb motiu de determinats esdeveniments')
+    expect(text('en')).toContain('only during certain events')
+    expect(info.stations[fira.id]!.photo?.source).toContain('Parada_de_Fira_Val')
   })
 
   it('does not name a municipality where OSM and Wikidata disagree', () => {

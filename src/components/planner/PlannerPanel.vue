@@ -1,6 +1,15 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import { PanelLeftClose, ArrowUpDown, Route, Info, Ban, X, Search } from 'lucide-vue-next'
+import {
+  PanelLeftClose,
+  ArrowUpDown,
+  Route,
+  Info,
+  Ban,
+  X,
+  Search,
+  CalendarClock,
+} from 'lucide-vue-next'
 import { useI18n } from '@/i18n'
 import { useUi } from '@/stores/ui'
 import { useNetwork } from '@/stores/network'
@@ -59,6 +68,8 @@ watch(() => ui.askOrigin, askOrigin)
 
 const screens = useScreens()
 const blockerText = computed(() => (explore.searchBlocker === 'same' ? t('planner.same') : null))
+/** Official site, for the programme of special services (link only, nothing copied). */
+const OPERATOR_URL = 'https://www.metrovalencia.es/'
 
 /**
  * «Buscar trayecto»: calculates, then on the phone folds the keyboard and the planner away so the
@@ -123,7 +134,7 @@ function search() {
         class="form__search"
         data-testid="planner-search"
         :disabled="explore.searchBlocker !== null"
-        :aria-describedby="blockerText ? 'planner-blocker' : undefined"
+        :aria-describedby="blockerText || explore.specialStop ? 'planner-blocker' : undefined"
         @click="search"
       >
         <Search aria-hidden="true" />{{ t('planner.search') }}
@@ -131,6 +142,20 @@ function search() {
       <p v-if="blockerText" id="planner-blocker" class="form__blocker" role="status">
         {{ blockerText }}
       </p>
+      <div
+        v-else-if="explore.specialStop"
+        id="planner-blocker"
+        class="notice notice--special"
+        role="status"
+        data-testid="planner-special"
+      >
+        <CalendarClock aria-hidden="true" />
+        <p>
+          <strong>{{ t('planner.specialTitle', { name: explore.specialStop.name }) }}</strong>
+          {{ t('planner.specialBody') }}
+          <a :href="OPERATOR_URL" target="_blank" rel="noopener">{{ t('planner.specialLink') }}</a>.
+        </p>
+      </div>
       <div class="form__foot">
         <p class="form__hint">{{ t('planner.mapHint') }}</p>
         <button
@@ -145,13 +170,18 @@ function search() {
     </div>
 
     <div class="panel-section panel-section--ruled results" aria-live="polite">
-      <EmptyState
-        v-if="!explore.result"
-        :title="explore.searchBlocker === null ? t('planner.readyTitle') : t('planner.emptyTitle')"
-        :body="explore.searchBlocker === null ? t('planner.readyBody') : t('planner.emptyBody')"
-      >
-        <template #icon><Route /></template>
-      </EmptyState>
+      <template v-if="!explore.result">
+        <!-- With a special-service station chosen, the notice above already says why. -->
+        <EmptyState
+          v-if="explore.searchBlocker !== 'special'"
+          :title="
+            explore.searchBlocker === null ? t('planner.readyTitle') : t('planner.emptyTitle')
+          "
+          :body="explore.searchBlocker === null ? t('planner.readyBody') : t('planner.emptyBody')"
+        >
+          <template #icon><Route /></template>
+        </EmptyState>
+      </template>
 
       <p v-else-if="explore.result.status === 'same'" class="results__message">
         {{ t('planner.same') }}
@@ -410,6 +440,22 @@ function search() {
 
   strong {
     color: var(--ink);
+  }
+
+  a {
+    color: var(--ink);
+    text-underline-offset: 0.15em;
+  }
+}
+
+// A station with a special service only: said right under the button it disables.
+.notice--special {
+  margin-top: var(--space-2);
+  font-size: var(--text-sm);
+
+  strong {
+    display: block;
+    margin-bottom: var(--space-1);
   }
 }
 

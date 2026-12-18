@@ -95,14 +95,17 @@ test.describe('schematic plan', () => {
         ],
         // The ten lines are all drawn.
         lines: document.querySelectorAll('.plan .line').length,
-        stations: document.querySelectorAll('.plan .mark').length,
+        stations: document.querySelectorAll('.plan .mark:not(.mark--special)').length,
+        special: document.querySelectorAll('.plan .mark--special').length,
       }
     })
     expect(fit.inside).toBe(true)
     expect(fit.centre).toBeLessThan(40)
     expect(fit.scroll).toEqual([0, 0])
     expect(fit.lines).toBe(10)
+    // The 143 GTFS stations, and Fira València apart (special service only).
     expect(fit.stations).toBe(143)
+    expect(fit.special).toBe(1)
     expect(errors).toEqual([])
   })
 
@@ -369,5 +372,45 @@ test.describe('schematic plan', () => {
     }
     // The plane follows Aeroport's name.
     await expect(page.locator('.plan [data-landmark="S182"]')).toHaveCount(1)
+  })
+
+  test('Fira València: special branch, card with its notice, never in an itinerary', async ({
+    page,
+  }) => {
+    const errors = trackErrors(page)
+    await openPlan(page)
+    const fira = page.locator('.marks [data-station="X-fira-valencia"]')
+    await expect(fira).toHaveCount(1)
+    await expect(page.locator('.specials [data-special="X-fira-valencia"] path')).toHaveCount(2)
+    // Found by the search: its card says it only runs during some events, without times.
+    const search = page.getByRole('combobox', { name: 'Buscar estación o línea' })
+    await search.fill('Fira Val')
+    await expect(page.getByRole('option', { name: /Fira València/ })).toBeVisible()
+    await search.press('Enter')
+    // The plan frames it, selected.
+    await expect(fira).toHaveAttribute('aria-pressed', 'true')
+    const card = page.getByRole('article', { name: 'Fira València' })
+    await expect(card.getByTestId('station-special')).toContainText(
+      'Servicio especial. Esta estación presta servicio con motivo de determinados eventos. Consulta la programación oficial de Metrovalencia',
+    )
+    await expect(card.getByText('Zonas A y B')).toBeVisible()
+    await expect(card.locator('.photo__img')).toBeVisible()
+    // With L4 selected it stays in focus; with L1 it fades with the rest.
+    await page.goto('/')
+    await page.getByRole('button', { name: /^Línea 4,/ }).click()
+    await expect(page.locator('.marks [data-station="X-fira-valencia"]')).not.toHaveClass(/\boff\b/)
+    await page.getByRole('button', { name: /Toda la red/ }).click()
+    await page.getByRole('button', { name: /^Línea 1,/ }).click()
+    await expect(page.locator('.marks [data-station="X-fira-valencia"]')).toHaveClass(/\boff\b/)
+    // As a destination, the planner explains and does not search.
+    await page.goto('/planificar')
+    const destination = page.getByRole('combobox', { name: 'Destino', exact: true })
+    await destination.click()
+    await destination.fill('Fira Val')
+    await expect(page.getByRole('option').first()).toBeVisible()
+    await destination.press('Enter')
+    await expect(page.getByTestId('planner-special')).toContainText('no tiene servicio ordinario')
+    await expect(page.getByTestId('planner-search')).toBeDisabled()
+    expect(errors).toEqual([])
   })
 })

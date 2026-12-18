@@ -26,11 +26,16 @@ export function stationPoints(network: NetworkData): Map<string, Coord> {
   return points
 }
 
-/** Stations of a line's regular services (variants over another line's track excluded). */
+/**
+ * Stations of a line's regular services (variants over another line's track excluded), and its
+ * stations with a special service only (Fira València on L4), which belong to the line's world.
+ */
 export function lineStations(network: NetworkData, lineId: string): string[] {
   const set = new Set<string>()
   for (const v of network.variants)
     if (v.line === lineId && v.role !== 'cross-track') for (const s of v.stops) set.add(s)
+  for (const s of network.stations.values())
+    if (s.special && s.lines.includes(lineId)) set.add(s.id)
   return [...set]
 }
 

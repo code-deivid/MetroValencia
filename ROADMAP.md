@@ -214,9 +214,21 @@ Pedida tras la prueba del autor en un iPhone. Sin cambios en el motor de planifi
 
 Pedido tras revisar el plano: composición y zonas con el plano zonal de FGV (FGV-01/2026) como referencia visual, sin usarlo como fondo. Solo la representación esquemática: ni el motor de planificación ni el mapa geográfico cambian.
 
-- [x] **Composición vertical nueva.** Todas las coordenadas de `schematic.json` rehechas: Llíria arriba a la izquierda, L4 al noroeste, Bétera arriba en el centro, Rafelbunyol a la derecha, Empalme uniendo los ramales del norte, núcleo Benimaclet–Alameda–Colón–Xàtiva, costa a la derecha, L10 al sureste, Riba-roja y Aeroport a la izquierda y la L1 en vertical hasta Castelló. El ramal de Fira València que aparece en la referencia no se dibuja: no está en los datos actuales.
+- [x] **Composición vertical nueva.** Todas las coordenadas de `schematic.json` rehechas: Llíria arriba a la izquierda, L4 al noroeste, Bétera arriba en el centro, Rafelbunyol a la derecha, Empalme uniendo los ramales del norte, núcleo Benimaclet–Alameda–Colón–Xàtiva, costa a la derecha, L10 al sureste, Riba-roja y Aeroport a la izquierda y la L1 en vertical hasta Castelló. El ramal de Fira València se añadió después como servicio especial (sección siguiente).
 - [x] **Zonas como grandes áreas.** A (amarillo, filo ocre) y B (azul, filo azul) ocupan el plano y se solapan por transparencia, sin rayas; + es un recinto vertical para Aeroport con placas 3 y 5, nombre, avión y un «+» grande. Letras grandes en los espacios libres. Capas separadas: áreas, filos, letras, líneas, conexiones a pie, estaciones, nombres, itinerario, chevrones.
 - [x] **Comprobado.** Prueba unitaria: cada punto de cada estación cae exactamente en las áreas de su zona del GTFS y lejos de los bordes; Playwright lo repite sobre el dibujo. 266 pruebas unitarias y 60 de Playwright. Capturas en `docs/revision-plano/`.
+- [ ] Aprobación del autor.
+
+## Fira València, estación con servicio especial (18/12/2026, pendiente de aprobación)
+
+Parada de la L4 que no está en el GTFS y solo tiene servicio en algunos eventos de Feria Valencia. Se añade aparte, sin tocar el GTFS ni el motor de planificación.
+
+- [x] **Datos verificados.** Registro propio `data/manual/special-stations.json`, ampliable a otras estaciones especiales: servicio (nota de la Generalitat, 25/10/2026), zona A y B (plano zonal FGV-01/2026), posición y ramal (OSM, contrastado con Wikidata), foto de Commons con licencia. Sin horarios, frecuencias ni fechas: `schedule: null`.
+- [x] **Plano.** Ramal desde la L4 entre À Punt y Vicent Andrés Estellés (lado del empalme real), doble trazo azul de la L4 con el interior blanco, esquina redondeada, círculo, placa 4 y nombre sin halo. Leyenda «Servicio especial durante eventos». En el área A y B.
+- [x] **Mapa.** Ramal sobre la vía de OSM con el mismo doble trazo, parada y nombre; se atenúa con el resto fuera de foco.
+- [x] **Interacción.** Buscador, ficha con foto, descripción y el aviso «Servicio especial…», selección por círculo o nombre, sincronía mapa–plano, visible al elegir la L4 y en su lista de estaciones.
+- [x] **Planificador.** Fuera de los itinerarios ordinarios; si se elige como origen o destino, aviso y búsqueda desactivada.
+- [x] **Comprobado.** 143 estaciones del GTFS intactas + 1 especial; pruebas unitarias nuevas, prueba de Playwright nueva, `data:validate` sin errores. Capturas en `docs/revision-fira/`.
 - [ ] Aprobación del autor.
 
 ## Fase 4 — Valencia del futuro

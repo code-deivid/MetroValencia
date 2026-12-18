@@ -69,6 +69,14 @@ const { t } = useI18n()
         </svg>
         <span>{{ t('network.legendWalk') }}</span>
       </li>
+      <li class="legend__item">
+        <svg viewBox="0 0 56 24" aria-hidden="true">
+          <path d="M4 12h44" class="rail rail--special" />
+          <path d="M4 12h44" class="rail rail--special-core" />
+          <circle cx="48" cy="12" r="4.5" class="node" />
+        </svg>
+        <span>{{ t('network.legendSpecial') }}</span>
+      </li>
     </ul>
   </details>
 </template>
@@ -147,6 +155,18 @@ const { t } = useI18n()
 
   &--soft {
     stroke: var(--ink-3);
+  }
+
+  // Special service only: two fine rules with the ground between them, as on the plan and map.
+  &--special {
+    stroke-width: 5.5;
+    stroke-linecap: butt;
+  }
+
+  &--special-core {
+    stroke: var(--paper);
+    stroke-width: 2.5;
+    stroke-linecap: butt;
   }
 
   // Underground: a light thread inside the line, as on the map.

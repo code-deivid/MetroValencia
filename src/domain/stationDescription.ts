@@ -4,7 +4,8 @@ import type { StationProfile } from './stationProfile'
 /**
  * Two or three sentences about a station, written by us from the facts in its profile and nothing
  * else: where it is and what kind of station it is (and the airport, by station id), which lines
- * stop and whether it is an interchange or a terminus, and its fare zone. A fact without a source
+ * stop and whether it is an interchange or a terminus (or served only during some events), and its
+ * fare zone. A fact without a source
  * is not said, so a station with less data gets a shorter text, never a filler.
  */
 export interface DescribeContext {
@@ -68,7 +69,8 @@ const WRITERS: Record<Locale, (f: Facts) => string[]> = {
     const out = [`${kind}${setting}${place}${airport}.`]
     const transfer = refs.length > 1 ? ', con transbordo entre ellas en la misma estación' : ''
     const lines = refs.length > 1 ? `las líneas ${list(refs, 'y')}` : `la línea ${refs[0]}`
-    if (allEnd) out.push(`Es final de ${lines}${transfer}.`)
+    if (p.special) out.push(`Solo tiene servicio de ${lines} con motivo de determinados eventos.`)
+    else if (allEnd) out.push(`Es final de ${lines}${transfer}.`)
     else if (refs.length) {
       const end = ends.length
         ? `; es final de ${ends.length > 1 ? `las líneas ${list(ends, 'y')}` : `la línea ${ends[0]}`}`
@@ -99,7 +101,8 @@ const WRITERS: Record<Locale, (f: Facts) => string[]> = {
     const out = [`${kind}${setting}${place}${airport}.`]
     const transfer = refs.length > 1 ? ', amb transbord entre elles a la mateixa estació' : ''
     const lines = refs.length > 1 ? `les línies ${list(refs, 'i')}` : `la línia ${refs[0]}`
-    if (allEnd) out.push(`És final de ${lines}${transfer}.`)
+    if (p.special) out.push(`Només té servei de ${lines} amb motiu de determinats esdeveniments.`)
+    else if (allEnd) out.push(`És final de ${lines}${transfer}.`)
     else if (refs.length) {
       const end = ends.length
         ? `; és final ${ends.length > 1 ? `de les línies ${list(ends, 'i')}` : `de la línia ${ends[0]}`}`
@@ -130,7 +133,8 @@ const WRITERS: Record<Locale, (f: Facts) => string[]> = {
     const out = [capital(`${setting}${kind}${place}${airport}.`)]
     const transfer = refs.length > 1 ? ', with interchange between them within the station' : ''
     const lines = refs.length > 1 ? `lines ${list(refs, 'and')}` : `line ${refs[0]}`
-    if (allEnd) out.push(`Terminus of ${lines}${transfer}.`)
+    if (p.special) out.push(`Served by ${lines} only during certain events.`)
+    else if (allEnd) out.push(`Terminus of ${lines}${transfer}.`)
     else if (refs.length) {
       const end = ends.length
         ? `; terminus of ${ends.length > 1 ? `lines ${list(ends, 'and')}` : `line ${ends[0]}`}`
